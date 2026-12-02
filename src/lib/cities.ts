@@ -18,10 +18,30 @@ export const CITIES: CityOption[] = [
   { value: "Chandigarh", label: "Chandigarh" },
   { value: "Kochi", label: "Kochi" },
   { value: "Indore", label: "Indore" },
+  { value: "Kurnool", label: "Kurnool" },
 ];
 
 export const CITY_VALUES: string[] = CITIES.map((c) => c.value);
 
 export function isValidCity(value: string): boolean {
   return CITY_VALUES.includes(value);
+}
+
+// Returns the canonical city from the list if the input matches one
+// (case-insensitive), otherwise returns a cleaned-up version of the
+// input: trimmed, extra spaces collapsed, and title-cased.
+export function normalizeCity(raw: string): string {
+  const cleaned = raw.trim().replace(/\s+/g, " ");
+  if (!cleaned) return "";
+
+  const match = CITIES.find(
+    (c) => c.value.toLowerCase() === cleaned.toLowerCase()
+  );
+  if (match) return match.value;
+
+  return cleaned
+    .toLowerCase()
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }

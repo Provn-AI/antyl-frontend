@@ -11,7 +11,7 @@ import {
 import { getJob, updateJob } from "@/services/recruiter-job.service";
 import TrustScoreSlider from "@/components/jobs/TrustScoreSlider";
 import CitySelect from "@/components/citySelect";
-import { isValidCity } from "@/lib/cities";
+import { normalizeCity } from "@/lib/cities";
 
 interface JobForm {
   title: string;
@@ -116,10 +116,11 @@ export default function EditJobPage({
           salary_min: job.salary_min || 0,
           salary_max: job.salary_max || 0,
           job_type: job.job_type || "full_time",
-          // FIX: guard against a stale/non-canonical city coming back
-          // from the API (e.g. a job created before CitySelect existed)
-          // so it doesn't silently pass through as free text again.
-          location: isValidCity(job.location) ? job.location : "",
+          // Custom cities are allowed now, so keep whatever the job was saved
+          // with and just normalise spelling/case instead of blanking it.
+          location: normalizeCity(
+            typeof job.location === "string" ? job.location : ""
+          ),
           is_remote: job.is_remote || false,
           min_score: job.min_score || 0,
           max_score: job.max_score || 100,
@@ -448,10 +449,9 @@ export default function EditJobPage({
               </div>
             </div>
 
-            {/* Location — canonical CitySelect, same as the create-job
-                page, so edits can't reintroduce spelling variants (e.g.
-                "Mumbai" vs "Bombay") that break exact-match filtering
-                against developer preferred_locations. */}
+            {/* Location — same CitySelect as the create-job page. Custom
+                cities are normalised (trimmed, title-cased) before being
+                stored so spelling variants of the same city stay consistent. */}
             <div>
               <label className="block text-sm font-semibold text-gray-900 mb-2">
                 Location

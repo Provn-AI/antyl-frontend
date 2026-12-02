@@ -21,7 +21,7 @@ import {
 import { createJob, autofillJob } from "@/services/recruiter-job.service";
 import { getBalance } from "@/services/billing.service";
 import TrustScoreSlider from "@/components/jobs/TrustScoreSlider";
-import { isValidCity } from "@/lib/cities";
+import { normalizeCity } from "@/lib/cities";
 import CitySelect from "@/components/citySelect";
 import OnboardingTour from "@/components/OnboardingTour";
 import { jobFormTourSteps, JOB_FORM_TOUR_KEY } from "@/lib/tourSteps";
@@ -363,7 +363,9 @@ export default function NewJobPage() {
         ...EMPTY_FORM,
         ...parsed,
         required_tech_stack: toTechStackString(parsed.required_tech_stack),
-        location: isValidCity(parsed.location) ? parsed.location : "",
+        location: normalizeCity(
+          typeof parsed.location === "string" ? parsed.location : ""
+        ),
       };
     } catch {
       return EMPTY_FORM;
@@ -549,10 +551,10 @@ export default function NewJobPage() {
     return "";
   };
 
+  // AI may return "City, State" — keep only the city and clean it up.
   function normalizeAutofillLocation(raw: string): string {
     if (!raw) return "";
-    const city = raw.split(",")[0].trim();
-    return isValidCity(city) ? city : "";
+    return normalizeCity(raw.split(",")[0]);
   }
 
   function openAutofillModal() {
