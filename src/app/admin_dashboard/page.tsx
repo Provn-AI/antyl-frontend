@@ -3,27 +3,33 @@
 import { useEffect, useState } from "react";
 import {
   fetchAdminMetrics,
+  fetchAdminJobs,
   adminLogout,
   downloadLeaderboardCsv,
+  downloadNoGithubCandidatesCsv,
   DashboardMetrics,
+  AdminJob,
 } from "@/lib/adminDashboard";
 import LoginForm from "./_components/LoginForm";
 import MetricCard from "./_components/MetricCard";
 import MonthlyLineChart from "./_components/MonthlyLineChart";
 import CompanyBarChart from "./_components/CompanyBarChart";
 import CandidateMetricsSection from "./_components/CandidateMetricsSection";
+import JobsTable from "./_components/JobsTable";
 
 export default function AdminDashboardPage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [checked, setChecked] = useState(false);
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
+  const [jobs, setJobs] = useState<AdminJob[]>([]);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
 
   async function loadMetrics() {
-    const data = await fetchAdminMetrics();
+    const [data, jobsData] = await Promise.all([fetchAdminMetrics(), fetchAdminJobs()]);
     if (data) {
       setMetrics(data);
+      setJobs(jobsData ?? []);
       setAuthenticated(true);
     } else {
       setAuthenticated(false);
@@ -31,11 +37,11 @@ export default function AdminDashboardPage() {
     setChecked(true);
   }
 
-  async function handleDownload() {
+  async function handleDownload(fn: () => Promise<boolean>) {
     setDownloading(true);
     setDownloadError(false);
     try {
-      const ok = await downloadLeaderboardCsv();
+      const ok = await fn();
       if (!ok) setDownloadError(true);
     } catch {
       setDownloadError(true);
@@ -57,17 +63,25 @@ export default function AdminDashboardPage() {
       <div className="mx-auto max-w-5xl space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl font-semibold text-gray-900">Antyl Dashboard</h1>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             {downloadError && (
               <span className="text-xs text-red-500">Download failed, try again</span>
             )}
             <button
-              onClick={handleDownload}
+              onClick={() => handleDownload(downloadLeaderboardCsv)}
               disabled={downloading}
               className="rounded-full px-4 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
               style={{ background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)" }}
             >
               {downloading ? "Preparing…" : "Download leaderboard CSV"}
+            </button>
+            <button
+              onClick={() => handleDownload(downloadNoGithubCandidatesCsv)}
+              disabled={downloading}
+              className="rounded-full px-4 py-2 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+              style={{ background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)" }}
+            >
+              {downloading ? "Preparing…" : "Download 25 no-GitHub candidates"}
             </button>
             <button
               onClick={async () => {
@@ -101,6 +115,11 @@ export default function AdminDashboardPage() {
             </div>
             <CompanyBarChart data={metrics.jobs_per_company} />
           </div>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-semibold text-gray-700 mb-3">Jobs and candidates per job</h2>
+          <JobsTable jobs={jobs} />
         </div>
 
         <div>

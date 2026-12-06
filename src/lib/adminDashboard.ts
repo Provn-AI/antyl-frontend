@@ -57,6 +57,15 @@ export interface DashboardMetrics {
   candidate_metrics: CandidateMetrics;
 }
 
+export interface AdminJob {
+  id: string;
+  title: string | null;
+  company: string;
+  status: string | null;
+  created_at: string | null;
+  applicant_count: number;
+}
+
 export async function adminLogin(username: string, password: string): Promise<boolean> {
   const res = await fetch(`${API_BASE}/admin/login`, {
     method: "POST",
@@ -83,6 +92,15 @@ export async function fetchAdminMetrics(): Promise<DashboardMetrics | null> {
   return res.json();
 }
 
+export async function fetchAdminJobs(): Promise<AdminJob[] | null> {
+  const res = await fetch(`${API_BASE}/admin/jobs`, {
+    method: "GET",
+    credentials: "include",
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
 // Downloads the developer leaderboard as a CSV. The file is generated
 // server-side (so github_token and other private columns never reach
 // the browser) and saved via a temporary blob URL.
@@ -98,6 +116,28 @@ export async function downloadLeaderboardCsv(): Promise<boolean> {
   const a = document.createElement("a");
   a.href = url;
   a.download = `antyl-leaderboard-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  return true;
+}
+
+// Downloads the next batch of 25 candidates with no GitHub connected.
+// Each click logs that batch server-side, so the same people are not
+// returned again for 4 days.
+export async function downloadNoGithubCandidatesCsv(): Promise<boolean> {
+  const res = await fetch(`${API_BASE}/admin/candidates/no-github/export`, {
+    method: "GET",
+    credentials: "include",
+  });
+  if (!res.ok) return false;
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `antyl-no-github-candidates-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
