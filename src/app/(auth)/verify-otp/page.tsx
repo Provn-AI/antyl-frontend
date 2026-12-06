@@ -57,6 +57,9 @@ function VerifyOtpForm() {
   const [error, setError] = useState<string | null>(null);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
+  // Prevents the same code from being submitted twice (auto-submit + Enter/click)
+  const submittingRef = useRef(false);
+
   // ── Animation-only state: tracks which box index should play the
   // "settle" motion right now. Purely visual, doesn't touch any
   // existing logic below. ──────────────────────────────────────
@@ -112,6 +115,8 @@ function VerifyOtpForm() {
   const handleVerify = async () => {
     const code = otp.join("");
     if (code.length < OTP_LENGTH) return;
+    if (submittingRef.current) return;
+    submittingRef.current = true;
 
     setLoading(true);
     setError(null);
@@ -158,8 +163,20 @@ function VerifyOtpForm() {
       inputRefs.current[0]?.focus();
     } finally {
       setLoading(false);
+      submittingRef.current = false;
     }
   };
+
+  // ── Auto-submit as soon as all 6 digits are entered (typed or pasted).
+  // Depends only on `otp`, so it fires when the code changes, never on
+  // loading/error changes. A failed attempt clears the boxes, which
+  // prevents a retry loop. ────────────────────────────────────────────
+  useEffect(() => {
+    if (otp.every((d) => d !== "") && !loading) {
+      handleVerify();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [otp]);
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
     if (e.key === "Backspace" && !otp[index] && index > 0) {
