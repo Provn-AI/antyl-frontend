@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Briefcase,
@@ -22,12 +22,14 @@ import {
   RefreshCcw,
   CalendarDays,
   Clock,
+  Star,
 } from "lucide-react";
 import {
   getRecruiterJobs,
   updateJobStatus,
   repostJob,
   getJob,
+  submitJobFeedback,
 } from "@/services/recruiter-job.service";
 
 interface Job {
@@ -72,6 +74,12 @@ interface ActionToast {
   message: string;
 }
 
+interface JobFeedbackPayload {
+  ease_rating: number;
+  outcome: string;
+  comment?: string;
+}
+
 const tabs = ["active", "paused", "closed", "expired"];
 
 const statusActions: StatusAction[] = [
@@ -79,6 +87,20 @@ const statusActions: StatusAction[] = [
   { status: "paused", label: "Pause", icon: PauseCircle, activeColor: "#CA8A04" },
   { status: "closed", label: "Close", icon: XCircle, activeColor: "#DC2626" },
 ];
+
+const GRADIENT = "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)";
+
+// Values must match the outcome check constraint in the job_feedback table
+// and the HiringOutcome literal in app/models/job_feedback.py.
+const OUTCOME_OPTIONS = [
+  { value: "hired_via_antyl", label: "Hired through Antyl" },
+  { value: "hired_elsewhere", label: "Hired somewhere else" },
+  { value: "role_cancelled", label: "Role cancelled or on hold" },
+  { value: "no_suitable_candidate", label: "Couldn't find the right person" },
+  { value: "other", label: "Other" },
+];
+
+const RATING_LABELS = ["Very hard", "Hard", "Okay", "Easy", "Very easy"];
 
 // ─── Date helpers ─────────────────────────────────────────────────────────────
 
@@ -139,6 +161,12 @@ export default function JobsPage() {
 
   // Toast for status-change feedback (success or error)
   const [actionToast, setActionToast] = useState<ActionToast | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Job the recruiter is currently closing. While set, the feedback popup is
+  // open and the job is NOT closed yet — it closes when they submit or skip.
+  const [feedbackJob, setFeedbackJob] = useState<{ id: string; title: string } | null>(null);
+  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
 
   // BUG 005 FIX: snapshot of which jobs are shown in the current tab.
   // This is recomputed only when the tab changes (or jobs first load) —
@@ -167,8 +195,9 @@ export default function JobsPage() {
   }, []);
 
   function showActionToast(toast: ActionToast) {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
     setActionToast(toast);
-    setTimeout(() => setActionToast(null), 2200);
+    toastTimer.current = setTimeout(() => setActionToast(null), 2200);
   }
 
   function handleTabChange(status: string) {
@@ -176,7 +205,9 @@ export default function JobsPage() {
     setVisibleJobs(jobs.filter((job) => job.status === status));
   }
 
-  async function changeStatus(jobId: string, status: string) {
+  // Returns true when the status was changed, so callers (like the close
+  // flow) know whether it is safe to continue.
+  async function changeStatus(jobId: string, status: string): Promise<boolean> {
     try {
       setUpdatingId(jobId);
       await updateJobStatus(jobId, status);
@@ -197,6 +228,8 @@ export default function JobsPage() {
           status === tab ? prev : prev.filter((job) => job.id !== jobId)
         );
       }, 700);
+
+      return true;
     } catch (err) {
       console.error(err);
       showActionToast({
@@ -206,9 +239,39 @@ export default function JobsPage() {
             ? err.message
             : "Failed to update job status. Please try again.",
       });
+      return false;
     } finally {
       setUpdatingId(null);
     }
+  }
+
+  // Close flow: close the job first, then save the feedback in a separate
+  // call. A feedback failure never stops the job from closing.
+  async function closeJobWithFeedback(feedback: JobFeedbackPayload | null) {
+    if (!feedbackJob) return;
+    const target = feedbackJob;
+
+    setFeedbackSubmitting(true);
+    const closed = await changeStatus(target.id, "closed");
+
+    if (closed && feedback) {
+      try {
+        await submitJobFeedback(target.id, feedback);
+        showActionToast({
+          type: "success",
+          message: "Job closed. Thanks for the feedback.",
+        });
+      } catch (err) {
+        console.error(err);
+        showActionToast({
+          type: "error",
+          message: "Job closed, but we couldn't save your feedback.",
+        });
+      }
+    }
+
+    setFeedbackSubmitting(false);
+    setFeedbackJob(null);
   }
 
   // Repost consumes a credit, unlike changeStatus. On success the job
@@ -227,10 +290,10 @@ export default function JobsPage() {
         prev.map((job) =>
           job.id === jobId
             ? {
-              ...job,
-              status: "active",
-              expires_at: updated?.expires_at ?? job.expires_at,
-              created_at: updated?.created_at ?? job.created_at,
+                ...job,
+                status: "active",
+                expires_at: updated?.expires_at ?? job.expires_at,
+                created_at: updated?.created_at ?? job.created_at,
               }
             : job
         )
@@ -285,7 +348,7 @@ export default function JobsPage() {
         {/* Action toast */}
         {actionToast && (
           <div
-            className={`fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm shadow-sm ${
+            className={`fixed top-6 right-6 z-[60] flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm shadow-sm ${
               actionToast.type === "success"
                 ? "bg-green-50 text-green-600"
                 : "bg-red-50 text-red-500"
@@ -306,9 +369,7 @@ export default function JobsPage() {
             type="button"
             onClick={() => router.push("/jobs/new")}
             className="flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-full text-white"
-            style={{
-              background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)",
-            }}
+            style={{ background: GRADIENT }}
           >
             <PlusCircle className="w-4 h-4" />
             New Job
@@ -326,11 +387,7 @@ export default function JobsPage() {
                   ? "text-white"
                   : "bg-white text-gray-500 border border-gray-200 hover:border-gray-300"
               }`}
-              style={
-                tab === status
-                  ? { background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)" }
-                  : undefined
-              }
+              style={tab === status ? { background: GRADIENT } : undefined}
             >
               {status}
               <span
@@ -365,7 +422,7 @@ export default function JobsPage() {
               type="button"
               onClick={() => window.location.reload()}
               className="px-6 py-3 rounded-full font-semibold text-white"
-              style={{ background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)" }}
+              style={{ background: GRADIENT }}
             >
               Try again
             </button>
@@ -513,7 +570,7 @@ export default function JobsPage() {
                           onClick={() => repost(job.id)}
                           disabled={updatingId === job.id}
                           className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full text-white disabled:cursor-default disabled:opacity-60"
-                          style={{ background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)" }}
+                          style={{ background: GRADIENT }}
                           title="Repost this job (uses 1 credit)"
                         >
                           <RefreshCcw className="w-3.5 h-3.5" />
@@ -528,7 +585,13 @@ export default function JobsPage() {
                           return (
                             <button
                               key={action.status}
-                              onClick={() => changeStatus(job.id, action.status)}
+                              // Closing opens the feedback popup first; the job
+                              // is only closed once they submit or skip it.
+                              onClick={() =>
+                                action.status === "closed"
+                                  ? setFeedbackJob({ id: job.id, title: job.title })
+                                  : changeStatus(job.id, action.status)
+                              }
                               disabled={isCurrent || isUpdating}
                               className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-full border transition-colors disabled:cursor-default ${
                                 isCurrent
@@ -564,6 +627,229 @@ export default function JobsPage() {
           }}
         />
       )}
+
+      {/* Close-job feedback popup */}
+      {feedbackJob && (
+        <JobFeedbackModal
+          jobTitle={feedbackJob.title}
+          submitting={feedbackSubmitting}
+          onCancel={() => setFeedbackJob(null)}
+          onSkip={() => closeJobWithFeedback(null)}
+          onSubmit={(feedback) => closeJobWithFeedback(feedback)}
+        />
+      )}
+    </div>
+  );
+}
+
+// ─── Close-job feedback modal ─────────────────────────────────────────────────
+// Step 1: star rating for how easy hiring was. Step 2: what the outcome was,
+// plus an optional comment. Closing the popup (X, backdrop, Escape) cancels and
+// leaves the job open. "Skip" closes the job without saving feedback.
+
+function JobFeedbackModal({
+  jobTitle,
+  submitting,
+  onCancel,
+  onSkip,
+  onSubmit,
+}: {
+  jobTitle: string;
+  submitting: boolean;
+  onCancel: () => void;
+  onSkip: () => void;
+  onSubmit: (feedback: JobFeedbackPayload) => void;
+}) {
+  const [step, setStep] = useState<"rating" | "details">("rating");
+  const [rating, setRating] = useState(0);
+  const [hover, setHover] = useState(0);
+  const [outcome, setOutcome] = useState("");
+  const [comment, setComment] = useState("");
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !submitting) onCancel();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onCancel, submitting]);
+
+  const shownRating = hover || rating;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="job-feedback-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ background: "rgba(0,0,0,0.35)", backdropFilter: "blur(2px)" }}
+      onClick={() => {
+        if (!submitting) onCancel();
+      }}
+    >
+      <div
+        className="bg-white rounded-[28px] shadow-2xl w-full max-w-md"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 p-6 pb-0">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-orange-50 flex items-center justify-center flex-shrink-0">
+              <Star className="w-5 h-5 text-[#F2754A]" />
+            </div>
+            <div className="min-w-0">
+              <h2 id="job-feedback-title" className="text-lg font-bold text-gray-900">
+                {step === "rating" ? "How easy was hiring?" : "What was the outcome?"}
+              </h2>
+              <p className="text-sm text-gray-400 mt-0.5 truncate">
+                Closing &ldquo;{jobTitle}&rdquo;
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={submitting}
+            aria-label="Cancel and keep the job open"
+            className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors flex-shrink-0 disabled:opacity-40"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-5">
+          <p className="text-xs font-semibold text-gray-400">
+            Step {step === "rating" ? 1 : 2} of 2
+          </p>
+
+          {step === "rating" ? (
+            <>
+              <div className="text-center">
+                <div
+                  role="radiogroup"
+                  aria-label="How easy was hiring for this role"
+                  className="flex items-center justify-center gap-2"
+                  onMouseLeave={() => setHover(0)}
+                >
+                  {[1, 2, 3, 4, 5].map((n) => {
+                    const active = n <= shownRating;
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        role="radio"
+                        aria-checked={rating === n}
+                        aria-label={`${n} star${n === 1 ? "" : "s"}, ${RATING_LABELS[n - 1]}`}
+                        onClick={() => setRating(n)}
+                        onMouseEnter={() => setHover(n)}
+                        className="p-1 rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-100"
+                      >
+                        <Star
+                          className={`w-9 h-9 transition-colors ${
+                            active ? "fill-amber-400 text-amber-400" : "text-gray-300"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="h-5 mt-3 text-sm font-semibold text-gray-600">
+                  {shownRating ? RATING_LABELS[shownRating - 1] : "Tap a star to rate"}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setStep("details")}
+                disabled={rating === 0}
+                className="w-full px-6 py-3 rounded-full text-sm font-bold text-white shadow-md shadow-orange-100 transition hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+                style={{ background: GRADIENT }}
+              >
+                Next
+              </button>
+            </>
+          ) : (
+            <>
+              <div role="radiogroup" aria-label="Hiring outcome" className="space-y-2">
+                {OUTCOME_OPTIONS.map((opt) => {
+                  const selected = outcome === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setOutcome(opt.value)}
+                      className={`flex items-center gap-3 w-full text-left rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
+                        selected
+                          ? "border-[#F2754A] bg-orange-50 text-gray-900"
+                          : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
+                      }`}
+                    >
+                      <span
+                        aria-hidden
+                        className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${
+                          selected ? "border-[#F2754A]" : "border-gray-300"
+                        }`}
+                      >
+                        {selected && <span className="w-2 h-2 rounded-full bg-[#F2754A]" />}
+                      </span>
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                maxLength={1000}
+                rows={3}
+                placeholder="Anything else you'd like us to know? (optional)"
+                aria-label="Additional comments"
+                className="w-full border border-gray-200 bg-white rounded-2xl px-4 py-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:border-[#F2754A] focus:ring-4 focus:ring-orange-100 transition resize-none"
+              />
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setStep("rating")}
+                  disabled={submitting}
+                  className="flex-1 px-6 py-3 rounded-full text-sm font-semibold text-gray-500 border border-gray-200 hover:border-gray-300 transition-colors disabled:opacity-50"
+                >
+                  Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSubmit({
+                      ease_rating: rating,
+                      outcome,
+                      comment: comment.trim() || undefined,
+                    })
+                  }
+                  disabled={!outcome || submitting}
+                  className="flex-1 px-6 py-3 rounded-full text-sm font-bold text-white shadow-md shadow-orange-100 transition hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+                  style={{ background: GRADIENT }}
+                >
+                  {submitting ? "Closing..." : "Close job"}
+                </button>
+              </div>
+            </>
+          )}
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={onSkip}
+              disabled={submitting}
+              className="text-xs font-semibold text-gray-400 hover:text-gray-600 underline underline-offset-4 transition-colors disabled:opacity-50"
+            >
+              Skip feedback and close job
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -706,7 +992,7 @@ function JobPreviewModal({
                 <div className="flex items-center gap-2">
                   <span
                     className="text-sm font-bold px-3 py-1.5 rounded-full text-white"
-                    style={{ background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)" }}
+                    style={{ background: GRADIENT }}
                   >
                     {job.min_score} – {job.max_score}
                   </span>
@@ -719,7 +1005,7 @@ function JobPreviewModal({
                   type="button"
                   onClick={() => onEdit(job.id)}
                   className="flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-full text-white"
-                  style={{ background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)" }}
+                  style={{ background: GRADIENT }}
                 >
                   <Pencil className="w-4 h-4" />
                   Edit Job

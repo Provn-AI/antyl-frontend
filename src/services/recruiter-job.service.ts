@@ -147,6 +147,36 @@ export async function updateJob(jobId: string, payload: Record<string, unknown>)
   return data.job;
 }
 
+// Feedback collected when a recruiter closes a job: how easy hiring was
+// (1-5 stars), what the outcome was, and an optional comment.
+export async function submitJobFeedback(
+  jobId: string,
+  payload: {
+    ease_rating: number;
+    outcome: string;
+    comment?: string;
+  }
+) {
+  const token = localStorage.getItem("access_token");
+
+  const res = await fetch(`${API_URL}/recruiter/jobs/${jobId}/feedback`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.detail || "Failed to save feedback");
+  }
+
+  return data.feedback;
+}
+
 export async function saveCandidateNote(
   developerId: string,
   jobId: string,
