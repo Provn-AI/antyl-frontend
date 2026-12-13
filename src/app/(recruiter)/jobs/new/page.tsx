@@ -85,8 +85,13 @@ const EMPTY_FORM: JobForm = {
 const inputClass =
   "w-full border border-gray-200 bg-white rounded-full px-5 py-3 text-gray-800 placeholder:text-gray-300 focus:outline-none focus:border-[#F2754A] focus:ring-4 focus:ring-orange-100 transition";
 
-const textareaClass =
-  "w-full border border-gray-200 bg-white rounded-2xl px-5 py-3 min-h-[140px] text-gray-800 placeholder:text-gray-300 focus:outline-none focus:border-[#F2754A] focus:ring-4 focus:ring-orange-100 transition resize-none";
+// The description field is a bordered box that also holds the checklist row,
+// so the border/focus styles live on the wrapper and the textarea itself is bare.
+const descriptionBoxClass =
+  "w-full border border-gray-200 bg-white rounded-2xl transition focus-within:border-[#F2754A] focus-within:ring-4 focus-within:ring-orange-100";
+
+const descriptionTextareaClass =
+  "block w-full bg-transparent px-5 pt-3 pb-2 min-h-[140px] text-gray-800 placeholder:text-gray-300 focus:outline-none resize-none rounded-2xl";
 
 const summaryTextareaClass =
   "w-full border border-gray-200 bg-white rounded-2xl px-5 py-3 min-h-[110px] text-gray-800 placeholder:text-gray-300 focus:outline-none focus:border-[#F2754A] focus:ring-4 focus:ring-orange-100 transition resize-none";
@@ -117,6 +122,113 @@ type SkillOption = { label: string; value: string; custom?: boolean };
 const preventWheelChange = (e: React.WheelEvent<HTMLInputElement>) => {
   e.currentTarget.blur();
 };
+
+// ─── Description checklist (Location / Job Title / Experience / Industry / Salary) ───
+// Shows which key details have been covered, either typed into the description
+// or already filled in elsewhere on the form. Purely a visual hint; nothing here
+// is sent to the backend.
+
+type DetectedFields = {
+  location: boolean;
+  title: boolean;
+  experience: boolean;
+  industry: boolean;
+  salary: boolean;
+};
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const KNOWN_CITIES = [
+  "bangalore", "bengaluru", "mumbai", "delhi", "new delhi", "gurgaon",
+  "gurugram", "noida", "pune", "hyderabad", "chennai", "kolkata",
+  "ahmedabad", "jaipur", "kochi", "coimbatore", "indore", "chandigarh",
+  "remote", "hybrid", "work from home",
+];
+
+const TITLE_KEYWORDS = [
+  "engineer", "developer", "designer", "manager", "analyst", "scientist",
+  "architect", "lead", "intern", "consultant", "administrator", "devops",
+  "sre", "tester", "qa", "recruiter", "specialist", "officer", "executive",
+  "director", "programmer", "researcher", "strategist", "writer", "marketer",
+];
+
+const INDUSTRIES = [
+  "fintech", "saas", "healthcare", "healthtech", "edtech", "ecommerce",
+  "e-commerce", "banking", "insurance", "logistics", "gaming", "telecom",
+  "retail", "manufacturing", "automotive", "media", "cybersecurity",
+  "startup", "travel", "real estate", "proptech", "agritech", "crypto",
+  "blockchain", "pharma", "energy", "consulting",
+];
+
+const CITY_RE = new RegExp(
+  `\\b(?:${KNOWN_CITIES.map(escapeRe).join("|")})\\b`,
+  "i"
+);
+const TITLE_RE = new RegExp(`\\b(?:${TITLE_KEYWORDS.join("|")})s?\\b`, "i");
+const INDUSTRY_RE = new RegExp(
+  `\\b(?:${INDUSTRIES.map(escapeRe).join("|")})\\b`,
+  "i"
+);
+const EXPERIENCE_RE =
+  /\b\d+(?:\.\d+)?\s*(?:\+|-|–|to)?\s*(?:\d+(?:\.\d+)?)?\s*(?:years?|yrs?|yoe)\b|\b(?:fresher|freshers|entry[- ]level)\b/i;
+const SALARY_RE =
+  /(?:₹|\brs\.?|\binr)\s*\d|\d+(?:\.\d+)?\s*(?:lpa|lakhs?|lacs?|ctc|cr|crores?|k)\b|\b(?:salary|ctc|budget|compensation|package)\b/i;
+
+function detectJobFields(form: JobForm): DetectedFields {
+  const text = form.description || "";
+  return {
+    location:
+      !!form.location.trim() || form.is_remote || CITY_RE.test(text),
+    title: !!form.title.trim() || TITLE_RE.test(text),
+    experience:
+      form.min_experience_years > 0 ||
+      form.max_experience_years > 0 ||
+      EXPERIENCE_RE.test(text),
+    industry: INDUSTRY_RE.test(text),
+    salary:
+      form.salary_min > 0 || form.salary_max > 0 || SALARY_RE.test(text),
+  };
+}
+
+const CHECKLIST: { key: keyof DetectedFields; label: string }[] = [
+  { key: "location", label: "Location" },
+  { key: "title", label: "Job Title" },
+  { key: "experience", label: "Years of Experience" },
+  { key: "industry", label: "Industry" },
+  { key: "salary", label: "Salary" },
+];
+
+function DetectionChecklist({ detected }: { detected: DetectedFields }) {
+  return (
+    <ul
+      aria-label="Details covered in this job"
+      className="flex flex-wrap gap-x-4 gap-y-2 px-5 pb-4 pt-1"
+    >
+      {CHECKLIST.map(({ key, label }) => {
+        const done = detected[key];
+        return (
+          <li
+            key={key}
+            className={`flex items-center gap-1.5 text-xs sm:text-sm font-semibold transition-colors ${
+              done ? "text-gray-800" : "text-gray-300"
+            }`}
+          >
+            {done ? (
+              <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" aria-hidden />
+            ) : (
+              <span
+                aria-hidden
+                className="w-4 h-4 rounded-full border-[1.5px] border-dashed border-gray-300 flex-shrink-0"
+              />
+            )}
+            {label}
+            <span className="sr-only">{done ? " covered" : " not covered yet"}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 // ─── Small building blocks ────────────────────────────────────────────
 
@@ -398,6 +510,9 @@ export default function NewJobPage() {
   const techBoxRef = useRef<HTMLDivElement>(null);
 
   const hasDraft = JSON.stringify(form) !== JSON.stringify(EMPTY_FORM);
+
+  // Which of Location / Job Title / Experience / Industry / Salary are covered.
+  const detected = useMemo(() => detectJobFields(form), [form]);
 
   useEffect(() => {
     localStorage.setItem(DRAFT_KEY, JSON.stringify({ form }));
@@ -807,12 +922,21 @@ export default function NewJobPage() {
 
               <div>
                 <Label>Description</Label>
-                <textarea
-                  className={textareaClass}
-                  placeholder="Describe the role, responsibilities, and what you're looking for..."
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                />
+
+                {/* Bordered box: textarea on top, live checklist underneath */}
+                <div className={descriptionBoxClass}>
+                  <textarea
+                    className={descriptionTextareaClass}
+                    placeholder="Describe the role, responsibilities, and what you're looking for..."
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  />
+                  <DetectionChecklist detected={detected} />
+                </div>
+                <Hint>
+                  Mention the location, role, years of experience, industry and salary. Each one
+                  is ticked off as you cover it.
+                </Hint>
               </div>
 
               <div data-tour="job-tech-stack">
