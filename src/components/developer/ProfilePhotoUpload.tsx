@@ -175,128 +175,186 @@ export default function ProfilePhotoUpload({
 
   return (
     <>
+      {/* Looks for the photo upload. Colours and font come from the Antyl UI kit,
+          with fallbacks. Class names start with "ppu-" so they never clash. */}
       <style>{`
-        .photo-wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+        .ppu-wrap, .ppu-wrap * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+        .ppu-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--ink, #1A1A1A); }
+        .ppu-wrap p { margin: 0; }
 
-        /* ── Avatar ring ── */
-        .avatar-ring {
-          width: 88px; height: 88px; border-radius: 50%;
-          background: #F5F3F0;
-          border: 2px dashed #E8E4DF;
-          display: flex; align-items: center; justify-content: center;
-          overflow: hidden; cursor: pointer; position: relative;
-          transition: border-color 0.15s;
-          flex-shrink: 0;
+        /* ── Avatar ── */
+        .ppu-avatar {
+          position: relative; display: grid; place-items: center; flex-shrink: 0;
+          width: 104px; height: 104px; border-radius: 50%; overflow: hidden; cursor: pointer;
+          background: var(--gray1, #F8F5F0);
+          border: 2px dashed #D9D1C7;
+          -webkit-tap-highlight-color: transparent;
+          transition: border-color .2s ease, transform .18s var(--ease, cubic-bezier(.22, 1, .36, 1));
+          animation: ppuPop .45s var(--ease, cubic-bezier(.22, 1, .36, 1)) backwards;
         }
-        .avatar-ring:hover { border-color: #FF6B4D; }
-        .avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
-        .avatar-ring .avatar-overlay {
-          position: absolute; inset: 0; background: rgba(255,107,77,0.55);
-          display: flex; align-items: center; justify-content: center;
-          opacity: 0; transition: opacity 0.15s; border-radius: 50%;
+        .ppu-avatar:active { transform: scale(.97); }
+        /* With a photo: a clean white ring instead of the dashed one */
+        .ppu-avatar:has(> img) {
+          border: 3px solid #fff;
+          box-shadow: 0 0 0 1px var(--gray2, #E8E4DF), 0 12px 26px -14px rgba(17,17,26,.45);
         }
-        .avatar-ring:hover .avatar-overlay { opacity: 1; }
+        .ppu-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .ppu-avatar .ppu-overlay {
+          position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+          border-radius: 50%; background: rgba(26,20,16,.45);
+          opacity: 0; transition: opacity .2s ease;
+        }
+        .ppu-overlay svg { width: 20px; height: 20px; }
 
-        /* ── Crop frame ── */
-        .crop-area {
-          width: 300px; height: 300px; border-radius: 16px;
-          overflow: hidden; position: relative; background: #1A1A1A;
-          cursor: grab; user-select: none;
-          box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+        .ppu-change {
+          display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px;
+          border: none; border-radius: 999px; background: #FFF1EC; color: #B8401C;
+          font-size: 15px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent;
+          transition: background .18s ease, transform .18s var(--ease, cubic-bezier(.22, 1, .36, 1));
         }
-        .crop-area:active { cursor: grabbing; }
-        .crop-area img {
-          position: absolute;
-          transform-origin: top left;
+        .ppu-change:active { transform: scale(.97); }
+        .ppu-change:focus-visible { outline: 2px solid var(--coral, #FF6B4D); outline-offset: 3px; }
+
+        .ppu-saved {
+          display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px;
+          background: #E7F8F0; color: #047857; font-size: 15px; font-weight: 700;
+          animation: ppuPop .4s var(--ease, cubic-bezier(.22, 1, .36, 1));
         }
-        .crop-grid {
+
+        .ppu-hint { font-size: 14px; line-height: 1.5; text-align: center; color: var(--gray4, #6B6560); }
+
+        .ppu-error {
+          max-width: 300px; padding: 9px 14px; border-radius: 14px; background: #FCEDEA; color: #C2412D;
+          font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center;
+          animation: ppuIn .3s var(--ease, cubic-bezier(.22, 1, .36, 1));
+        }
+
+        /* ── Crop frame (stays 300 × 300 so the saved crop matches what you see) ── */
+        .ppu-crop {
+          position: relative; width: 300px; height: 300px; flex-shrink: 0; border-radius: 22px; overflow: hidden;
+          background: #1A1A1A; cursor: grab; user-select: none; -webkit-user-select: none;
+          box-shadow: 0 0 0 1px rgba(17,17,26,.06), 0 18px 40px -18px rgba(17,17,26,.55);
+          animation: ppuIn .35s var(--ease, cubic-bezier(.22, 1, .36, 1));
+        }
+        .ppu-crop:active { cursor: grabbing; }
+        .ppu-crop img { position: absolute; transform-origin: top left; }
+        .ppu-grid {
           position: absolute; inset: 0; pointer-events: none;
           background-image:
             linear-gradient(rgba(255,255,255,.15) 1px, transparent 1px),
             linear-gradient(90deg, rgba(255,255,255,.15) 1px, transparent 1px);
           background-size: 100px 100px;
         }
-        .crop-circle-guide {
-          position: absolute; inset: 0; pointer-events: none;
-          border-radius: 50%;
-          box-shadow: 0 0 0 300px rgba(0,0,0,0.45);
+        .ppu-guide {
+          position: absolute; inset: 0; pointer-events: none; border-radius: 50%;
+          box-shadow: 0 0 0 300px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.75);
         }
 
         /* ── Zoom slider ── */
-        .zoom-row {
-          display: flex; align-items: center; gap: 0.75rem; width: 300px;
+        .ppu-zoom { display: flex; align-items: center; gap: 12px; width: 300px; max-width: 100%; }
+        .ppu-zoom-ico { display: grid; place-items: center; flex-shrink: 0; color: var(--gray4, #6B6560); }
+        /* Shown the right way round: smaller "zoom out" on the left, bigger "zoom in" on the right */
+        .ppu-zoom-ico:first-child { order: 3; }
+        .ppu-zoom-ico:first-child svg { width: 17px; height: 17px; }
+        .ppu-zoom-ico:last-child { order: -1; }
+        .ppu-zoom-ico:last-child svg { width: 14px; height: 14px; }
+        .ppu-slider {
+          --t: 22px; flex: 1; min-width: 0; height: 28px; margin: 0; padding: 0; background: transparent;
+          -webkit-appearance: none; appearance: none; outline: none; cursor: pointer; touch-action: pan-y;
         }
-        .zoom-icon { color: #B0A89E; flex-shrink: 0; }
-        .zoom-slider {
-          flex: 1; -webkit-appearance: none; appearance: none;
-          height: 4px; border-radius: 2px; outline: none; cursor: pointer;
-          background: linear-gradient(
-            90deg,
-            #FF6B4D calc((var(--val) - 1) / 2 * 100%),
-            #E8E4DF calc((var(--val) - 1) / 2 * 100%)
-          );
+        .ppu-slider::-webkit-slider-runnable-track {
+          height: 6px; border-radius: 999px;
+          background: linear-gradient(90deg,
+            var(--coral, #FF6B4D) calc(var(--t) / 2 + (100% - var(--t)) * (var(--val) - 1) / 2),
+            #EDE7E0 calc(var(--t) / 2 + (100% - var(--t)) * (var(--val) - 1) / 2));
         }
-        .zoom-slider::-webkit-slider-thumb {
-          -webkit-appearance: none; width: 16px; height: 16px;
-          border-radius: 50%; background: #FF6B4D;
-          box-shadow: 0 1px 6px rgba(255,107,77,0.4); cursor: pointer;
+        .ppu-slider::-moz-range-track {
+          height: 6px; border-radius: 999px;
+          background: linear-gradient(90deg,
+            var(--coral, #FF6B4D) calc(var(--t) / 2 + (100% - var(--t)) * (var(--val) - 1) / 2),
+            #EDE7E0 calc(var(--t) / 2 + (100% - var(--t)) * (var(--val) - 1) / 2));
         }
+        .ppu-slider::-webkit-slider-thumb {
+          -webkit-appearance: none; appearance: none; width: var(--t); height: var(--t); margin-top: calc((6px - var(--t)) / 2);
+          border: 0; border-radius: 50%; background: radial-gradient(circle, var(--coral, #FF6B4D) 0 3.5px, #fff 4px);
+          box-shadow: 0 0 0 1px rgba(17,17,26,.08), 0 3px 10px -2px rgba(17,17,26,.3); cursor: pointer;
+          transition: transform .18s var(--ease, cubic-bezier(.22, 1, .36, 1));
+        }
+        .ppu-slider::-moz-range-thumb {
+          width: var(--t); height: var(--t); border: 0; border-radius: 50%; background: radial-gradient(circle, var(--coral, #FF6B4D) 0 3.5px, #fff 4px);
+          box-shadow: 0 0 0 1px rgba(17,17,26,.08), 0 3px 10px -2px rgba(17,17,26,.3); cursor: pointer;
+        }
+        .ppu-slider:active::-webkit-slider-thumb { transform: scale(1.12); }
+        .ppu-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--coral, #FF6B4D); }
 
         /* ── Action buttons ── */
-        .crop-actions { display: flex; gap: 0.625rem; width: 300px; }
+        .ppu-actions { display: flex; gap: 10px; width: 300px; max-width: 100%; }
 
-        .btn-crop-cancel {
-          flex: 1; height: 44px; border-radius: 50px;
-          border: 1.5px solid #E8E4DF; background: white;
-          font-size: 13.5px; font-weight: 600; color: #6B6560;
-          cursor: pointer; font-family: 'DM Sans', sans-serif;
-          transition: border-color 0.15s;
+        .ppu-cancel, .ppu-save {
+          height: 50px; border: none; border-radius: 999px; cursor: pointer;
+          font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; -webkit-tap-highlight-color: transparent;
+          transition: background .18s ease, transform .18s var(--ease, cubic-bezier(.22, 1, .36, 1)), opacity .18s ease;
         }
-        .btn-crop-cancel:hover { border-color: #B0A89E; }
+        .ppu-cancel:active, .ppu-save:active:not(:disabled) { transform: scale(.97); }
+        .ppu-cancel:focus-visible, .ppu-save:focus-visible { outline: 2px solid var(--coral, #FF6B4D); outline-offset: 3px; }
 
-        .btn-crop-save {
-          flex: 2; height: 44px; border-radius: 50px; border: none;
-          background: linear-gradient(90deg, #FF6B4D, #FFB347);
-          color: white; font-size: 13.5px; font-weight: 700;
-          cursor: pointer; font-family: 'DM Sans', sans-serif;
-          box-shadow: 0 3px 14px rgba(255,107,77,0.28);
-          transition: opacity 0.15s, transform 0.15s;
-          display: flex; align-items: center; justify-content: center; gap: 6px;
+        .ppu-cancel {
+          flex: 1; background: var(--gray1, #F8F5F0); color: var(--ink, #1A1A1A);
+          box-shadow: inset 0 0 0 1px var(--gray2, #E8E4DF);
         }
-        .btn-crop-save:hover:not(:disabled) { transform: translateY(-1px); }
-        .btn-crop-save:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        .photo-spinner {
-          width: 14px; height: 14px;
-          border: 2px solid rgba(255,255,255,0.4);
-          border-top-color: white; border-radius: 50%;
-          animation: spin 0.7s linear infinite;
+        .ppu-save {
+          flex: 2; display: flex; align-items: center; justify-content: center; gap: 8px;
+          background: var(--coral, #FF6B4D); color: #fff; box-shadow: 0 10px 22px -10px rgba(229,84,47,.8);
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        .ppu-save:disabled { opacity: .85; cursor: default; }
 
-        .photo-hint {
-          font-size: 12px; color: #B0A89E; text-align: center; line-height: 1.5;
+        .ppu-spin {
+          width: 18px; height: 18px; border-radius: 50%;
+          border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+          animation: ppuSpin .7s linear infinite;
         }
-        .photo-error { font-size: 12px; color: #FF3B30; font-weight: 500; }
-        .photo-saved { font-size: 12px; color: #22C55E; font-weight: 600; }
 
-        .btn-change-photo {
-          font-size: 13px; color: #FF6B4D; font-weight: 600;
-          background: none; border: none; cursor: pointer;
-          font-family: 'DM Sans', sans-serif; padding: 0;
+        @keyframes ppuSpin { to { transform: rotate(360deg); } }
+        @keyframes ppuIn { from { opacity: 0; transform: translateY(8px); } }
+        @keyframes ppuPop { 0% { opacity: 0; transform: scale(.9); } 100% { opacity: 1; transform: scale(1); } }
+
+        @media (hover: hover) {
+          .ppu-avatar:hover { border-color: var(--coral, #FF6B4D); }
+          .ppu-avatar:hover .ppu-overlay { opacity: 1; }
+          .ppu-change:hover { background: #FFE6DC; }
+          .ppu-cancel:hover { background: #F1ECE6; }
+          .ppu-save:not(:disabled):hover { background: var(--coral-d, #E5542F); }
         }
-        .btn-change-photo:hover { text-decoration: underline; }
+        /* Touch screens have no hover: show a small camera band at the bottom of the circle */
+        @media (hover: none) {
+          .ppu-avatar .ppu-overlay { inset: auto 0 0 0; height: 32%; border-radius: 0; opacity: 1; background: rgba(26,20,16,.42); }
+          .ppu-overlay svg { width: 15px; height: 15px; }
+        }
+        /* Small phones: show the crop frame a little smaller (the saved photo is the same) */
+        @media (max-width: 380px) {
+          .ppu-crop { zoom: .86; }
+          .ppu-zoom, .ppu-actions { width: 258px; }
+        }
+        @media (max-width: 340px) {
+          .ppu-crop { zoom: .8; }
+          .ppu-zoom, .ppu-actions { width: 240px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .ppu-wrap, .ppu-wrap * { animation: none !important; transition: none !important; }
+          .ppu-spin { animation: ppuSpin 1.4s linear infinite !important; }
+        }
       `}</style>
 
       {/* Hidden canvas for crop rendering */}
       <canvas ref={canvasRef} style={{ display: "none" }} />
 
-      <div className="photo-wrap">
+      <div className="ppu-wrap">
         {inCropMode ? (
           <>
             {/* Crop frame */}
             <div
-              className="crop-area"
+              className="ppu-crop"
               onMouseDown={handleMouseDown}
               onMouseMove={handleMouseMove}
               onMouseUp={stopDrag}
@@ -315,13 +373,13 @@ export default function ProfilePhotoUpload({
                 }}
                 draggable={false}
               />
-              <div className="crop-grid" />
-              <div className="crop-circle-guide" />
+              <div className="ppu-grid" />
+              <div className="ppu-guide" />
             </div>
 
             {/* Zoom */}
-            <div className="zoom-row">
-              <span className="zoom-icon">
+            <div className="ppu-zoom">
+              <span className="ppu-zoom-ico">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                   <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
@@ -330,11 +388,11 @@ export default function ProfilePhotoUpload({
               <input
                 type="range" min="1" max="3" step="0.05"
                 value={scale}
-                className="zoom-slider"
+                className="ppu-slider"
                 style={{ "--val": scale } as React.CSSProperties}
                 onChange={(e) => setScale(parseFloat(e.target.value))}
               />
-              <span className="zoom-icon">
+              <span className="ppu-zoom-ico">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                   <line x1="8" y1="11" x2="14" y2="11"/>
@@ -343,24 +401,24 @@ export default function ProfilePhotoUpload({
             </div>
 
             {/* Actions */}
-            <div className="crop-actions">
-              <button className="btn-crop-cancel" onClick={handleCancel} type="button">
+            <div className="ppu-actions">
+              <button className="ppu-cancel" onClick={handleCancel} type="button">
                 Cancel
               </button>
               <button
-                className="btn-crop-save"
+                className="ppu-save"
                 onClick={handleSave}
                 disabled={uploading}
                 type="button"
               >
-                {uploading ? <span className="photo-spinner" /> : "Save photo"}
+                {uploading ? <span className="ppu-spin" /> : "Save photo"}
               </button>
             </div>
           </>
         ) : (
           <>
             {/* Avatar preview */}
-            <div className="avatar-ring" onClick={() => fileInputRef.current?.click()}>
+            <div className="ppu-avatar" onClick={() => fileInputRef.current?.click()}>
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={preview} alt="Profile photo" />
@@ -370,7 +428,7 @@ export default function ProfilePhotoUpload({
                   <circle cx="12" cy="7" r="4"/>
                 </svg>
               )}
-              <div className="avatar-overlay">
+              <div className="ppu-overlay">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                   <circle cx="12" cy="13" r="4"/>
@@ -379,22 +437,22 @@ export default function ProfilePhotoUpload({
             </div>
 
             {saved ? (
-              <span className="photo-saved">✓ Photo saved</span>
+              <span className="ppu-saved">✓ Photo saved</span>
             ) : (
               <button
                 type="button"
-                className="btn-change-photo"
+                className="ppu-change"
                 onClick={() => fileInputRef.current?.click()}
               >
                 {preview ? "Change photo" : "Upload photo"}
               </button>
             )}
 
-            <p className="photo-hint">JPG or PNG · max {MAX_MB}MB</p>
+            <p className="ppu-hint">JPG or PNG · max {MAX_MB}MB</p>
           </>
         )}
 
-        {error && <p className="photo-error">{error}</p>}
+        {error && <p className="ppu-error">{error}</p>}
 
         <input
           ref={fileInputRef}

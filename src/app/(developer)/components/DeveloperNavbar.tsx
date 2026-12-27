@@ -110,8 +110,8 @@ function saveShownCelebrationIds(ids: Set<string>) {
 const MILESTONE_TYPES = ["streak_daily", "streak_week", "streak_month", "podium_finish", "field_leader"];
 
 const MILESTONE_STYLES: Record<string, { icon: typeof Flame; color: string; title: string }> = {
-  streak_daily: { icon: Flame, color: "#F2754A", title: "Streak Alive!" },
-  streak_week: { icon: Flame, color: "#F2754A", title: "7-Day Streak!" },
+  streak_daily: { icon: Flame, color: "#FF6B4D", title: "Streak Alive!" },
+  streak_week: { icon: Flame, color: "#FF6B4D", title: "7-Day Streak!" },
   streak_month: { icon: Trophy, color: "#FFB347", title: "30-Day Streak!" },
   podium_finish: { icon: Medal, color: "#E3B27B", title: "Podium Finish!" },
   field_leader: { icon: Crown, color: "#FFD37A", title: "Field Leader!" },
@@ -163,7 +163,7 @@ function getNotificationHref(n: AntylNotification): string {
       return "/applications";
     case "profile_viewed":
       return "/profile";
-    case "message":              
+    case "message":
       return "/messages";
     case "interview":
     case "interview_scheduled":
@@ -182,16 +182,249 @@ function getNotificationHref(n: AntylNotification): string {
 }
 
 function NotifIcon({ type }: { type: string }) {
-  if (type === "match") return <Sparkles className="w-4 h-4 text-emerald-500" />;
-  if (type === "profile_viewed") return <Eye className="w-4 h-4 text-blue-500" />;
-  if (type === "message") return <MessageCircle className="w-4 h-4 text-[#F2754A]" />; 
-  if (type === "streak_daily") return <Flame className="w-4 h-4 text-[#F2754A]" />;
-  if (type === "streak_week") return <Flame className="w-4 h-4 text-[#F2754A]" />;
-  if (type === "streak_month") return <Trophy className="w-4 h-4 text-[#FFB347]" />;
-  if (type === "podium_finish") return <Medal className="w-4 h-4 text-[#E3B27B]" />;
-  if (type === "field_leader") return <Crown className="w-4 h-4 text-[#FFD37A]" />;
-  return <Bell className="w-4 h-4 text-gray-400" />;
+  if (type === "match") return <Sparkles className="dn-ni" style={{ color: "#047857" }} />;
+  if (type === "profile_viewed") return <Eye className="dn-ni" style={{ color: "#2563EB" }} />;
+  if (type === "message") return <MessageCircle className="dn-ni" style={{ color: "#FF6B4D" }} />;
+  if (type === "streak_daily") return <Flame className="dn-ni" style={{ color: "#FF6B4D" }} />;
+  if (type === "streak_week") return <Flame className="dn-ni" style={{ color: "#FF6B4D" }} />;
+  if (type === "streak_month") return <Trophy className="dn-ni" style={{ color: "#E8962A" }} />;
+  if (type === "podium_finish") return <Medal className="dn-ni" style={{ color: "#C98F4E" }} />;
+  if (type === "field_leader") return <Crown className="dn-ni" style={{ color: "#D9A21B" }} />;
+  return <Bell className="dn-ni" style={{ color: "#B0A89E" }} />;
 }
+
+// ── Looks for everything this navbar draws (sidebar, phone top bar, menu,
+// notification panel, new-message popup, celebration). Colours and font come
+// from the Antyl UI kit, with fallbacks so it also looks right on its own. ──
+const DEVELOPER_NAV_CSS = `
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap');
+
+  .dn-f, .dn-f * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+  .dn-f button { font-family: inherit; }
+
+  /* ── Desktop sidebar ── */
+  .dn-side { display: none; }
+  .dn-spacer { display: none; }
+  .dn-toggle { display: none; }
+  @media (min-width: 768px) {
+    .dn-side { position: fixed; left: 0; top: 0; z-index: 50; display: flex; flex-direction: column; width: 256px; height: 100vh; height: 100dvh; padding: 26px 14px 16px;
+      overflow-y: auto; scrollbar-width: none; background: #fff; box-shadow: 1px 0 0 rgba(17,17,26,.06); transition: width .25s cubic-bezier(.22, 1, .36, 1); }
+    .dn-side::-webkit-scrollbar { display: none; }
+    .dn-side.is-collapsed { width: 96px; }
+    .dn-spacer { display: block; flex-shrink: 0; width: 256px; transition: width .25s cubic-bezier(.22, 1, .36, 1); }
+    .dn-spacer.is-collapsed { width: 96px; }
+    .dn-toggle { position: fixed; top: 36px; z-index: 60; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; cursor: pointer;
+      color: var(--gray4, #6B6560); box-shadow: 0 1px 2px rgba(17,17,26,.06), 0 0 0 1px rgba(17,17,26,.06), 0 4px 10px -4px rgba(17,17,26,.25);
+      transition: left .25s cubic-bezier(.22, 1, .36, 1), color .2s, box-shadow .2s, transform .15s; }
+    .dn-toggle:hover { color: var(--ink, #1A1A1A); box-shadow: inset 0 0 0 1.5px var(--ink, #1A1A1A), 0 4px 10px -4px rgba(17,17,26,.25); }
+    .dn-toggle:active { transform: scale(.9); }
+    .dn-toggle svg { width: 16px; height: 16px; }
+  }
+  .dn-logo-row { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; min-height: 40px; margin: 0 6px 26px; animation: dnFade .4s ease; }
+  .dn-logo-row.is-collapsed { flex-direction: column; justify-content: center; gap: 16px; margin: 0 0 26px; }
+  .dn-logo-row a { display: inline-flex; align-items: center; }
+  .dn-logo-img { object-fit: contain; }
+
+  .dn-nav { display: flex; flex-direction: column; gap: 4px; }
+  .dn-link { position: relative; display: flex; align-items: center; flex-shrink: 0; gap: 14px; height: 48px; padding: 0 16px; border-radius: 16px; font-size: 15.5px; font-weight: 600;
+    color: var(--gray4, #6B6560); text-decoration: none; white-space: nowrap; overflow: hidden; transition: background .2s, color .2s, box-shadow .2s;
+    animation: dnIn .35s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .dn-link:nth-child(2) { animation-delay: .03s; }
+  .dn-link:nth-child(3) { animation-delay: .06s; }
+  .dn-link:nth-child(4) { animation-delay: .09s; }
+  .dn-link:nth-child(5) { animation-delay: .12s; }
+  .dn-link:nth-child(6) { animation-delay: .15s; }
+  .dn-link:nth-child(n+7) { animation-delay: .18s; }
+  .dn-link.is-icon { justify-content: center; gap: 0; padding: 0; overflow: visible; }
+  .dn-link:hover { background: var(--gray1, #F8F5F0); color: var(--ink, #1A1A1A); }
+  .dn-link.on { background: var(--ink, #1A1A1A); color: #fff; box-shadow: 0 8px 18px -10px rgba(17,17,26,.6); }
+  .dn-link:focus-visible, .dn-foot-btn:focus-visible, .dn-mlink:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ink, #1A1A1A); }
+  .dn-ico { position: relative; display: inline-flex; }
+  .dn-ico svg { width: 20px; height: 20px; flex-shrink: 0; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+  .dn-link:hover .dn-ico svg { transform: scale(1.1); }
+
+  /* Unread count on a nav icon */
+  .dn-badge { position: absolute; top: -7px; right: -9px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center;
+    background: var(--coral, #FF6B4D); color: #fff; font-size: 10.5px; font-weight: 800; line-height: 1; box-shadow: 0 0 0 2px #fff; animation: dnPop .4s cubic-bezier(.34, 1.56, .64, 1); }
+  .dn-link.on .dn-badge, .dn-mlink.on .dn-badge { background: #fff; color: var(--ink, #1A1A1A); box-shadow: none; }
+
+  /* Time-of-day picture with its hover bubble */
+  .dn-tod { display: flex; flex-shrink: 0; align-items: center; justify-content: center; margin: auto 0 12px; padding-top: 18px; }
+  .dn-tod-in { position: relative; display: block; }
+  .dn-tod-tip { position: absolute; bottom: 100%; left: 50%; z-index: 20; width: max-content; max-width: 196px; margin-bottom: 10px; pointer-events: none; opacity: 0;
+    transform: translate(-50%, 6px); transition: opacity .2s ease, transform .25s cubic-bezier(.22, 1, .36, 1); }
+  .dn-tod-in:hover .dn-tod-tip { opacity: 1; transform: translate(-50%, 0); }
+  .dn-tod-bubble { position: relative; padding: 10px 14px; border-radius: 14px; background: var(--ink, #1A1A1A); color: #fff; font-size: 13px; font-weight: 500; line-height: 1.4;
+    text-align: center; box-shadow: 0 12px 24px -10px rgba(17,17,26,.5); }
+  .dn-tod-tail { position: absolute; top: 100%; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 2px; background: var(--ink, #1A1A1A); transform: rotate(45deg); }
+  .dn-tod-pic { position: relative; overflow: hidden; width: clamp(64px, 16vh, 168px); height: clamp(64px, 16vh, 168px); border-radius: 22px; cursor: default;
+    background: linear-gradient(#FFF1EA, #fff); box-shadow: 0 0 0 1px #FBE3D6, 0 10px 22px -14px rgba(255,107,77,.6); transition: width .25s, height .25s, transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+  .dn-tod-pic.is-collapsed { width: 44px; height: 44px; border-radius: 14px; }
+  .dn-tod-in:hover .dn-tod-pic { transform: translateY(-2px) rotate(-2deg); }
+  .dn-gif-img { object-fit: cover; }
+
+  .dn-foot-btn { display: flex; align-items: center; flex-shrink: 0; gap: 14px; width: 100%; height: 48px; padding: 0 16px; border: 0; border-radius: 16px; background: none; text-align: left;
+    font-size: 15.5px; font-weight: 600; color: var(--gray4, #6B6560); white-space: nowrap; overflow: hidden; cursor: pointer; transition: background .2s, color .2s; }
+  .dn-foot-btn.is-icon { justify-content: center; gap: 0; padding: 0; }
+  .dn-foot-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .dn-foot-btn:hover { background: var(--gray1, #F8F5F0); color: var(--ink, #1A1A1A); }
+  .dn-foot-btn.is-tour:hover svg { animation: dnWiggle .5s ease; }
+  .dn-foot-btn.is-out:hover { background: #FCEDEA; color: #C2412D; }
+
+  /* Bell */
+  .dn-bell { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--gray4, #6B6560); cursor: pointer;
+    transition: background .2s, color .2s, transform .15s; }
+  .dn-bell:hover { background: var(--gray1, #F8F5F0); color: var(--ink, #1A1A1A); }
+  .dn-bell:active { transform: scale(.94); }
+  .dn-bell.is-mobile { width: 44px; height: 44px; border-radius: 14px; background: var(--gray1, #F8F5F0); }
+  .dn-bell.is-mobile:hover { background: var(--gray2, #E8E4DF); }
+  .dn-bell.is-open { color: var(--coral, #FF6B4D); background: #FFF1EA; }
+  .dn-bell svg { width: 20px; height: 20px; }
+  .dn-bell.has-unread svg { transform-origin: 50% 10%; animation: dnRing 1.1s ease .6s 1; }
+  .dn-bell-dot { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center;
+    background: var(--coral, #FF6B4D); color: #fff; font-size: 10.5px; font-weight: 800; line-height: 1; box-shadow: 0 0 0 2px #fff; animation: dnPop .4s cubic-bezier(.34, 1.56, .64, 1); }
+
+  /* ── Phone top bar ── */
+  .dn-top { position: sticky; top: 0; z-index: 50; background: #fff; box-shadow: 0 1px 0 rgba(17,17,26,.06), 0 2px 6px rgba(17,17,17,.04); }
+  @media (min-width: 768px) { .dn-top { display: none; } }
+  .dn-top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 68px; padding: 0 16px; }
+  .dn-top-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0; }
+  .dn-top-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .dn-menu-btn { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 14px; background: transparent; color: var(--ink, #1A1A1A); cursor: pointer;
+    transition: background .2s, color .2s; }
+  .dn-menu-btn:hover { background: var(--gray1, #F8F5F0); }
+  .dn-menu-btn.on { background: var(--ink, #1A1A1A); color: #fff; }
+  .dn-menu-btn svg { width: 24px; height: 24px; animation: dnTurn .3s cubic-bezier(.22, 1, .36, 1); }
+  .dn-logo-m { display: flex; align-items: center; flex-shrink: 0; min-width: 0; }
+  .dn-logo-m-img { height: 28px; width: auto; object-fit: contain; }
+  .dn-icon-btn { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 14px; background: var(--gray1, #F8F5F0);
+    color: var(--gray4, #6B6560); text-decoration: none; cursor: pointer; transition: background .2s, color .2s, transform .15s; }
+  .dn-icon-btn svg { width: 20px; height: 20px; }
+  .dn-icon-btn:hover { background: var(--gray2, #E8E4DF); color: var(--ink, #1A1A1A); }
+  .dn-icon-btn:active { transform: scale(.94); }
+  .dn-icon-btn.is-out:hover { background: #FCEDEA; color: #C2412D; }
+
+  /* Phone menu: drops down under the top bar */
+  /* cursor: pointer lets iPhone Safari pass taps on the dimmed area through, so tapping outside closes the menu */
+  .dn-scrim { position: fixed; inset: 0; z-index: 40; background: rgba(17,17,26,.28); cursor: pointer; animation: dnFade .2s ease; }
+  @media (min-width: 768px) { .dn-scrim, .dn-drawer { display: none; } }
+  .dn-drawer { position: absolute; left: 0; right: 0; top: 100%; z-index: 50; max-height: 75vh; overflow-y: auto; overscroll-behavior: contain; padding: 8px;
+    border-radius: 0 0 24px 24px; background: #fff; box-shadow: 0 2px 6px rgba(17,17,26,.08), 0 28px 56px -22px rgba(17,17,26,.38); animation: dnDrop .28s cubic-bezier(.22, 1, .36, 1); }
+  .dn-mnav { display: flex; flex-direction: column; gap: 2px; }
+  .dn-mlink { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 16px; border: 0; border-radius: 16px; background: none; text-align: left;
+    font-size: 16px; font-weight: 600; color: var(--ink, #1A1A1A); text-decoration: none; cursor: pointer; transition: background .2s, color .2s; animation: dnIn .3s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .dn-mlink:nth-child(2) { animation-delay: .02s; }
+  .dn-mlink:nth-child(3) { animation-delay: .04s; }
+  .dn-mlink:nth-child(4) { animation-delay: .06s; }
+  .dn-mlink:nth-child(5) { animation-delay: .08s; }
+  .dn-mlink:nth-child(6) { animation-delay: .1s; }
+  .dn-mlink:nth-child(n+7) { animation-delay: .12s; }
+  .dn-mlink:hover { background: var(--gray1, #F8F5F0); }
+  .dn-mlink.on { background: var(--ink, #1A1A1A); color: #fff; }
+  .dn-mlink .dn-ico svg { color: var(--gray4, #6B6560); transition: color .2s; }
+  .dn-mlink.on .dn-ico svg { color: #fff; }
+  .dn-mlink.is-tour { margin-top: 6px; box-shadow: inset 0 1px 0 var(--gray1, #F1ECE6); border-radius: 0 0 16px 16px; }
+
+  /* ── Notification panel ── */
+  .dn-panel { z-index: 80; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #fff; color: var(--ink, #1A1A1A);
+    box-shadow: 0 0 0 1px rgba(17,17,26,.05), 0 2px 6px rgba(17,17,26,.08), 0 28px 56px -22px rgba(17,17,26,.38); transform-origin: top right; animation: dnPanel .26s cubic-bezier(.22, 1, .36, 1); }
+  .dn-panel-hd { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 14px; box-shadow: inset 0 -1px 0 var(--gray1, #F1ECE6); }
+  .dn-panel-hd p { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .dn-mark-all { padding: 6px 10px; border: 0; border-radius: 99px; background: #FFF1EA; color: var(--coral, #FF6B4D); font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .dn-mark-all:hover { background: var(--coral, #FF6B4D); color: #fff; }
+  .dn-panel-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+  .dn-panel-empty { display: grid; justify-items: center; gap: 10px; padding: 44px 20px; text-align: center; color: var(--gray4, #6B6560); font-size: 15px; font-weight: 500; }
+  .dn-panel-empty svg { width: 30px; height: 30px; color: var(--gray3, #B0A89E); }
+  .dn-nrow { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 18px; border: 0; background: #fff; text-align: left; color: inherit; cursor: pointer;
+    transition: background .2s; animation: dnIn .3s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .dn-nrow + .dn-nrow { box-shadow: inset 0 1px 0 var(--gray1, #F1ECE6); }
+  .dn-nrow:hover { background: var(--gray1, #F8F5F0); }
+  .dn-nrow.is-unread { background: #FFF8ED; }
+  .dn-nrow.is-unread:hover { background: #FFF1E3; }
+  .dn-nrow:nth-child(2) { animation-delay: .03s; } .dn-nrow:nth-child(3) { animation-delay: .06s; } .dn-nrow:nth-child(n+4) { animation-delay: .09s; }
+  .dn-ni-tile { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; margin-top: 1px; border-radius: 12px; background: var(--gray1, #F8F5F0); }
+  .dn-ni-tile[data-type="match"] { background: #E7F8F0; }
+  .dn-ni-tile[data-type="profile_viewed"] { background: #EAF2FF; }
+  .dn-ni-tile[data-type="message"], .dn-ni-tile[data-type="streak_daily"], .dn-ni-tile[data-type="streak_week"] { background: #FFF1EA; }
+  .dn-ni-tile[data-type="streak_month"], .dn-ni-tile[data-type="podium_finish"], .dn-ni-tile[data-type="field_leader"] { background: #FFF6DE; }
+  .dn-ni { width: 17px; height: 17px; }
+  .dn-nbody { flex: 1; min-width: 0; }
+  .dn-nmsg { font-size: 14px; line-height: 1.4; color: var(--gray4, #6B6560); overflow-wrap: anywhere; }
+  .dn-nrow.is-unread .dn-nmsg { color: var(--ink, #1A1A1A); font-weight: 600; }
+  .dn-ntime { margin-top: 5px; font-size: 12.5px; color: var(--gray3, #B0A89E); font-weight: 500; }
+  .dn-ndot { flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--coral, #FF6B4D); box-shadow: 0 0 0 3px #FFE2D6; }
+
+  /* ── New-message popup ── */
+  .dn-toast { position: fixed; z-index: 90; width: 340px; max-width: calc(100vw - 32px); animation: dnToast .38s cubic-bezier(.22, 1, .36, 1); }
+  .dn-toast.is-mobile { top: 84px; left: 16px; right: 16px; width: auto; animation-name: dnToastDown; }
+  .dn-toast.is-desk { top: 24px; }
+  .dn-toast.is-desk.is-open { left: 272px; }
+  .dn-toast.is-desk.is-collapsed { left: 112px; }
+  .dn-toast-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px 10px 14px 14px; border-radius: 22px; background: #fff;
+    box-shadow: 0 0 0 1px rgba(17,17,26,.04), 0 2px 6px rgba(17,17,26,.08), 0 28px 56px -22px rgba(17,17,26,.38); }
+  .dn-toast-ico { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; background: var(--ink, #1A1A1A); color: #fff;
+    animation: dnPop .45s cubic-bezier(.34, 1.56, .64, 1) .08s backwards; }
+  .dn-toast-ico svg { width: 19px; height: 19px; }
+  .dn-toast-body { flex: 1; min-width: 0; padding: 1px 0 0; border: 0; background: none; text-align: left; color: var(--ink, #1A1A1A); cursor: pointer; }
+  .dn-toast-t { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dn-toast-p { margin-top: 2px; font-size: 14px; color: var(--gray4, #6B6560); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dn-toast-x { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--gray4, #6B6560); cursor: pointer;
+    transition: background .2s, color .2s; }
+  .dn-toast-x:hover { background: var(--gray1, #F8F5F0); color: var(--ink, #1A1A1A); }
+  .dn-toast-x svg { width: 16px; height: 16px; }
+
+  /* ── Milestone celebration: centred on laptop, slides up on phones ── */
+  .dn-cel { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .dn-cel-scrim { position: absolute; inset: 0; background: rgba(17,17,26,.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: dnFade .25s ease; }
+  .dn-cel-card { position: relative; width: 100%; max-width: 400px; max-height: 85vh; overflow-y: auto; padding: 34px 28px 26px; border-radius: 28px; background: #fff; text-align: center;
+    color: var(--ink, #1A1A1A); box-shadow: 0 30px 70px -24px rgba(17,17,26,.5); animation: dnCel .45s cubic-bezier(.34, 1.4, .64, 1); }
+  .dn-cel-x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--gray1, #F8F5F0);
+    color: var(--gray4, #6B6560); cursor: pointer; transition: background .2s, color .2s; }
+  .dn-cel-x:hover { background: var(--gray2, #E8E4DF); color: var(--ink, #1A1A1A); }
+  .dn-cel-x svg { width: 17px; height: 17px; }
+  .dn-cel-badge { position: relative; display: grid; place-items: center; width: 92px; height: 92px; margin: 4px auto 22px; }
+  .dn-cel-rays { position: absolute; inset: -18px; border-radius: 50%; opacity: .55;
+    background: repeating-conic-gradient(from 0deg, rgba(255,179,71,.55) 0deg 8deg, transparent 8deg 30deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 38%, #000 40%, transparent 72%); mask-image: radial-gradient(circle, transparent 38%, #000 40%, transparent 72%); animation: dnSpin 9s linear infinite; }
+  .dn-cel-ring { position: relative; display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; color: #fff;
+    box-shadow: 0 0 0 6px #fff, 0 14px 28px -10px rgba(255,107,77,.7); animation: dnBadge .6s cubic-bezier(.34, 1.56, .64, 1) .12s backwards; }
+  .dn-cel-ring svg { width: 36px; height: 36px; }
+  .dn-cel-card h3 { font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; animation: dnUp .4s cubic-bezier(.22, 1, .36, 1) .2s backwards; }
+  .dn-cel-card p { max-width: 24em; margin: 8px auto 0; font-size: 16px; line-height: 1.55; color: var(--gray4, #6B6560); animation: dnUp .4s cubic-bezier(.22, 1, .36, 1) .26s backwards; }
+  .dn-cel-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 26px; border: 0; border-radius: 99px; background: var(--coral, #FF6B4D);
+    color: #fff; font-size: 16.5px; font-weight: 600; cursor: pointer; box-shadow: 0 12px 24px -12px rgba(255,107,77,.85); transition: background .2s, transform .2s;
+    animation: dnUp .4s cubic-bezier(.22, 1, .36, 1) .32s backwards; }
+  .dn-cel-btn:hover { background: var(--ink, #1A1A1A); box-shadow: none; }
+  .dn-cel-btn:active { transform: scale(.98); }
+  @media (max-width: 640px) {
+    .dn-cel { align-items: flex-end; padding: 0; }
+    .dn-cel-card { max-width: none; padding: 30px 20px calc(22px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; animation: dnSheet .4s cubic-bezier(.22, 1, .36, 1); }
+  }
+
+  @keyframes dnIn { from { opacity: 0; transform: translateX(-8px); } }
+  @keyframes dnFade { from { opacity: 0; } }
+  @keyframes dnDrop { from { opacity: 0; transform: translateY(-10px); } }
+  @keyframes dnPop { from { opacity: 0; transform: scale(.5); } }
+  @keyframes dnUp { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes dnTurn { from { opacity: 0; transform: rotate(-90deg) scale(.7); } }
+  @keyframes dnWiggle { 0%, 100% { transform: none; } 30% { transform: rotate(-14deg); } 60% { transform: rotate(10deg); } }
+  @keyframes dnRing { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
+  @keyframes dnPanel { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+  @keyframes dnToast { from { opacity: 0; transform: translateX(-12px); } }
+  @keyframes dnToastDown { from { opacity: 0; transform: translateY(-12px); } }
+  @keyframes dnCel { from { opacity: 0; transform: translateY(16px) scale(.94); } }
+  @keyframes dnSheet { from { transform: translateY(100%); } }
+  @keyframes dnBadge { from { opacity: 0; transform: scale(.3) rotate(-30deg); } }
+  @keyframes dnSpin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .dn-f, .dn-f * { animation: none !important; }
+  }
+
+  @media (max-width: 380px) {
+    .dn-top-in { padding: 0 12px; gap: 8px; }
+    .dn-top-l, .dn-top-r { gap: 6px; }
+  }
+`;
 
 // ── Milestone celebration popup ──
 
@@ -207,29 +440,21 @@ function MilestoneCelebration({
   const Icon = style.icon;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-sm bg-white rounded-[24px] shadow-2xl p-7 sm:p-8 text-center max-h-[85vh] overflow-y-auto">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-50 hover:bg-gray-100 flex items-center justify-center transition-colors"
-        >
-          <X className="w-4 h-4 text-gray-400" />
+    <div className="dn-cel dn-f" role="dialog" aria-modal="true" aria-label={style.title}>
+      <div className="dn-cel-scrim" onClick={onClose} />
+      <div className="dn-cel-card">
+        <button type="button" onClick={onClose} className="dn-cel-x" aria-label="Close">
+          <X />
         </button>
-        <div
-          className="w-[72px] h-[72px] rounded-full flex items-center justify-center mx-auto mb-5 shadow-md"
-          style={{ background: `linear-gradient(135deg, ${style.color}, #FFB347)` }}
-        >
-          <Icon className="w-8 h-8 text-white" />
+        <div className="dn-cel-badge">
+          <span className="dn-cel-rays" aria-hidden="true" />
+          <div className="dn-cel-ring" style={{ background: `linear-gradient(135deg, ${style.color}, #FFB347)` }}>
+            <Icon />
+          </div>
         </div>
-        <h3 className="text-xl font-bold text-gray-900 mb-1.5">{style.title}</h3>
-        <p className="text-sm text-gray-500 leading-relaxed">{notification.message}</p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-7 w-full py-3 rounded-full text-sm font-bold text-white bg-[#F2754A] hover:bg-[#e0623a] transition-colors shadow-sm"
-        >
+        <h3>{style.title}</h3>
+        <p>{notification.message}</p>
+        <button type="button" onClick={onClose} className="dn-cel-btn">
           Nice!
         </button>
       </div>
@@ -254,32 +479,30 @@ function NewMessagePopup({
 }) {
   return (
     <div
-      className={`fixed z-[90] w-[340px] max-w-[calc(100vw-2rem)] animate-in fade-in slide-in-from-left-2 ${
+      className={`dn-toast dn-f ${
         // top-16 (4rem) clears the mobile top bar (h-14) with a small gap,
         // so the toast never overlaps the sticky mobile header.
-        mobile ? "top-[5.25rem] left-4 right-4 w-auto" : `${leftOffsetClass} top-6`
+        mobile ? "is-mobile" : `is-desk ${leftOffsetClass}`
       }`}
+      role="status"
     >
-      <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-4 flex gap-3.5 items-start">
-        <div
-          className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-white shadow-sm"
-          style={{ background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)" }}
-        >
-          <MessageCircle className="w-[18px] h-[18px]" />
+      <div className="dn-toast-card">
+        <div className="dn-toast-ico">
+          <MessageCircle />
         </div>
-        <button type="button" onClick={onOpen} className="flex-1 text-left min-w-0">
-          <p className="text-sm font-bold text-gray-900 truncate">
+        <button type="button" onClick={onOpen} className="dn-toast-body">
+          <p className="dn-toast-t">
             New message from {toast.name}
           </p>
-          <p className="text-[13px] text-gray-500 truncate mt-0.5">{toast.text}</p>
+          <p className="dn-toast-p">{toast.text}</p>
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="text-gray-300 hover:text-gray-500 flex-shrink-0 transition-colors"
+          className="dn-toast-x"
           aria-label="Dismiss"
         >
-          <X className="w-4 h-4" />
+          <X />
         </button>
       </div>
     </div>
@@ -305,15 +528,12 @@ function BellButton({
       type="button"
       onClick={onClick}
       aria-label="Notifications"
-      className={`relative flex items-center justify-center rounded-xl transition-colors ${
-        mobile
-          ? "w-11 h-11 bg-gray-50 hover:bg-gray-100"
-          : "w-10 h-10 rounded-full hover:bg-gray-50"
-      }`}
+      aria-expanded={panelOpen}
+      className={`dn-bell${mobile ? " is-mobile" : ""}${panelOpen ? " is-open" : ""}${unreadCount > 0 ? " has-unread" : ""}`}
     >
-      <Bell className={`${mobile ? "w-5 h-5" : "w-5 h-5"} ${panelOpen ? "text-[#F2754A]" : "text-gray-500"}`} />
+      <Bell />
       {unreadCount > 0 && (
-        <span className="absolute -top-1 -right-1 min-w-[19px] h-[19px] px-1 rounded-full bg-[#F2754A] text-white text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-white">
+        <span className="dn-bell-dot">
           {unreadCount > 9 ? "9+" : unreadCount}
         </span>
       )}
@@ -373,26 +593,26 @@ function NotificationPanel({
     <div
       ref={panelRef}
       style={{ position: "fixed", top, left, width: effectiveWidth, maxHeight }}
-      className="bg-white rounded-[22px] border border-gray-100 shadow-2xl overflow-hidden flex flex-col z-[80]"
+      className="dn-panel dn-f"
     >
-      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50 flex-shrink-0">
-        <p className="text-[15px] font-bold text-gray-900">Notifications</p>
+      <div className="dn-panel-hd">
+        <p>Notifications</p>
         {unreadCount > 0 && (
           <button
             type="button"
             onClick={onMarkAllRead}
-            className="text-xs font-bold text-[#F2754A] hover:underline"
+            className="dn-mark-all"
           >
             Mark all read
           </button>
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="dn-panel-list">
         {notifications.length === 0 ? (
-          <div className="py-12 text-center">
-            <Bell className="w-7 h-7 text-gray-200 mx-auto mb-2.5" />
-            <p className="text-sm text-gray-400 font-medium">No notifications yet</p>
+          <div className="dn-panel-empty">
+            <Bell />
+            <p>No notifications yet</p>
           </div>
         ) : (
           notifications.map((n) => (
@@ -400,21 +620,19 @@ function NotificationPanel({
               key={n.id}
               type="button"
               onClick={() => onNotificationClick(n)}
-              className={`w-full text-left flex items-start gap-3.5 px-5 py-4 border-b border-gray-50 last:border-0 transition-colors ${
-                n.is_read ? "bg-white hover:bg-gray-50" : "bg-orange-50/40 hover:bg-orange-50"
-              }`}
+              className={`dn-nrow${n.is_read ? "" : " is-unread"}`}
             >
-              <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <div className="dn-ni-tile" data-type={n.type}>
                 <NotifIcon type={n.type} />
               </div>
-              <div className="flex-1 min-w-0">
-                <p className={`text-[13px] leading-snug ${n.is_read ? "text-gray-500" : "text-gray-800 font-semibold"}`}>
+              <div className="dn-nbody">
+                <p className="dn-nmsg">
                   {n.message}
                 </p>
-                <p className="text-[11px] text-gray-400 mt-1.5">{timeAgo(n.created_at)}</p>
+                <p className="dn-ntime">{timeAgo(n.created_at)}</p>
               </div>
               {!n.is_read && (
-                <span className="w-2 h-2 rounded-full bg-[#F2754A] flex-shrink-0 mt-1.5" />
+                <span className="dn-ndot" aria-label="Unread" />
               )}
             </button>
           ))
@@ -466,12 +684,15 @@ function MobileNavMenu({
       {/* Dim the page behind the menu so it reads as a dropdown, not
           just more page content. Hidden during the tour, which brings
           its own dimming. */}
-      {!locked && <div className="fixed inset-0 bg-black/20 z-40 md:hidden" />}
+      {/* Tapping the dimmed area closes the menu. iPhone Safari doesn't send
+          the document "mousedown" for taps on a plain div, so the outside-tap
+          listener above never fired there; this click handler covers it. */}
+      {!locked && <div className="dn-scrim" onClick={onClose} />}
       <div
         ref={menuRef}
-        className="absolute left-0 right-0 top-full bg-white border-b border-gray-100 shadow-xl z-50 md:hidden max-h-[75vh] overflow-y-auto"
+        className="dn-drawer"
       >
-        <nav className="flex flex-col py-2.5">
+        <nav className="dn-mnav">
           {TABS.map(({ label, href, icon: Icon, tourId }) => {
             const active = pathname === href;
             const isMessages = href === "/messages";
@@ -481,14 +702,13 @@ function MobileNavMenu({
                 href={href}
                 data-tour={`m-${tourId}`}
                 onClick={onNavigate}
-                className={`flex items-center gap-3.5 px-5 py-3.5 text-[15px] font-semibold transition-colors ${
-                  active ? "bg-orange-50 text-[#F2754A]" : "text-gray-600 hover:bg-gray-50"
-                }`}
+                aria-current={active ? "page" : undefined}
+                className={`dn-mlink${active ? " on" : ""}`}
               >
-                <span className="relative inline-flex">
-                  <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? "text-[#F2754A]" : "text-gray-400"}`} />
+                <span className="dn-ico">
+                  <Icon />
                   {isMessages && unreadMessagesTotal > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F2754A] text-white text-[9px] font-bold flex items-center justify-center">
+                    <span className="dn-badge">
                       {unreadMessagesTotal > 9 ? "9+" : unreadMessagesTotal}
                     </span>
                   )}
@@ -502,17 +722,12 @@ function MobileNavMenu({
             <Link
               href="/admin/weekly-question"
               onClick={onNavigate}
-              className={`flex items-center gap-3.5 px-5 py-3.5 text-[15px] font-semibold transition-colors ${
-                pathname === "/admin/weekly-question"
-                  ? "bg-orange-50 text-[#F2754A]"
-                  : "text-gray-600 hover:bg-gray-50"
-              }`}
+              aria-current={pathname === "/admin/weekly-question" ? "page" : undefined}
+              className={`dn-mlink${pathname === "/admin/weekly-question" ? " on" : ""}`}
             >
-              <ShieldCheck
-                className={`w-[18px] h-[18px] flex-shrink-0 ${
-                  pathname === "/admin/weekly-question" ? "text-[#F2754A]" : "text-gray-400"
-                }`}
-              />
+              <span className="dn-ico">
+                <ShieldCheck />
+              </span>
               Admin
             </Link>
           )}
@@ -520,9 +735,11 @@ function MobileNavMenu({
           <button
             type="button"
             onClick={onStartTour}
-            className="flex items-center gap-3.5 px-5 py-3.5 text-[15px] font-semibold text-gray-600 hover:bg-gray-50 text-left transition-colors"
+            className="dn-mlink is-tour"
           >
-            <HelpCircle className="w-[18px] h-[18px] flex-shrink-0 text-gray-400" />
+            <span className="dn-ico">
+              <HelpCircle />
+            </span>
             Take a tour
           </button>
         </nav>
@@ -813,6 +1030,8 @@ export default function DeveloperNavbar({
 
   return (
     <>
+      <style>{DEVELOPER_NAV_CSS}</style>
+
       {/* Toggle handle — pinned to the sidebar's right edge, vertically
           centered against the logo row. Rendered as its own fixed element
           (not a child of <aside>) and positioned by inline style tracking
@@ -827,29 +1046,21 @@ export default function DeveloperNavbar({
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         style={{ left: effectiveCollapsed ? "82px" : "242px" }}
-        className="hidden md:flex fixed top-9 w-7 h-7 rounded-full bg-white border border-gray-200 shadow-sm items-center justify-center text-gray-400 hover:text-[#F2754A] hover:border-[#F2754A] transition-all duration-200 ease-in-out z-[60]"
+        className="dn-toggle dn-f"
       >
-        {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+        {collapsed ? <ChevronRight /> : <ChevronLeft />}
       </button>
 
       {/* ── Left sidebar (desktop) ── */}
-      <aside
-        className={`hidden md:flex flex-col fixed left-0 top-0 h-screen bg-white border-r border-gray-100 z-50 px-4 py-6 overflow-y-auto transition-all duration-200 ease-in-out ${
-          effectiveCollapsed ? "w-24" : "w-64"
-        }`}
-      >
-        <div
-          className={`flex items-center mb-6 flex-shrink-0 ${
-            effectiveCollapsed ? "flex-col gap-4" : "justify-between px-1"
-          }`}
-        >
-          <Link href="/feed" className="flex items-center" aria-label="Home">
+      <aside className={`dn-side dn-f${effectiveCollapsed ? " is-collapsed" : ""}`}>
+        <div className={`dn-logo-row${effectiveCollapsed ? " is-collapsed" : ""}`}>
+          <Link href="/feed" aria-label="Home">
             <Image
               src="/Antyl.png"
               alt="Antyl logo"
               width={effectiveCollapsed ? 36 : 84}
               height={effectiveCollapsed ? 36 : 36}
-              className="object-contain"
+              className="dn-logo-img"
             />
           </Link>
           <div data-tour="nav-bell">
@@ -867,7 +1078,7 @@ export default function DeveloperNavbar({
             top) only as a last-resort backstop; the vh-based gif sizing
             below is what actually keeps this from being needed on normal
             screens. */}
-        <nav className="flex flex-col gap-1">
+        <nav className="dn-nav">
           {TABS.map(({ label, href, icon: Icon, tourId }) => {
             const active = pathname === href;
             const isMessages = href === "/messages";
@@ -877,18 +1088,13 @@ export default function DeveloperNavbar({
                 href={href}
                 data-tour={tourId}
                 title={effectiveCollapsed ? label : undefined}
-                className={`flex items-center py-2.5 rounded-2xl text-[15px] font-semibold transition-colors ${
-                  effectiveCollapsed ? "justify-center px-0" : "gap-3.5 px-4"
-                } ${
-                  active
-                    ? "bg-orange-50 text-[#F2754A]"
-                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
-                }`}
+                aria-current={active ? "page" : undefined}
+                className={`dn-link${effectiveCollapsed ? " is-icon" : ""}${active ? " on" : ""}`}
               >
-                <span className="relative inline-flex">
-                  <Icon className={`w-5 h-5 flex-shrink-0 ${active ? "text-[#F2754A]" : "text-gray-400"}`} />
+                <span className="dn-ico">
+                  <Icon />
                   {isMessages && unreadMessagesTotal > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F2754A] text-white text-[9px] font-bold flex items-center justify-center">
+                    <span className="dn-badge">
                       {unreadMessagesTotal > 9 ? "9+" : unreadMessagesTotal}
                     </span>
                   )}
@@ -903,19 +1109,12 @@ export default function DeveloperNavbar({
               href="/admin/weekly-question"
               data-tour="nav-admin"
               title={effectiveCollapsed ? "Admin" : undefined}
-              className={`flex items-center py-2.5 rounded-2xl text-[15px] font-semibold transition-colors ${
-                effectiveCollapsed ? "justify-center px-0" : "gap-3.5 px-4"
-              } ${
-                pathname === "/admin/weekly-question"
-                  ? "bg-orange-50 text-[#F2754A]"
-                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-800"
-              }`}
+              aria-current={pathname === "/admin/weekly-question" ? "page" : undefined}
+              className={`dn-link${effectiveCollapsed ? " is-icon" : ""}${pathname === "/admin/weekly-question" ? " on" : ""}`}
             >
-              <ShieldCheck
-                className={`w-5 h-5 flex-shrink-0 ${
-                  pathname === "/admin/weekly-question" ? "text-[#F2754A]" : "text-gray-400"
-                }`}
-              />
+              <span className="dn-ico">
+                <ShieldCheck />
+              </span>
               {!effectiveCollapsed && "Admin"}
             </Link>
           )}
@@ -934,34 +1133,24 @@ export default function DeveloperNavbar({
             is the actual fix, not the padding trims above (those just
             buy a bit of extra headroom). Lives just above the tour/
             logout buttons. Hovering shows a speech-bubble tooltip. */}
-        <div className="flex items-center justify-center mb-3 flex-shrink-0">
-          <div className="group relative block">
+        <div className="dn-tod">
+          <div className="dn-tod-in">
             {/* Speech bubble — hidden by default, fades/slides in on hover */}
-            <div
-              className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 w-max max-w-[190px]
-                         opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0
-                         transition-all duration-200 ease-out z-20"
-            >
-              <div className="relative rounded-xl bg-gray-900 text-white text-xs leading-snug font-medium px-3.5 py-2.5 shadow-lg text-center">
+            <div className="dn-tod-tip">
+              <div className="dn-tod-bubble">
                 {TIME_OF_DAY_MESSAGES[timeOfDay]}
                 {/* tail */}
-                <div className="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 rotate-45 -mt-1" />
+                <div className="dn-tod-tail" />
               </div>
             </div>
 
-            <div
-              className={`relative overflow-hidden rounded-2xl bg-gradient-to-b from-orange-50 to-white border border-orange-100/70 cursor-default ${
-                effectiveCollapsed
-                  ? "w-10 h-10"
-                  : "w-[clamp(64px,16vh,168px)] h-[clamp(64px,16vh,168px)]"
-              }`}
-            >
+            <div className={`dn-tod-pic${effectiveCollapsed ? " is-collapsed" : ""}`}>
               <Image
                 src={TIME_OF_DAY_GIFS[timeOfDay]}
                 alt={`${timeOfDay} illustration`}
                 fill
                 unoptimized
-                className="object-cover"
+                className="dn-gif-img"
               />
             </div>
           </div>
@@ -971,11 +1160,9 @@ export default function DeveloperNavbar({
           type="button"
           onClick={() => setTourActive(true)}
           title={effectiveCollapsed ? "Take a tour" : undefined}
-          className={`flex items-center py-2.5 rounded-2xl text-[15px] font-semibold text-gray-400 hover:bg-orange-50 hover:text-[#F2754A] transition-colors w-full text-left flex-shrink-0 ${
-            effectiveCollapsed ? "justify-center px-0" : "gap-3.5 px-4"
-          }`}
+          className={`dn-foot-btn is-tour${effectiveCollapsed ? " is-icon" : ""}`}
         >
-          <HelpCircle className="w-5 h-5 flex-shrink-0" />
+          <HelpCircle />
           {!effectiveCollapsed && "Take a tour"}
         </button>
 
@@ -983,19 +1170,17 @@ export default function DeveloperNavbar({
           type="button"
           onClick={handleLogout}
           title={effectiveCollapsed ? "Logout" : undefined}
-          className={`flex items-center py-2.5 rounded-2xl text-[15px] font-semibold text-gray-400 hover:bg-red-50 hover:text-red-500 transition-colors w-full text-left flex-shrink-0 ${
-            effectiveCollapsed ? "justify-center px-0" : "gap-3.5 px-4"
-          }`}
+          className={`dn-foot-btn is-out${effectiveCollapsed ? " is-icon" : ""}`}
         >
-          <LogOut className="w-5 h-5 flex-shrink-0" />
+          <LogOut />
           {!effectiveCollapsed && "Logout"}
         </button>
       </aside>
 
       {/* ── Top bar (mobile) ── */}
-      <header className="md:hidden bg-white border-b border-gray-100 sticky top-0 z-50 relative shadow-[0_2px_6px_rgba(17,17,17,0.04)]">
-        <div className="px-4 sm:px-5 h-[68px] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 flex-shrink-0 min-w-0">
+      <header className="dn-top dn-f">
+        <div className="dn-top-in">
+          <div className="dn-top-l">
             {/* Hamburger menu — replaces the old horizontally-scrolling
                 tab strip. Opens a full-width dropdown listing every tab
                 vertically so nothing requires side-scrolling to reach. */}
@@ -1004,24 +1189,22 @@ export default function DeveloperNavbar({
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
-              className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${
-                mobileMenuOpen ? "bg-orange-50 text-[#F2754A]" : "hover:bg-gray-50 text-gray-600"
-              }`}
+              className={`dn-menu-btn${mobileMenuOpen ? " on" : ""}`}
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X key="x" /> : <Menu key="menu" />}
             </button>
-            <Link href="/feed" className="flex items-center flex-shrink-0 min-w-0" aria-label="Home">
+            <Link href="/feed" className="dn-logo-m" aria-label="Home">
               <Image
                 src="/Antyl.png"
                 alt="Antyl logo"
                 width={96}
                 height={28}
-                className="object-contain h-7 w-auto"
+                className="dn-logo-m-img"
               />
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="dn-top-r">
             <div data-tour="m-nav-bell">
               <BellButton
                 mobile
@@ -1034,18 +1217,19 @@ export default function DeveloperNavbar({
             {isAdmin && (
               <Link
                 href="/admin/weekly-question"
-                className="w-11 h-11 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center flex-shrink-0 transition-colors"
+                className="dn-icon-btn"
+                aria-label="Admin"
               >
-                <ShieldCheck className="w-5 h-5 text-gray-500" />
+                <ShieldCheck />
               </Link>
             )}
             <button
               type="button"
               onClick={handleLogout}
               aria-label="Logout"
-              className="w-11 h-11 rounded-xl bg-gray-50 flex items-center justify-center text-gray-500 hover:text-red-500 hover:bg-red-50 transition-colors flex-shrink-0"
+              className="dn-icon-btn is-out"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut />
             </button>
           </div>
         </div>
@@ -1063,11 +1247,7 @@ export default function DeveloperNavbar({
         )}
       </header>
 
-      <div
-        className={`hidden md:block flex-shrink-0 transition-all duration-200 ease-in-out ${
-          effectiveCollapsed ? "w-24" : "w-64"
-        }`}
-      />
+      <div className={`dn-spacer${effectiveCollapsed ? " is-collapsed" : ""}`} />
 
       {/* ── Panel rendered once, fixed-positioned relative to whichever bell was clicked ── */}
       {panelOpen && anchorRect && (
@@ -1087,7 +1267,7 @@ export default function DeveloperNavbar({
           onOpen={handleMessageToastOpen}
           onClose={() => setMessageToast(null)}
           mobile={isMobileViewport}
-          leftOffsetClass={effectiveCollapsed ? "left-28" : "left-[17rem]"}
+          leftOffsetClass={effectiveCollapsed ? "is-collapsed" : "is-open"}
         />
       )}
 
@@ -1117,3 +1297,4 @@ export default function DeveloperNavbar({
     </>
   );
 }
+

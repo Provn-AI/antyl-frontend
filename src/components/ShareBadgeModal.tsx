@@ -29,6 +29,101 @@ export interface ShareBadgeData {
   } | null;
 }
 
+// Looks for the popup: centred on laptop, slides up from the bottom on phones.
+// Colours and font come from the Antyl UI kit, with fallbacks.
+const SHARE_BADGE_CSS = `
+  .sbm, .sbm * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+  .sbm button { font-family: inherit; }
+
+  .sbm { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .sbm-scrim { position: absolute; inset: 0; background: rgba(17,17,26,.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); cursor: pointer; animation: sbmFade .25s ease; }
+  .sbm-card { position: relative; z-index: 40; width: 100%; max-width: 440px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-x: hidden; overflow-y: auto;
+    overscroll-behavior: contain; padding: 18px 18px 20px; border-radius: 28px; background: #fff; color: var(--ink, #1A1A1A); box-shadow: 0 30px 70px -24px rgba(17,17,26,.5);
+    animation: sbmPop .42s cubic-bezier(.2, .8, .2, 1); }
+  .sbm-confetti { position: absolute; inset: 0; z-index: 200; pointer-events: none; }
+  .sbm-body { position: relative; z-index: 1; }
+
+  .sbm-x { position: absolute; right: 12px; top: 12px; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%;
+    background: rgba(255,255,255,.85); color: var(--gray4, #6B6560); cursor: pointer; box-shadow: 0 0 0 1px #F7E6DA; transition: background .2s, color .2s, transform .2s; }
+  .sbm-x:hover { background: #fff; color: var(--ink, #1A1A1A); transform: rotate(90deg); }
+  .sbm-x svg { width: 17px; height: 17px; }
+
+  /* Badge showcase */
+  .sbm-hero { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; padding: 28px 16px 22px;
+    border-radius: 24px; text-align: center; background: linear-gradient(150deg, #FFFAF5 0%, #FFF5EE 50%, #FFF3DD 100%); box-shadow: inset 0 0 0 1px #FBE3D6; }
+  .sbm-hero::before { content: ''; position: absolute; z-index: -1; inset: 0; opacity: .5; pointer-events: none;
+    background-image: radial-gradient(rgba(255,107,77,.25) 1.1px, transparent 1.4px); background-size: 16px 16px;
+    -webkit-mask-image: radial-gradient(60% 60% at 50% 35%, #000, transparent 80%); mask-image: radial-gradient(60% 60% at 50% 35%, #000, transparent 80%); }
+  .sbm-medal { position: relative; display: grid; place-items: center; width: 96px; height: 96px; }
+  .sbm-rays { position: absolute; inset: -26px; border-radius: 50%; opacity: .7; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255,179,71,.5) 0deg 8deg, transparent 8deg 30deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 34%, #000 36%, transparent 70%); mask-image: radial-gradient(circle, transparent 34%, #000 36%, transparent 70%);
+    animation: sbmSpin 10s linear infinite; }
+  .sbm-tile { position: relative; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 28px; border: 2px solid #fff;
+    animation: sbmBadge .65s cubic-bezier(.34, 1.56, .64, 1) .1s backwards, sbmFloat 4.5s ease-in-out .8s infinite; }
+  .sbm-tile img { width: 60px; height: 60px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,.18)); }
+  .sbm-kicker { margin-top: 18px; font-size: 13px; font-weight: 700; color: var(--gray4, #6B6560); animation: sbmUp .4s cubic-bezier(.22, 1, .36, 1) .2s backwards; }
+  .sbm-title { margin-top: 4px; padding: 0 6px .06em; font-size: 34px; font-weight: 700; line-height: 1.05; letter-spacing: -.045em; overflow-wrap: anywhere;
+    background: linear-gradient(90deg, var(--ink, #1A1A1A) 0%, #3D3935 45%, var(--coral, #FF6B4D) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: sbmUp .45s cubic-bezier(.22, 1, .36, 1) .26s backwards; }
+
+  .sbm-desc { max-width: 26em; margin: 0 auto; font-size: 16px; line-height: 1.5; text-align: center; color: var(--gray4, #6B6560); overflow-wrap: anywhere; }
+  .sbm-chips { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+  .sbm-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 99px; background: var(--gray1, #F8F5F0); color: var(--gray4, #6B6560);
+    font-size: 13.5px; font-weight: 600; }
+  .sbm-chip.rank { background: #FFF1EA; color: var(--coral, #FF6B4D); font-weight: 700; }
+  .sbm-err { margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: #FCEDEA; color: #C2412D; font-size: 14px; font-weight: 600; text-align: center; }
+
+  /* Share buttons */
+  .sbm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+  .sbm-act { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 12px; border: 0; border-radius: 16px; background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--gray2, #E8E4DF); color: var(--ink, #1A1A1A); font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: background .2s, box-shadow .2s, transform .15s; animation: sbmUp .4s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(.3s + var(--i, 0) * 45ms); }
+  .sbm-act svg { width: 18px; height: 18px; flex: none; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+  .sbm-act:hover:not(:disabled) { background: var(--gray1, #F8F5F0); box-shadow: inset 0 0 0 1.5px var(--gray3, #B0A89E); }
+  .sbm-act:hover:not(:disabled) svg { transform: scale(1.15) rotate(-6deg); }
+  .sbm-act:active:not(:disabled) { transform: scale(.97); }
+  .sbm-act:disabled { color: var(--gray3, #B0A89E); background: var(--gray1, #F8F5F0); box-shadow: none; cursor: not-allowed; }
+  .sbm-act:disabled svg { opacity: .45; }
+
+  .sbm-copy { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 54px; margin-top: 14px; border: 0; border-radius: 99px;
+    background: var(--coral, #FF6B4D); color: #fff; font-size: 16.5px; font-weight: 600; cursor: pointer; box-shadow: 0 12px 24px -12px rgba(255,107,77,.85);
+    transition: background .2s, box-shadow .2s, transform .15s; }
+  .sbm-copy svg { width: 18px; height: 18px; }
+  .sbm-copy:hover:not(:disabled) { background: var(--ink, #1A1A1A); box-shadow: none; }
+  .sbm-copy:active:not(:disabled) { transform: scale(.98); }
+  .sbm-copy.is-done { background: var(--ink, #1A1A1A); box-shadow: none; }
+  .sbm-copy.is-done svg { animation: sbmTick .35s cubic-bezier(.34, 1.56, .64, 1); }
+  .sbm-copy:disabled { background: var(--gray2, #E8E4DF); color: var(--gray4, #6B6560); box-shadow: none; cursor: not-allowed; }
+  .sbm-act:focus-visible, .sbm-copy:focus-visible, .sbm-x:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink, #1A1A1A); }
+  .sbm-hint { margin-top: 12px; font-size: 13.5px; line-height: 1.45; text-align: center; color: var(--gray4, #6B6560); }
+
+  @keyframes sbmFade { from { opacity: 0; } }
+  @keyframes sbmPop {
+    0% { opacity: 0; transform: translateY(18px) scale(.94); }
+    65% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes sbmSheet { from { transform: translateY(100%); } }
+  @keyframes sbmUp { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes sbmBadge { from { opacity: 0; transform: scale(.3) rotate(-25deg); } }
+  @keyframes sbmFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes sbmSpin { to { transform: rotate(360deg); } }
+  @keyframes sbmTick { from { transform: scale(.4); } }
+  @media (prefers-reduced-motion: reduce) { .sbm, .sbm * { animation: none !important; transition: none !important; } }
+
+  @media (max-width: 640px) {
+    .sbm { align-items: flex-end; padding: 0; }
+    .sbm-card { max-width: none; max-height: 92vh; max-height: 92dvh; padding: 14px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0;
+      animation: sbmSheet .4s cubic-bezier(.22, 1, .36, 1); }
+    .sbm-title { font-size: 30px; }
+    .sbm-desc { font-size: 15.5px; }
+  }
+  @media (max-width: 360px) {
+    .sbm-act { font-size: 14px; gap: 7px; }
+  }
+`;
+
 export function ShareBadgeModal({
   badge,
   isOpen,
@@ -127,125 +222,81 @@ export function ShareBadgeModal({
     window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
   };
 
-  const actionBtn =
-    "flex items-center justify-center gap-2 rounded-2xl border border-gray-100 bg-white px-3 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50";
-
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
-      <style>{`
-        @keyframes modal-pop {
-          0% {
-            opacity: 0;
-            transform: translateY(18px) scale(0.94);
-          }
-          65% {
-            opacity: 1;
-            transform: translateY(-2px) scale(1.02);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
-        }
+    <div className="sbm" role="dialog" aria-modal="true" aria-labelledby="sbm-title">
+      <style>{SHARE_BADGE_CSS}</style>
 
-        @keyframes badge-burst {
-          0% {
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
-          }
-          12% {
-            opacity: 1;
-          }
-          60% {
-            opacity: 1;
-          }
-          100% {
-            opacity: 0;
-            transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty) - 24px)) scale(2.3) rotate(180deg);
-          }
-        }
-      `}</style>
+      <div className="sbm-scrim" onClick={onClose} />
 
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-
-      <div
-        className="relative z-40 w-full max-w-md overflow-hidden rounded-[28px] border border-gray-200/80 bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.12)]"
-        style={{ animation: "modal-pop 320ms cubic-bezier(0.2, 0.8, 0.2, 1)" }}
-      >
-        <div className="absolute inset-0 z-[200] pointer-events-none">
+      <div className="sbm-card">
+        <div className="sbm-confetti">
           <ConfettiBurst />
         </div>
-        <div className="relative z-[1]">
+        <div className="sbm-body">
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-gray-50 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+            className="sbm-x"
             aria-label="Close share badge modal"
           >
-            <X className="h-4 w-4" />
+            <X />
           </button>
 
-          <div className="mb-4 rounded-[24px] border border-orange-100 bg-gradient-to-br from-[#fffaf5] via-[#fff5ee] to-[#fff3dd] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_10px_24px_rgba(242,117,74,0.10)]">
-            <div className="flex flex-col items-center text-center">
+          <div className="sbm-hero">
+            <div className="sbm-medal">
+              <span className="sbm-rays" aria-hidden="true" />
               <div
-                className="flex h-20 w-20 items-center justify-center rounded-[26px] border-2 border-white shadow-[0_12px_26px_rgba(242,117,74,0.28)] ring-4 ring-orange-100/90"
+                className="sbm-tile"
                 style={{
                   background: badge.color
                     ? `linear-gradient(135deg, ${badge.color}22 0%, ${badge.color}44 100%)`
-                    : "linear-gradient(135deg, rgba(242,117,74,0.18), rgba(255,196,86,0.30))",
+                    : "linear-gradient(135deg, rgba(255,107,77,0.18), rgba(255,196,86,0.30))",
                   boxShadow: badge.color
                     ? `0 12px 26px ${badge.color}44, 0 0 0 4px ${badge.color}20`
-                    : "0 12px 26px rgba(242,117,74,0.28), 0 0 0 4px rgba(242,117,74,0.16)",
+                    : "0 12px 26px rgba(255,107,77,0.28), 0 0 0 4px rgba(255,107,77,0.16)",
                 }}
               >
                 <img
                   src={badge.image}
                   alt={badge.label}
-                  className="h-14 w-14 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.18)]"
                 />
               </div>
-
-              <div className="mt-4">
-                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-gray-400">Badge</p>
-                <h3
-                  className="mt-1 bg-gradient-to-r from-[#111827] via-[#374151] to-[#F2754A] bg-clip-text text-[2.1rem] font-black leading-none tracking-[-0.06em] text-transparent"
-                  style={{
-                    textShadow: "0 2px 10px rgba(242,117,74,0.15)",
-                  }}
-                >
-                  {badge.label}
-                </h3>
-              </div>
             </div>
+
+            <p className="sbm-kicker">Badge</p>
+            <h3 id="sbm-title" className="sbm-title">
+              {badge.label}
+            </h3>
           </div>
 
-          <p className="text-center text-sm text-gray-500">{badge.description}</p>
+          <p className="sbm-desc">{badge.description}</p>
 
           {(badge.rank || badge.fieldLabel) && (
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-center text-[11px] font-semibold text-gray-500">
+            <div className="sbm-chips">
               {typeof badge.rank === "number" && (
-                <span className="rounded-full bg-orange-50 px-2 py-1 text-[#F2754A]">
+                <span className="sbm-chip rank">
                   Rank #{badge.rank}
                 </span>
               )}
               {badge.fieldLabel && (
-                <span className="rounded-full bg-gray-50 px-2 py-1">{badge.fieldLabel}</span>
+                <span className="sbm-chip">{badge.fieldLabel}</span>
               )}
             </div>
           )}
 
           {shareError && (
-            <p className="mt-3 text-center text-xs font-semibold text-red-500">{shareError}</p>
+            <p className="sbm-err" role="alert">{shareError}</p>
           )}
 
-          <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="sbm-grid">
             <button
               type="button"
               onClick={() => openShareLink("linkedin")}
               disabled={!ready}
-              className={actionBtn}
+              className="sbm-act"
+              style={{ ["--i" as string]: 0 }}
             >
-              <Globe className="h-4 w-4 text-[#0A66C2]" />
+              <Globe style={{ color: "#0A66C2" }} />
               LinkedIn
             </button>
 
@@ -253,23 +304,25 @@ export function ShareBadgeModal({
               type="button"
               onClick={() => openShareLink("whatsapp")}
               disabled={!ready}
-              className={actionBtn}
+              className="sbm-act"
+              style={{ ["--i" as string]: 1 }}
             >
-              <Send className="h-4 w-4 text-[#25D366]" />
+              <Send style={{ color: "#25D366" }} />
               WhatsApp
             </button>
 
             <button
               type="button"
               onClick={() => openShareLink("instagram")}
-              className={actionBtn}
+              className="sbm-act"
+              style={{ ["--i" as string]: 2 }}
             >
-              <Sparkles className="h-4 w-4 text-[#E1306C]" />
+              <Sparkles style={{ color: "#E1306C" }} />
               Instagram
             </button>
 
-            <button type="button" onClick={handleDownload} className={actionBtn}>
-              <Download className="h-4 w-4 text-[#F2754A]" />
+            <button type="button" onClick={handleDownload} className="sbm-act" style={{ ["--i" as string]: 3 }}>
+              <Download style={{ color: "#FF6B4D" }} />
               Download
             </button>
           </div>
@@ -278,13 +331,13 @@ export function ShareBadgeModal({
             type="button"
             onClick={handleCopy}
             disabled={!ready}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#F2754A] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#e0623a] disabled:opacity-50"
+            className={`sbm-copy${copied ? " is-done" : ""}`}
           >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check /> : <Copy />}
             {copied ? "Copied" : "Copy link"}
           </button>
 
-          <p className="mt-3 text-center text-[11px] text-gray-400">
+          <p className="sbm-hint">
             Tapping LinkedIn also copies your caption. Paste it into the post box.
           </p>
         </div>

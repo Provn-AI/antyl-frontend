@@ -26,8 +26,8 @@ interface Rect {
 }
 
 const PADDING = 8;
-const CARD_WIDTH = 300;
-const CARD_HEIGHT_ESTIMATE = 190;
+const CARD_WIDTH = 320;
+const CARD_HEIGHT_ESTIMATE = 230;
 const GAP = 16;
 // How much clearance a target needs from the viewport edges to count as
 // "already visible" on desktop — leaves room for the tooltip card itself, so
@@ -40,6 +40,59 @@ const SCROLL_SETTLE_MS = 450;
 // If a target isn't in the DOM yet (e.g. the mobile menu is still opening),
 // wait this long once and look again before giving up on the step.
 const TARGET_RETRY_MS = 250;
+
+// Looks for the spotlight and the step card. Colours and font come from the
+// Antyl UI kit, with fallbacks.
+const TOUR_CSS = `
+  .obt, .obt * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+  .obt button { font-family: inherit; }
+  .obt { position: fixed; inset: 0; z-index: 200; animation: obtFade .3s ease; }
+
+  /* Dimmed page with a cutout over the target, plus a soft pulsing ring */
+  .obt-hole { position: absolute; border-radius: 18px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(17,17,26,.62);
+    transition: top .35s cubic-bezier(.22, 1, .36, 1), left .35s cubic-bezier(.22, 1, .36, 1), width .35s cubic-bezier(.22, 1, .36, 1), height .35s cubic-bezier(.22, 1, .36, 1); }
+  .obt-hole::after { content: ''; position: absolute; inset: -4px; border-radius: 22px; box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 0 0 6px rgba(255,107,77,.45);
+    animation: obtPulse 2s ease-out infinite; }
+
+  /* Step card */
+  .obt-card { position: absolute; padding: 20px 20px 18px; border-radius: 22px; background: #fff; color: var(--ink, #1A1A1A);
+    box-shadow: 0 2px 6px rgba(17,17,26,.1), 0 30px 60px -22px rgba(17,17,26,.55);
+    transition: top .35s cubic-bezier(.22, 1, .36, 1), left .35s cubic-bezier(.22, 1, .36, 1); }
+  .obt-in { animation: obtCard .4s cubic-bezier(.34, 1.3, .64, 1); }
+  .obt-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .obt-ico { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 13px; background: linear-gradient(135deg, #FF6B4D, #FFB347); color: #fff;
+    box-shadow: 0 8px 16px -8px rgba(255,107,77,.8); }
+  .obt-ico svg { width: 18px; height: 18px; animation: obtTwinkle 2.6s ease-in-out infinite; }
+  .obt-x { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--gray1, #F8F5F0); color: var(--gray4, #6B6560); cursor: pointer;
+    transition: background .2s, color .2s, transform .2s; }
+  .obt-x:hover { background: var(--gray2, #E8E4DF); color: var(--ink, #1A1A1A); transform: rotate(90deg); }
+  .obt-x svg { width: 15px; height: 15px; }
+  .obt-card h3 { font-size: 17px; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
+  .obt-card p { margin: 6px 0 18px; font-size: 15px; line-height: 1.5; color: var(--gray4, #6B6560); overflow-wrap: anywhere; }
+
+  .obt-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .obt-dots { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+  .obt-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--gray2, #E8E4DF); transition: width .35s cubic-bezier(.22, 1, .36, 1), background .3s; }
+  .obt-dot.done { background: #FFC9B8; }
+  .obt-dot.on { width: 20px; background: var(--coral, #FF6B4D); }
+  .obt-acts { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .obt-back { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--gray1, #F8F5F0); color: var(--ink, #1A1A1A); cursor: pointer;
+    transition: background .2s, transform .15s; }
+  .obt-back:hover { background: var(--gray2, #E8E4DF); }
+  .obt-back svg { width: 17px; height: 17px; }
+  .obt-next { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--coral, #FF6B4D); color: #fff;
+    font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 20px -10px rgba(255,107,77,.9); transition: background .2s, gap .25s cubic-bezier(.22, 1, .36, 1), transform .15s; }
+  .obt-next:hover { background: var(--ink, #1A1A1A); box-shadow: none; gap: 9px; }
+  .obt-next svg { width: 16px; height: 16px; }
+  .obt-back:active, .obt-next:active { transform: scale(.95); }
+  .obt-x:focus-visible, .obt-back:focus-visible, .obt-next:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink, #1A1A1A); }
+
+  @keyframes obtFade { from { opacity: 0; } }
+  @keyframes obtCard { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+  @keyframes obtPulse { 0% { opacity: 1; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.06); } }
+  @keyframes obtTwinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.15) rotate(12deg); } }
+  @media (prefers-reduced-motion: reduce) { .obt, .obt *, .obt-hole::after { animation: none !important; transition: none !important; } }
+`;
 
 function isMobileWidth() {
   return typeof window !== "undefined" && window.innerWidth < 768;
@@ -219,70 +272,71 @@ export default function OnboardingTour({ steps, storageKey, active, onFinish, on
   const cardLeft = Math.min(Math.max(rect.left, 12), window.innerWidth - cardWidth - 12);
 
   return (
-    <div className="fixed inset-0 z-[200]">
+    <div className="obt" role="dialog" aria-modal="true" aria-labelledby="obt-title">
+      <style>{TOUR_CSS}</style>
       {/* Dimmed backdrop with a cutout over the target */}
       <div
-        className="absolute rounded-2xl transition-all duration-300 ease-out"
+        className="obt-hole"
         style={{
           top: rect.top,
           left: rect.left,
           width: rect.width,
           height: rect.height,
-          boxShadow: "0 0 0 9999px rgba(15, 15, 15, 0.65)",
-          pointerEvents: "none",
         }}
       />
 
       {/* Tooltip card */}
       <div
-        className="absolute bg-white rounded-[20px] shadow-2xl p-5 transition-all duration-300 ease-out"
+        className="obt-card"
         style={{ top: cardTop, left: cardLeft, width: cardWidth }}
       >
-        <div className="flex items-start justify-between mb-2">
-          <div className="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
-            <Sparkles className="w-4 h-4 text-[#F2754A]" />
-          </div>
-          <button
-            type="button"
-            onClick={finish}
-            className="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center"
-          >
-            <X className="w-3.5 h-3.5 text-gray-400" />
-          </button>
-        </div>
-
-        <h3 className="text-sm font-bold text-gray-900 mb-1">{step.title}</h3>
-        <p className="text-xs text-gray-500 leading-relaxed mb-4">{step.content}</p>
-
-        <div className="flex items-center justify-between">
-          <div className="flex gap-1">
-            {steps.map((s, i) => (
-              <span
-                key={s.id}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === stepIndex ? "w-4 bg-[#F2754A]" : "w-1.5 bg-gray-200"
-                }`}
-              />
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            {stepIndex > 0 && (
-              <button
-                type="button"
-                onClick={back}
-                className="w-7 h-7 rounded-full bg-gray-50 hover:bg-gray-100 flex items-center justify-center"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-gray-500" />
-              </button>
-            )}
+        <div className="obt-in" key={step.id}>
+          <div className="obt-top">
+            <div className="obt-ico" aria-hidden="true">
+              <Sparkles />
+            </div>
             <button
               type="button"
-              onClick={next}
-              className="flex items-center gap-1 px-3.5 py-2 rounded-full text-xs font-bold text-white bg-[#F2754A] hover:bg-[#e0623a] transition-colors"
+              onClick={finish}
+              className="obt-x"
+              aria-label="Close tour"
             >
-              {stepIndex === steps.length - 1 ? "Done" : "Next"}
-              {stepIndex < steps.length - 1 && <ArrowRight className="w-3 h-3" />}
+              <X />
             </button>
+          </div>
+
+          <h3 id="obt-title">{step.title}</h3>
+          <p>{step.content}</p>
+
+          <div className="obt-foot">
+            <div className="obt-dots" aria-hidden="true">
+              {steps.map((s, i) => (
+                <span
+                  key={s.id}
+                  className={`obt-dot${i === stepIndex ? " on" : i < stepIndex ? " done" : ""}`}
+                />
+              ))}
+            </div>
+            <div className="obt-acts">
+              {stepIndex > 0 && (
+                <button
+                  type="button"
+                  onClick={back}
+                  className="obt-back"
+                  aria-label="Back"
+                >
+                  <ArrowLeft />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={next}
+                className="obt-next"
+              >
+                {stepIndex === steps.length - 1 ? "Done" : "Next"}
+                {stepIndex < steps.length - 1 && <ArrowRight />}
+              </button>
+            </div>
           </div>
         </div>
       </div>

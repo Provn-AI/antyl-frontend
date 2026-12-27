@@ -94,93 +94,92 @@ export default function SalaryRangeInput({
 
   return (
     <>
+      {/* Looks for the salary range. Colours and font come from the Antyl UI kit,
+          with fallbacks. Class names start with "srg-" so they never clash. */}
       <style>{`
-        .salary-wrap { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
+        .srg-wrap, .srg-wrap * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+        :where(.srg-wrap) :where(p) { margin: 0; }
+        .srg-wrap { display: flex; flex-direction: column; gap: 12px; width: 100%; color: var(--ink, #1A1A1A); }
 
-        /* ── Currency toggle ── */
-        .currency-toggle {
-          display: inline-flex; align-items: center;
-          background: #F5F3F0; border-radius: 50px; padding: 3px;
-          width: fit-content; gap: 2px;
+        /* ── Currency toggle: the chosen one is filled in ink ── */
+        .srg-toggle {
+          display: inline-flex; align-items: center; gap: 2px; width: fit-content; padding: 4px;
+          border-radius: 999px; background: var(--gray1, #F8F5F0); box-shadow: inset 0 0 0 1px var(--gray2, #E8E4DF);
         }
-        .currency-btn {
-          padding: 6px 18px; border-radius: 50px; border: none;
-          font-size: 13px; font-weight: 700; cursor: pointer;
-          font-family: 'DM Sans', sans-serif;
-          transition: background 0.15s, color 0.15s, box-shadow 0.15s;
-          background: transparent; color: #B0A89E;
+        .srg-cur {
+          height: 36px; padding: 0 18px; border: none; border-radius: 999px; cursor: pointer;
+          background: transparent; color: var(--gray4, #6B6560); font-size: 14.5px; font-weight: 700;
+          -webkit-tap-highlight-color: transparent;
+          transition: background .2s ease, color .2s ease, box-shadow .2s ease;
         }
-        .currency-btn.active {
-          background: #fff;
-          color: #1A1A1A;
-          box-shadow: 0 1px 6px rgba(0,0,0,0.08);
-        }
+        .srg-cur.active { background: var(--ink, #1A1A1A); color: #fff; box-shadow: 0 4px 10px -4px rgba(17,17,26,.45); }
+        .srg-cur:focus-visible { outline: 2px solid var(--coral, #FF6B4D); outline-offset: 2px; }
 
         /* ── Range row ── */
-        .salary-row {
-          display: flex; align-items: center; gap: 0.625rem;
+        .srg-row { display: flex; align-items: center; gap: 10px; }
+        .srg-field { position: relative; flex: 1; min-width: 0; }
+        .srg-symbol {
+          position: absolute; left: 15px; top: 50%; transform: translateY(-50%); pointer-events: none;
+          font-size: 16px; font-weight: 700; color: var(--gray4, #6B6560); transition: color .18s ease;
+        }
+        .srg-field.focused .srg-symbol { color: var(--coral, #FF6B4D); }
+
+        .srg-input {
+          display: block; width: 100%; min-width: 0; height: 52px; margin: 0; padding: 0 12px 0 32px; border: 0; border-radius: 14px;
+          background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2, #E8E4DF);
+          font-size: 16px; font-weight: 600; color: var(--ink, #1A1A1A); font-variant-numeric: tabular-nums;
+          outline: none; -webkit-appearance: none; appearance: none; transition: box-shadow .18s ease;
+        }
+        .srg-input::placeholder { color: #9A928A; font-weight: 500; font-size: 15px; opacity: 1; }
+        .srg-input:focus { box-shadow: inset 0 0 0 2px var(--coral, #FF6B4D), 0 0 0 4px rgba(255,107,77,.14); }
+        .srg-input.error { box-shadow: inset 0 0 0 2px #C2412D; }
+        .srg-input.error:focus { box-shadow: inset 0 0 0 2px #C2412D, 0 0 0 4px rgba(194,65,45,.12); }
+
+        .srg-dash { flex-shrink: 0; font-size: 18px; color: var(--gray3, #B0A89E); }
+
+        .srg-suffix { margin-top: -4px; font-size: 14px; color: var(--gray4, #6B6560); }
+
+        .srg-error {
+          width: fit-content; padding: 8px 12px; border-radius: 12px; background: #FCEDEA; color: #C2412D;
+          font-size: 14px; font-weight: 600; animation: srgIn .25s ease;
         }
 
-        .salary-field {
-          flex: 1; position: relative;
+        .srg-preview {
+          width: fit-content; max-width: 100%; padding: 9px 14px; border-radius: 14px; background: #FFF6EE;
+          box-shadow: inset 0 0 0 1px #FBE3D6; font-size: 14.5px; font-weight: 500; color: var(--gray4, #6B6560);
+          animation: srgIn .3s var(--ease, cubic-bezier(.22, 1, .36, 1));
         }
+        .srg-preview span { color: var(--ink, #1A1A1A); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-        .salary-symbol {
-          position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
-          font-size: 14px; font-weight: 600; color: #B0A89E;
-          pointer-events: none; font-family: 'DM Sans', sans-serif;
-          transition: color 0.15s;
+        @keyframes srgIn { from { opacity: 0; transform: translateY(4px); } }
+        @media (hover: hover) { .srg-cur:not(.active):hover { color: var(--ink, #1A1A1A); } }
+        /* Phones: tighter boxes so the numbers and hints fit */
+        @media (max-width: 440px) {
+          .srg-row { gap: 6px; }
+          .srg-input { padding: 0 6px 0 27px; font-size: 15px; letter-spacing: -.01em; }
+          .srg-symbol { left: 11px; font-size: 15px; }
+          .srg-input::placeholder { font-size: 13px; letter-spacing: -.02em; }
+          .srg-dash { font-size: 16px; }
         }
-        .salary-field.focused .salary-symbol { color: #FF6B4D; }
-
-        .salary-input {
-          width: 100%; height: 52px;
-          border: 1.5px solid #E8E4DF;
-          border-radius: 12px;
-          padding: 0 12px 0 28px;
-          font-size: 14px; font-weight: 600; color: #1A1A1A;
-          font-family: 'DM Sans', sans-serif;
-          outline: none; background: #fff;
-          transition: border-color 0.15s, box-shadow 0.15s;
+        /* Smallest phones: min above max, full width */
+        @media (max-width: 360px) {
+          .srg-row { flex-direction: column; align-items: stretch; gap: 8px; }
+          .srg-dash { display: none; }
+          .srg-input { padding: 0 12px 0 30px; font-size: 16px; }
+          .srg-symbol { left: 14px; font-size: 16px; }
+          .srg-input::placeholder { font-size: 15px; letter-spacing: 0; }
         }
-        .salary-input::placeholder { color: #B0A89E; font-weight: 400; font-size: 13px; }
-        .salary-input:focus {
-          border-color: #FF6B4D;
-          box-shadow: 0 0 0 3px rgba(255,107,77,0.10);
-        }
-        .salary-input.error { border-color: #FF3B30; }
-        .salary-input.error:focus { box-shadow: 0 0 0 3px rgba(255,59,48,0.08); }
-
-        .salary-dash {
-          font-size: 18px; color: #B0A89E; font-weight: 400;
-          flex-shrink: 0; margin-top: 2px;
-        }
-
-        /* ── Suffix ── */
-        .salary-suffix {
-          font-size: 12px; color: #B0A89E; font-family: 'DM Sans', sans-serif;
-          margin-top: -0.25rem;
-        }
-
-        /* ── Error ── */
-        .salary-error { font-size: 12px; color: #FF3B30; font-weight: 500; }
-
-        /* ── Preview ── */
-        .salary-preview {
-          font-size: 12.5px; color: #6B6560;
-          font-family: 'DM Sans', sans-serif; font-weight: 500;
-        }
-        .salary-preview span { color: #FF6B4D; font-weight: 700; }
+        @media (prefers-reduced-motion: reduce) { .srg-wrap, .srg-wrap * { animation: none !important; transition: none !important; } }
       `}</style>
 
-      <div className="salary-wrap">
+      <div className="srg-wrap">
         {/* Currency toggle */}
-        <div className="currency-toggle">
+        <div className="srg-toggle">
           {(["INR", "USD"] as Currency[]).map((c) => (
             <button
               key={c}
               type="button"
-              className={`currency-btn${currency === c ? " active" : ""}`}
+              className={`srg-cur${currency === c ? " active" : ""}`}
               onClick={() => update({ currency: c, min: "", max: "" })}
             >
               {c === "INR" ? "₹ INR" : "$ USD"}
@@ -189,11 +188,11 @@ export default function SalaryRangeInput({
         </div>
 
         {/* Min / Max inputs */}
-        <div className="salary-row">
-          <div className={`salary-field${focused === "min" ? " focused" : ""}`}>
-            <span className="salary-symbol">{cfg.symbol}</span>
+        <div className="srg-row">
+          <div className={`srg-field${focused === "min" ? " focused" : ""}`}>
+            <span className="srg-symbol">{cfg.symbol}</span>
             <input
-              className={`salary-input${rangeError && min !== "" ? " error" : ""}`}
+              className={`srg-input${rangeError && min !== "" ? " error" : ""}`}
               type="text"
               inputMode="numeric"
               placeholder={cfg.placeholder.min}
@@ -204,12 +203,12 @@ export default function SalaryRangeInput({
             />
           </div>
 
-          <span className="salary-dash">-</span>
+          <span className="srg-dash">-</span>
 
-          <div className={`salary-field${focused === "max" ? " focused" : ""}`}>
-            <span className="salary-symbol">{cfg.symbol}</span>
+          <div className={`srg-field${focused === "max" ? " focused" : ""}`}>
+            <span className="srg-symbol">{cfg.symbol}</span>
             <input
-              className={`salary-input${rangeError && max !== "" ? " error" : ""}`}
+              className={`srg-input${rangeError && max !== "" ? " error" : ""}`}
               type="text"
               inputMode="numeric"
               placeholder={cfg.placeholder.max}
@@ -221,13 +220,13 @@ export default function SalaryRangeInput({
           </div>
         </div>
 
-        <p className="salary-suffix">{cfg.suffix}</p>
+        <p className="srg-suffix">{cfg.suffix}</p>
 
-        {rangeError && <p className="salary-error">{rangeError}</p>}
+        {rangeError && <p className="srg-error">{rangeError}</p>}
 
         {/* Formatted preview */}
         {min !== "" && max !== "" && !rangeError && (
-          <p className="salary-preview">
+          <p className="srg-preview">
             Range:{" "}
             <span>
               {cfg.symbol}{formatValue(min, currency)} – {cfg.symbol}{formatValue(max, currency)}

@@ -211,42 +211,312 @@ export default function RecruiterLayout({
   };
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#FAF6F0]">
+    <div className="rn">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap');
+
+        /* ================= ANTYL UI KIT v2 (OpenRewards app style) — the same block in every page ================= */
+        :root {
+          --coral: #FF6B4D;
+          --coral-d: #E5542F;
+          --amber: #FFB347;
+          --lemon: #FFD84D;
+          --pink: #FF7A8A;
+          --cream: #FFF6EE;
+          --beige: #FDE9D2;
+          --page: #FFF8ED;
+          --ink: #1A1A1A;
+          --white: #FFFFFF;
+          --gray1: #F8F5F0;
+          --gray2: #E8E4DF;
+          --gray3: #B0A89E;
+          --gray4: #6B6560;
+          --grad: linear-gradient(135deg, #FF6B4D, #FFB347, #FFD84D);
+          --grad-90: linear-gradient(90deg, #FF6B4D, #FFB347);
+          --font: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+          --disp: var(--font);
+          --sh-0: 0 1px 2px rgba(17, 17, 26, .06), 0 0 0 1px rgba(17, 17, 26, .05);
+          --sh-1: 0 1px 3px rgba(17, 17, 26, .06), 0 12px 26px -14px rgba(17, 17, 26, .3);
+          --sh-2: 0 2px 6px rgba(17, 17, 26, .08), 0 28px 56px -22px rgba(17, 17, 26, .38);
+          --ease: cubic-bezier(.22, 1, .36, 1);
+          --r-card: 24px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
+        body { font-family: var(--font); font-size: 17px; line-height: 1.55; background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        img, svg { max-width: 100%; }
+        button { font: inherit; color: inherit; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 12px; }
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+          *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+        }
+
+        .an-wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+        /* App body: a white sheet with rounded top corners, sliding over the hero */
+        .an-body { position: relative; z-index: 2; background: #fff; border-radius: 36px 36px 0 0; margin-top: -36px; padding-top: 12px; }
+        .an-sec { padding: 40px 0; }
+
+        /* Section header (OpenRewards: title + grey subtitle) */
+        .an-sh { margin-bottom: 20px; max-width: 720px; }
+        .an-sh-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--coral-d); margin-bottom: 6px; }
+        .an-sh h2 { font-family: var(--font); font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+        .an-sh h2 em { font-style: normal; color: var(--coral); }
+        .an-sh p { font-size: 16.5px; color: var(--gray4); margin-top: 6px; line-height: 1.5; }
+
+        .an-card { background: #fff; border-radius: var(--r-card); box-shadow: var(--sh-1); }
+
+        .an-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer;
+          font-family: var(--font); font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1; text-decoration: none; white-space: nowrap;
+          transition: transform .18s var(--ease), box-shadow .2s, background .2s; }
+        .an-btn:active { transform: scale(.97); }
+        .an-btn-primary { background: var(--coral); color: #fff; box-shadow: 0 10px 22px -10px rgba(229,84,47,.8); }
+        .an-btn-primary:hover { background: var(--coral-d); }
+        .an-btn-outline { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--gray2); }
+        .an-btn-outline:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+        .an-btn-white { background: #fff; color: var(--ink); box-shadow: 0 8px 20px -10px rgba(0,0,0,.35); }
+        .an-btn-sm { height: 42px; padding: 0 18px; font-size: 14.5px; }
+
+        .an-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2); font-size: 15px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+        .an-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .an-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+        .an-tier { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; background: var(--grad-90); color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+        /* Horizontal rail (swipe on phones) */
+        .an-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -28px; padding: 4px 28px 18px; }
+        .an-rail::-webkit-scrollbar { display: none; }
+        .an-rail > * { scroll-snap-align: start; flex-shrink: 0; }
+
+        .an-reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s var(--ease), transform .55s var(--ease); }
+        .an-reveal.is-in { opacity: 1; transform: none; }
+
+        /* App bar */
+        .an-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 68px; display: flex; align-items: center; transition: background .25s, box-shadow .25s; }
+        .an-bar.is-scrolled { background: rgba(255, 255, 255, .9); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); box-shadow: 0 1px 0 rgba(17,17,26,.07); }
+        .an-bar-in { display: flex; align-items: center; gap: 12px; }
+        .an-logo { display: flex; align-items: center; flex-shrink: 0; }
+        .an-bar-links { display: flex; align-items: center; gap: 4px; margin-left: 20px; }
+        .an-bar-link { height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; opacity: .78; transition: background .2s, opacity .2s; }
+        .an-bar-link:hover { opacity: 1; background: rgba(17,17,26,.06); }
+        .an-bar-act { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .an-bar-login { height: 42px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--ink); text-decoration: none; }
+        .an-bar-login:hover { background: rgba(17,17,26,.06); }
+        .an-burger { display: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--sh-0); align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .an-burger span, .an-burger span::before, .an-burger span::after { display: block; width: 17px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .25s var(--ease), background .2s; }
+        .an-burger span { position: relative; }
+        .an-burger span::before, .an-burger span::after { content: ''; position: absolute; left: 0; }
+        .an-burger span::before { top: -6px; }
+        .an-burger span::after { top: 6px; }
+        .an-burger.open span { background: transparent; }
+        .an-burger.open span::before { transform: translateY(6px) rotate(45deg); }
+        .an-burger.open span::after { transform: translateY(-6px) rotate(-45deg); }
+        .an-menu { position: fixed; top: 76px; left: 12px; right: 12px; z-index: 99; background: #fff; border-radius: 24px; box-shadow: var(--sh-2); padding: 8px;
+          transform: translateY(-8px) scale(.98); transform-origin: top center; opacity: 0; pointer-events: none; transition: transform .25s var(--ease), opacity .2s; }
+        .an-menu.open { transform: none; opacity: 1; pointer-events: auto; }
+        .an-menu-link { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 14px; border-radius: 14px; font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; }
+        .an-menu-link + .an-menu-link { box-shadow: 0 -1px 0 var(--gray1); }
+        .an-menu-link svg { color: var(--gray3); }
+        .an-menu-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 2px 2px; }
+        .an-menu-act .an-btn { width: 100%; }
+
+        /* Footer */
+        .an-foot { padding: 24px 0 40px; }
+        .an-foot-grid { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: 32px; padding-top: 36px; border-top: 1px solid var(--gray2); }
+        .an-foot-desc { font-size: 15.5px; color: var(--gray4); line-height: 1.6; max-width: 320px; margin-top: 14px; }
+        .an-foot-title { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gray4); margin-bottom: 14px; }
+        .an-foot-links { display: flex; flex-direction: column; gap: 10px; }
+        .an-foot-link { font-size: 15.5px; font-weight: 500; color: var(--ink); text-decoration: none; width: fit-content; }
+        a.an-foot-link:hover { color: var(--coral-d); }
+        .an-foot-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--gray2); font-size: 14px; color: var(--gray4); }
+        .an-foot-bottom nav { display: flex; gap: 20px; }
+        .an-foot-bottom a { color: var(--gray4); text-decoration: none; }
+        .an-foot-bottom a:hover { color: var(--ink); }
+
+        @media (max-width: 900px) {
+          .an-bar-links { display: none; }
+          .an-burger { display: inline-flex; }
+          .an-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .an-foot-grid > :first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 640px) {
+          body { font-size: 16px; }
+          .an-wrap { padding: 0 18px; }
+          .an-rail { margin: 0 -18px; padding: 4px 18px 16px; gap: 12px; }
+          .an-body { border-radius: 28px 28px 0 0; margin-top: -28px; padding-top: 6px; }
+          .an-sec { padding: 28px 0; }
+          .an-sh { margin-bottom: 16px; }
+          .an-sh-tag { font-size: 12px; }
+          .an-sh h2 { font-size: 22px; }
+          .an-sh p { font-size: 15.5px; }
+          .an-bar { height: 62px; }
+          .an-menu { top: 68px; }
+          .an-bar-login { display: none; }
+          .an-btn { height: 50px; }
+          .an-foot { padding: 16px 0 32px; }
+          .an-foot-bottom { flex-direction: column; align-items: flex-start; }
+        }
+        /* ================= END ANTYL UI KIT ================= */
+
+        /* ================= THIS FILE: recruiter layout (sidebar, phone top bar, new-message popup) ================= */
+        /* One font for the navigation and popup, even if a global stylesheet sets another */
+        .rn-top, .rn-top *, .rn-side, .rn-side *, .rn-toast, .rn-toast * { font-family: var(--font); }
+
+        .rn { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: var(--gray1); }
+        .rn-main { flex: 1; min-width: 0; }
+
+        /* ── Phone top bar ── */
+        .rn-top { position: sticky; top: 0; z-index: 50; background: #fff; box-shadow: 0 1px 0 rgba(17,17,26,.06), 0 2px 6px rgba(17,17,17,.04); }
+        .rn-top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 68px; padding: 0 16px; }
+        .rn-top-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0; }
+        .rn-menu-btn { width: 44px; height: 44px; border: 0; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; background: transparent; color: var(--ink); cursor: pointer;
+          transition: background .2s, color .2s; }
+        .rn-menu-btn:hover { background: var(--gray1); }
+        .rn-menu-btn.on { background: var(--ink); color: #fff; }
+        .rn-menu-btn svg { animation: rnTurn .3s var(--ease); }
+        .rn-logo-m { display: flex; align-items: center; flex-shrink: 0; min-width: 0; }
+        .rn-logo-m img { height: 28px; width: auto; object-fit: contain; }
+        .rn-top-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .rn-icon-btn { position: relative; width: 44px; height: 44px; border: 0; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; background: var(--gray1); color: var(--gray4);
+          text-decoration: none; cursor: pointer; transition: background .2s, color .2s, transform .15s var(--ease); }
+        .rn-icon-btn:hover { background: var(--gray2); color: var(--ink); }
+        .rn-icon-btn:active { transform: scale(.94); }
+        .rn-icon-btn.is-out:hover { background: #FCEDEA; color: #C2412D; }
+        .rn-dot { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; background: var(--coral);
+          color: #fff; font-size: 11px; font-weight: 800; line-height: 1; box-shadow: 0 0 0 2px #fff; animation: rnPop .4s cubic-bezier(.34, 1.56, .64, 1); }
+
+        /* Phone menu: drops down under the top bar */
+        .rn-scrim { position: fixed; inset: 0; z-index: 40; background: rgba(17,17,26,.28); animation: rnFade .2s ease; }
+        .rn-drawer { position: absolute; left: 0; right: 0; top: 100%; z-index: 50; max-height: 75vh; overflow-y: auto; overscroll-behavior: contain; padding: 8px;
+          border-radius: 0 0 24px 24px; background: #fff; box-shadow: var(--sh-2); animation: rnDrop .28s var(--ease); }
+        .rn-mnav { display: flex; flex-direction: column; gap: 2px; }
+        .rn-mlink { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 16px; border-radius: 16px; font-size: 16px; font-weight: 600; color: var(--ink); text-decoration: none;
+          transition: background .2s, color .2s; animation: rnIn .3s var(--ease) backwards; }
+        .rn-mlink:nth-child(2) { animation-delay: .02s; }
+        .rn-mlink:nth-child(3) { animation-delay: .04s; }
+        .rn-mlink:nth-child(4) { animation-delay: .06s; }
+        .rn-mlink:nth-child(5) { animation-delay: .08s; }
+        .rn-mlink:nth-child(6) { animation-delay: .1s; }
+        .rn-mlink:nth-child(n+7) { animation-delay: .12s; }
+        .rn-mlink:hover { background: var(--gray1); }
+        .rn-mlink.on { background: var(--ink); color: #fff; }
+        .rn-mlink-ico { position: relative; display: inline-flex; }
+        .rn-mlink-ico svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--gray4); transition: color .2s; }
+        .rn-mlink.on .rn-mlink-ico svg { color: #fff; }
+
+        /* Unread count on a nav icon */
+        .rn-badge { position: absolute; top: -7px; right: -9px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center; background: var(--coral);
+          color: #fff; font-size: 10.5px; font-weight: 800; line-height: 1; box-shadow: 0 0 0 2px #fff; animation: rnPop .4s cubic-bezier(.34, 1.56, .64, 1); }
+        .rn-badge.on { background: #fff; color: var(--ink); box-shadow: none; }
+
+        /* ── Desktop sidebar ── */
+        .rn-side { display: none; }
+        @media (min-width: 768px) {
+          .rn { flex-direction: row; }
+          .rn-top { display: none; }
+          .rn-side { position: sticky; top: 0; z-index: 5; display: flex; flex-direction: column; flex-shrink: 0; width: 256px; height: 100vh; height: 100dvh; padding: 26px 14px 16px;
+            background: #fff; box-shadow: 1px 0 0 rgba(17,17,26,.06); transition: width .25s var(--ease); }
+          .rn-side.is-collapsed { width: 92px; }
+        }
+        .rn-toggle { position: absolute; top: 34px; right: -14px; z-index: 10; width: 28px; height: 28px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff;
+          box-shadow: var(--sh-0), 0 4px 10px -4px rgba(17,17,26,.25); color: var(--gray4); cursor: pointer; transition: color .2s, box-shadow .2s, transform .15s var(--ease); }
+        .rn-toggle:hover { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink), 0 4px 10px -4px rgba(17,17,26,.25); }
+        .rn-toggle:active { transform: scale(.9); }
+        .rn-logo-row { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin: 0 8px 28px; animation: rnFade .4s ease; }
+        .rn-logo-row.is-collapsed { flex-direction: column; justify-content: center; gap: 16px; margin: 0 0 28px; }
+        .rn-logo-row a { display: inline-flex; align-items: center; }
+        .rn-logo-row img { object-fit: contain; }
+        .rn-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+        .rn-nav::-webkit-scrollbar { display: none; }
+        .rn-link { position: relative; display: flex; align-items: center; flex-shrink: 0; gap: 14px; height: 48px; padding: 0 16px; border-radius: 16px; font-size: 15.5px; font-weight: 600;
+          color: var(--gray4); text-decoration: none; white-space: nowrap; overflow: hidden; transition: background .2s, color .2s, box-shadow .2s; animation: rnIn .35s var(--ease) backwards; }
+        .rn-link:nth-child(2) { animation-delay: .03s; }
+        .rn-link:nth-child(3) { animation-delay: .06s; }
+        .rn-link:nth-child(4) { animation-delay: .09s; }
+        .rn-link:nth-child(5) { animation-delay: .12s; }
+        .rn-link:nth-child(6) { animation-delay: .15s; }
+        .rn-link:nth-child(n+7) { animation-delay: .18s; }
+        .rn-link.is-icon { justify-content: center; gap: 0; padding: 0; overflow: visible; }
+        .rn-link:hover { background: var(--gray1); color: var(--ink); }
+        .rn-link.on { background: var(--ink); color: #fff; box-shadow: 0 8px 18px -10px rgba(17,17,26,.6); }
+        .rn-ico { position: relative; display: inline-flex; }
+        .rn-ico svg { flex-shrink: 0; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+        .rn-link:hover .rn-ico svg { transform: scale(1.1); }
+        .rn-foot-btn { display: flex; align-items: center; flex-shrink: 0; gap: 14px; height: 48px; padding: 0 16px; border: 0; border-radius: 16px; background: none; font-size: 15.5px;
+          font-weight: 600; color: var(--gray4); white-space: nowrap; overflow: hidden; cursor: pointer; transition: background .2s, color .2s; }
+        .rn-foot-btn.is-icon { justify-content: center; gap: 0; padding: 0; }
+        .rn-foot-btn:hover { background: var(--gray1); color: var(--ink); }
+        .rn-foot-btn svg { flex-shrink: 0; }
+        .rn-tour { margin-top: 8px; position: relative; }
+        .rn-tour::before { content: ''; position: absolute; top: -5px; left: 8px; right: 8px; height: 1px; background: var(--gray1); }
+        .rn-tour:hover svg { animation: rnWiggle .5s ease; }
+
+        /* ── New-message popup ── */
+        .rn-toast { position: fixed; z-index: 50; width: 320px; max-width: calc(100vw - 32px); animation: rnToast .38s var(--ease); }
+        .rn-toast.is-mobile { top: 84px; left: 16px; right: 16px; width: auto; animation-name: rnToastDown; }
+        .rn-toast.is-desk { top: 24px; }
+        .rn-toast.is-desk.is-open { left: 272px; }
+        .rn-toast.is-desk.is-collapsed { left: 112px; }
+        .rn-toast-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px 10px 14px 14px; border-radius: 22px; background: #fff; box-shadow: var(--sh-2), 0 0 0 1px rgba(17,17,26,.04); }
+        .rn-toast-ico { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--ink); color: #fff;
+          animation: rnPop .45s cubic-bezier(.34, 1.56, .64, 1) .08s backwards; }
+        .rn-toast-body { flex: 1; min-width: 0; padding: 1px 0 0; border: 0; background: none; text-align: left; color: var(--ink); cursor: pointer; }
+        .rn-toast-t { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rn-toast-p { margin-top: 2px; font-size: 14px; color: var(--gray4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rn-toast-x { width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: none; color: var(--gray4); cursor: pointer;
+          transition: background .2s, color .2s; }
+        .rn-toast-x:hover { background: var(--gray1); color: var(--ink); }
+
+        @keyframes rnIn { from { opacity: 0; transform: translateX(-8px); } }
+        @keyframes rnFade { from { opacity: 0; } }
+        @keyframes rnDrop { from { opacity: 0; transform: translateY(-10px); } }
+        @keyframes rnPop { from { opacity: 0; transform: scale(.5); } }
+        @keyframes rnTurn { from { opacity: 0; transform: rotate(-90deg) scale(.7); } }
+        @keyframes rnWiggle { 0%, 100% { transform: none; } 30% { transform: rotate(-14deg); } 60% { transform: rotate(10deg); } }
+        @keyframes rnToast { from { opacity: 0; transform: translateX(-12px); } }
+        @keyframes rnToastDown { from { opacity: 0; transform: translateY(-12px); } }
+
+        @media (max-width: 380px) {
+          .rn-top-in { padding: 0 12px; gap: 8px; }
+          .rn-top-l, .rn-top-r { gap: 6px; }
+        }
+      `}</style>
+
       {/* ── Top bar (mobile) ── */}
-      <header className="md:hidden bg-white border-b border-gray-100 sticky top-0 z-50 relative shadow-[0_2px_6px_rgba(17,17,17,0.04)]">
-        <div className="px-4 sm:px-5 h-[68px] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 flex-shrink-0 min-w-0">
+      <header className="rn-top">
+        <div className="rn-top-in">
+          <div className="rn-top-l">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
-              className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${
-                mobileMenuOpen ? "bg-orange-50 text-[#F2754A]" : "hover:bg-gray-50 text-gray-600"
+              className={`rn-menu-btn${
+                mobileMenuOpen ? " on" : ""
               }`}
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X size={24} strokeWidth={2.2} /> : <Menu size={24} strokeWidth={2.2} />}
             </button>
-            <Link href="/dashboard" className="flex items-center flex-shrink-0 min-w-0" aria-label="Home">
+            <Link href="/dashboard" className="rn-logo-m" aria-label="Home">
               <Image
                 src="/Antyl.png"
                 alt="Antyl logo"
                 width={96}
                 height={28}
-                className="object-contain h-7 w-auto"
               />
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="rn-top-r">
             <Link
               href="/recruiter_messages"
               aria-label="Messages"
-              className="relative w-11 h-11 rounded-xl bg-gray-50 hover:bg-gray-100 flex items-center justify-center flex-shrink-0 transition-colors"
+              className="rn-icon-btn"
             >
-              <MessageCircle className="w-5 h-5 text-gray-500" />
+              <MessageCircle size={20} strokeWidth={2.2} />
               {unreadTotal > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[19px] h-[19px] px-1 rounded-full bg-[#F2754A] text-white text-[10px] font-black flex items-center justify-center shadow-sm ring-2 ring-white">
+                <span className="rn-dot">
                   {unreadTotal > 9 ? "9+" : unreadTotal}
                 </span>
               )}
@@ -255,21 +525,21 @@ export default function RecruiterLayout({
               type="button"
               onClick={handleLogout}
               aria-label="Logout"
-              className="w-11 h-11 rounded-xl bg-gray-50 flex items-center justify-center text-gray-500 hover:text-red-500 hover:bg-red-50 transition-colors flex-shrink-0"
+              className="rn-icon-btn is-out"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut size={20} strokeWidth={2.2} />
             </button>
           </div>
         </div>
 
         {mobileMenuOpen && (
           <>
-            <div className="fixed inset-0 bg-black/20 z-40" />
+            <div className="rn-scrim" />
             <div
               ref={mobileMenuRef}
-              className="absolute left-0 right-0 top-full bg-white border-b border-gray-100 shadow-xl z-50 max-h-[75vh] overflow-y-auto"
+              className="rn-drawer"
             >
-              <nav className="flex flex-col py-2.5">
+              <nav className="rn-mnav">
                 {menu.map((item) => {
                   const Icon = item.icon;
                   const active = isActive(item.href);
@@ -279,14 +549,14 @@ export default function RecruiterLayout({
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center gap-3.5 px-5 py-3.5 text-[15px] font-semibold transition-colors ${
-                        active ? "bg-orange-50 text-[#F2754A]" : "text-gray-600 hover:bg-gray-50"
+                      className={`rn-mlink${
+                        active ? " on" : ""
                       }`}
                     >
-                      <span className="relative inline-flex">
-                        <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? "text-[#F2754A]" : "text-gray-400"}`} />
+                      <span className="rn-mlink-ico">
+                        <Icon />
                         {isMessages && unreadTotal > 0 && (
-                          <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F2754A] text-white text-[9px] font-bold flex items-center justify-center">
+                          <span className={`rn-badge${active ? " on" : ""}`}>
                             {unreadTotal > 9 ? "9+" : unreadTotal}
                           </span>
                         )}
@@ -305,8 +575,8 @@ export default function RecruiterLayout({
           SCROLL FIX 1: md:sticky md:top-0 md:h-screen pins the sidebar to
           the viewport so it no longer scrolls away with the page. */}
       <aside
-        className={`hidden md:flex md:sticky md:top-0 md:h-screen relative bg-white border-r border-gray-100 flex-col px-4 py-7 flex-shrink-0 transition-all duration-200 ease-in-out ${
-          effectiveCollapsed ? "w-24" : "w-64"
+        className={`rn-side${
+          effectiveCollapsed ? " is-collapsed" : ""
         }`}
       >
         {/* Toggle handle — pinned to the sidebar's right edge, vertically
@@ -316,26 +586,25 @@ export default function RecruiterLayout({
           onClick={toggleCollapsed}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="absolute -right-3.5 top-9 w-7 h-7 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-400 hover:text-[#F2754A] hover:border-[#F2754A] transition-colors z-10"
+          className="rn-toggle"
         >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          {collapsed ? <ChevronRight size={16} strokeWidth={2.6} /> : <ChevronLeft size={16} strokeWidth={2.6} />}
         </button>
 
-        <div className={`mb-8 flex items-center ${effectiveCollapsed ? "flex-col gap-4" : "justify-between"}`}>
-          <Link href="/dashboard" className="inline-flex items-center" aria-label="Home">
+        <div className={`rn-logo-row${effectiveCollapsed ? " is-collapsed" : ""}`}>
+          <Link href="/dashboard" aria-label="Home">
             <Image
               src="/Antyl.png"
               alt="Antyl logo"
               width={effectiveCollapsed ? 36 : 84}
               height={effectiveCollapsed ? 36 : 36}
-              className="object-contain"
             />
           </Link>
         </div>
 
         {/* SCROLL FIX 2: min-h-0 overflow-y-auto lets the menu scroll on
             short screens instead of pushing Take a tour / Log out off-screen. */}
-        <nav className="flex flex-col gap-1.5 flex-1 min-h-0 overflow-y-auto">
+        <nav className="rn-nav">
           {menu.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -347,30 +616,22 @@ export default function RecruiterLayout({
                 href={item.href}
                 data-tour={item.tourId}
                 title={effectiveCollapsed ? item.label : undefined}
-                className={`relative flex items-center py-3 rounded-2xl text-[15px] font-semibold transition-colors ${
-                  effectiveCollapsed ? "justify-center px-0" : "gap-3.5 px-4"
-                } ${
+                className={`rn-link${
+                  effectiveCollapsed ? " is-icon" : ""
+                }${
                   active
-                    ? "text-white"
-                    : "text-gray-500 hover:bg-orange-50 hover:text-[#F2754A]"
+                    ? " on"
+                    : ""
                 }`}
-                style={
-                  active
-                    ? {
-                        background:
-                          "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)",
-                      }
-                    : undefined
-                }
               >
-                <span className="relative inline-flex">
-                  <Icon className="w-5 h-5" />
+                <span className="rn-ico">
+                  <Icon size={20} strokeWidth={2.1} />
                   {isMessages && unreadTotal > 0 && (
                     <span
-                      className={`absolute -top-1.5 -right-1.5 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-bold flex items-center justify-center ${
+                      className={`rn-badge${
                         active
-                          ? "bg-white text-[#F2754A]"
-                          : "bg-[#F2754A] text-white"
+                          ? " on"
+                          : ""
                       }`}
                     >
                       {unreadTotal > 9 ? "9+" : unreadTotal}
@@ -387,11 +648,11 @@ export default function RecruiterLayout({
           type="button"
           onClick={() => setTourActive(true)}
           title={effectiveCollapsed ? "Take a tour" : undefined}
-          className={`flex items-center py-3 rounded-2xl text-[15px] font-semibold text-gray-400 hover:bg-orange-50 hover:text-[#F2754A] transition-colors mt-2 ${
-            effectiveCollapsed ? "justify-center px-0" : "gap-3.5 px-4"
+          className={`rn-foot-btn rn-tour${
+            effectiveCollapsed ? " is-icon" : ""
           }`}
         >
-          <HelpCircle className="w-5 h-5" />
+          <HelpCircle size={20} strokeWidth={2.1} />
           {!effectiveCollapsed && "Take a tour"}
         </button>
 
@@ -399,11 +660,11 @@ export default function RecruiterLayout({
           type="button"
           onClick={handleLogout}
           title={effectiveCollapsed ? "Log out" : undefined}
-          className={`flex items-center py-3 rounded-2xl text-[15px] font-semibold text-gray-400 hover:bg-gray-50 hover:text-gray-700 transition-colors ${
-            effectiveCollapsed ? "justify-center px-0" : "gap-3.5 px-4"
+          className={`rn-foot-btn${
+            effectiveCollapsed ? " is-icon" : ""
           }`}
         >
-          <LogOut className="w-5 h-5" />
+          <LogOut size={20} strokeWidth={2.1} />
           {!effectiveCollapsed && "Log out"}
         </button>
       </aside>
@@ -413,20 +674,15 @@ export default function RecruiterLayout({
           isn't already looking at the thread. */}
       {toast && (
         <div
-          className={`fixed z-50 w-80 max-w-[calc(100vw-2rem)] animate-in fade-in slide-in-from-left-2 ${
+          className={`rn-toast ${
             isMobileViewport
-              ? "top-[5.25rem] left-4 right-4 w-auto"
-              : `top-6 ${effectiveCollapsed ? "left-28" : "left-[17rem]"}`
+              ? "is-mobile"
+              : `is-desk ${effectiveCollapsed ? "is-collapsed" : "is-open"}`
           }`}
         >
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-4 flex gap-3.5 items-start">
-            <div
-              className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-white shadow-sm"
-              style={{
-                background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)",
-              }}
-            >
-              <MessageCircle className="w-[18px] h-[18px]" />
+          <div className="rn-toast-card">
+            <div className="rn-toast-ico">
+              <MessageCircle size={19} strokeWidth={2.2} />
             </div>
             <button
               type="button"
@@ -434,22 +690,22 @@ export default function RecruiterLayout({
                 setToast(null);
                 router.push("/recruiter_messages");
               }}
-              className="flex-1 text-left min-w-0"
+              className="rn-toast-body"
             >
-              <p className="text-sm font-bold text-gray-900 truncate">
+              <p className="rn-toast-t">
                 New message from {toast.name}
               </p>
-              <p className="text-[13px] text-gray-500 truncate mt-0.5">
+              <p className="rn-toast-p">
                 {toast.text}
               </p>
             </button>
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="text-gray-300 hover:text-gray-500 flex-shrink-0 transition-colors"
+              className="rn-toast-x"
               aria-label="Dismiss"
             >
-              <X className="w-4 h-4" />
+              <X size={16} strokeWidth={2.4} />
             </button>
           </div>
         </div>
@@ -458,7 +714,7 @@ export default function RecruiterLayout({
       {/* Content
           SCROLL FIX 3: removed overflow-auto (the page itself scrolls now)
           and added min-w-0 so wide content can't stretch the layout. */}
-      <main className="flex-1 min-w-0">{children}</main>
+      <main className="rn-main">{children}</main>
 
       {/* Weekly question popup — checks itself on mount whether there's
           an unanswered question for this recruiter; audience is derived

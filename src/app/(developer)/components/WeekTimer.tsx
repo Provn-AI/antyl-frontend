@@ -35,6 +35,22 @@ function formatRemaining(ms: number) {
   return `${minutes}m`;
 }
 
+// Looks for the countdown pill. Colours and font come from the Antyl UI kit, with fallbacks.
+const WEEK_TIMER_CSS = `
+  .wt, .wt * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); }
+  .wt { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 36px; padding: 0 14px 0 11px; border-radius: 99px; background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--gray2, #E8E4DF); color: var(--gray4, #6B6560); font-size: 14px; font-weight: 600; white-space: nowrap;
+    animation: wtIn .45s cubic-bezier(.22, 1, .36, 1) both; }
+  .wt-ico { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #FFF1EA; color: var(--coral, #FF6B4D); }
+  .wt-ico svg { width: 14px; height: 14px; animation: wtTick 6s ease-in-out infinite; }
+  .wt-val { display: inline-block; min-width: 3ch; color: var(--ink, #1A1A1A); font-weight: 700; font-variant-numeric: tabular-nums; animation: wtVal .4s cubic-bezier(.22, 1, .36, 1); }
+  @keyframes wtIn { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes wtVal { from { opacity: 0; transform: translateY(4px); } }
+  @keyframes wtTick { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-14deg); } 96% { transform: rotate(10deg); } }
+  @media (prefers-reduced-motion: reduce) { .wt, .wt * { animation: none !important; } }
+  @media (max-width: 380px) { .wt { min-height: 34px; padding: 0 12px 0 9px; font-size: 13px; } }
+`;
+
 export default function WeekTimer() {
   const [remaining, setRemaining] = useState("");
 
@@ -49,9 +65,12 @@ export default function WeekTimer() {
   }, []);
 
   return (
-    <div className="flex items-center gap-1.5 text-xs font-bold text-gray-400 bg-white border border-gray-100 rounded-full px-3 py-1.5 flex-shrink-0">
-      <Clock className="w-3.5 h-3.5 text-[#F2754A]" />
-      Resets in {remaining}
+    <div className="wt">
+      <style>{WEEK_TIMER_CSS}</style>
+      <span className="wt-ico" aria-hidden="true">
+        <Clock />
+      </span>
+      Resets in <span className="wt-val" key={remaining}>{remaining}</span>
     </div>
   );
 }

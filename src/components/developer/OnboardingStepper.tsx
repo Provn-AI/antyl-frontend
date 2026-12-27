@@ -34,8 +34,12 @@ export default function OnboardingStepper({
 }: OnboardingStepperProps) {
   return (
     <>
+      {/* Looks for the onboarding steps. Colours and font come from the Antyl UI
+          kit, with fallbacks. Done steps are filled in ink; the current step has
+          an ink ring. Class names start with "obs-" so they never clash. */}
       <style>{`
-        .stepper-wrap {
+        .obs-wrap, .obs-wrap * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+        .obs-wrap {
           width: 100%;
           display: flex;
           align-items: flex-start;
@@ -45,89 +49,108 @@ export default function OnboardingStepper({
         }
 
         /* ── Each step unit ── */
-        .stepper-item {
+        .obs-item {
           display: flex;
           flex-direction: column;
           align-items: center;
           position: relative;
           flex: 1;
+          min-width: 0;
         }
 
-        /* ── Connector line (sits between circles) ── */
-        .stepper-item:not(:last-child)::after {
+        /* ── Connector line between circles: a grey track, filled in ink once done ── */
+        .obs-item:not(:last-child)::before,
+        .obs-item:not(:last-child)::after {
           content: '';
           position: absolute;
-          top: 14px;
-          left: calc(50% + 14px);
-          right: calc(-50% + 14px);
+          top: 15px;
+          left: calc(50% + 22px);
+          right: calc(-50% + 22px);
           height: 2px;
-          border-radius: 1px;
-          background: #E8E4DF;
-          transition: background 0.3s ease;
+          border-radius: 2px;
           z-index: 0;
         }
-
-        .stepper-item.completed::after {
-          background: linear-gradient(90deg, #FF6B4D, #FFB347);
+        .obs-item:not(:last-child)::before { background: var(--gray2, #E8E4DF); }
+        .obs-item:not(:last-child)::after {
+          background: var(--ink, #1A1A1A);
+          transform: scaleX(0);
+          transform-origin: left center;
         }
+        .obs-item.completed:not(:last-child)::after { transform: scaleX(1); }
+        /* The line leading into the current step draws itself in */
+        .obs-item.completed:has(+ .current)::after { animation: obsDraw .6s var(--ease, cubic-bezier(.22, 1, .36, 1)) .15s backwards; }
 
         /* ── Circle ── */
-        .stepper-circle {
-          width: 28px;
-          height: 28px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 11px;
-          font-weight: 700;
-          font-family: 'DM Sans', sans-serif;
+        .obs-circle {
           position: relative;
           z-index: 1;
+          display: grid;
+          place-items: center;
           flex-shrink: 0;
-          transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          font-size: 13.5px;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          line-height: 1;
+          transition: background .2s ease, box-shadow .2s ease, color .2s ease;
         }
+        .obs-circle svg { width: 13px; height: 13px; }
 
         /* Upcoming */
-        .stepper-circle.upcoming {
-          background: #FFFFFF;
-          border: 2px solid #E8E4DF;
-          color: #B0A89E;
+        .obs-circle.upcoming {
+          background: #fff;
+          box-shadow: inset 0 0 0 2px var(--gray2, #E8E4DF);
+          color: var(--gray4, #6B6560);
         }
 
         /* Current */
-        .stepper-circle.current {
-          background: #FFFFFF;
-          border: 2px solid #FF6B4D;
-          color: #FF6B4D;
-          box-shadow: 0 0 0 3px rgba(255,107,77,0.12);
+        .obs-circle.current {
+          background: #fff;
+          box-shadow: inset 0 0 0 2px var(--ink, #1A1A1A), 0 0 0 5px rgba(255,107,77,.16);
+          color: var(--ink, #1A1A1A);
+          animation: obsPop .45s var(--ease, cubic-bezier(.22, 1, .36, 1)) .3s backwards;
         }
 
         /* Completed */
-        .stepper-circle.completed {
-          background: linear-gradient(135deg, #FF6B4D, #FFB347);
-          border: 2px solid transparent;
-          color: white;
-          box-shadow: 0 2px 8px rgba(255,107,77,0.25);
+        .obs-circle.completed {
+          background: var(--ink, #1A1A1A);
+          box-shadow: 0 4px 10px -4px rgba(17,17,26,.45);
+          color: #fff;
         }
 
         /* ── Label ── */
-        .stepper-label {
-          margin-top: 6px;
-          font-size: 10.5px;
+        .obs-label {
+          margin-top: 8px;
+          font-size: 13px;
           font-weight: 600;
-          font-family: 'DM Sans', sans-serif;
-          letter-spacing: 0.01em;
+          line-height: 1.25;
+          letter-spacing: -.005em;
           text-align: center;
-          transition: color 0.2s;
+          white-space: nowrap;
+          transition: color .2s ease;
         }
 
-        .stepper-label.upcoming { color: #B0A89E; }
-        .stepper-label.current  { color: #FF6B4D; }
-        .stepper-label.completed { color: #FF6B4D; }
+        .obs-label.upcoming { color: var(--gray4, #6B6560); }
+        .obs-label.current  { color: var(--ink, #1A1A1A); font-weight: 700; }
+        .obs-label.completed { color: var(--ink, #1A1A1A); }
+
+        @keyframes obsDraw { from { transform: scaleX(0); } }
+        @keyframes obsPop { 0% { transform: scale(.7); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+        @media (max-width: 380px) {
+          .obs-item:not(:last-child)::before,
+          .obs-item:not(:last-child)::after { top: 14px; left: calc(50% + 19px); right: calc(-50% + 19px); }
+          .obs-circle { width: 30px; height: 30px; font-size: 13px; }
+          .obs-label { font-size: 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .obs-wrap, .obs-wrap *, .obs-wrap *::after { animation: none !important; transition: none !important; }
+        }
       `}</style>
 
-      <nav className="stepper-wrap" aria-label="Onboarding progress">
+      <nav className="obs-wrap" aria-label="Onboarding progress">
         {steps.map((step, idx) => {
           const stepNumber = idx + 1;
           const state =
@@ -140,10 +163,10 @@ export default function OnboardingStepper({
           return (
             <div
               key={step.label}
-              className={`stepper-item ${state}`}
+              className={`obs-item ${state}`}
               aria-current={state === "current" ? "step" : undefined}
             >
-              <div className={`stepper-circle ${state}`}>
+              <div className={`obs-circle ${state}`}>
                 {state === "completed" ? (
                   // Checkmark
                   <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -161,7 +184,7 @@ export default function OnboardingStepper({
               </div>
 
               {showLabels && (
-                <span className={`stepper-label ${state}`}>{step.label}</span>
+                <span className={`obs-label ${state}`}>{step.label}</span>
               )}
             </div>
           );
