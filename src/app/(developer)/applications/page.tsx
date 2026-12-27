@@ -29,6 +29,7 @@ interface Application {
   similarity_score: number;
   applied_at: string;
   company_name?: string;
+  interview_done?: boolean;
 }
 
 // ── Config ────────────────────────────────────────────────────────────────────
@@ -312,14 +313,14 @@ function ScoreRing({ score, muted }: { score: number; muted?: boolean }) {
 }
 
 // ── Pipeline stepper ──────────────────────────────────────────────────────────
-function Pipeline({ status }: { status: string }) {
+function Pipeline({ status, interviewDone }: { status: string; interviewDone?: boolean }) {
   const current = Math.max(0, PIPELINE_STAGES.findIndex((s) => s.key === status));
 
   return (
     <div className="ap-pipe" aria-label={`Stage: ${status}`}>
       {PIPELINE_STAGES.map((stage, i) => {
-        const done = i < current;
-        const isCurrent = i === current;
+        const done = i < current || (interviewDone && i === current);
+        const isCurrent = i === current && !done;
         const isLast = i === PIPELINE_STAGES.length - 1;
         const Icon = stage.Icon;
         const state = done ? "done" : isCurrent ? "now" : "";
@@ -909,7 +910,7 @@ export default function ApplicationsPage() {
                       </div>
 
                       {/* Stage tracker (hidden for closed applications) */}
-                      {!isRejected && <Pipeline status={app.status} />}
+                      {!isRejected && <Pipeline status={app.status} interviewDone={app.interview_done} />}
 
                       {/* Next-step hint */}
                       <p
@@ -920,7 +921,7 @@ export default function ApplicationsPage() {
                             : { background: status.tint, color: status.ink }
                         }
                       >
-                        {status.hint}
+                        {app.interview_done && !isRejected ? "Your interview is complete." : status.hint}
                       </p>
 
                       <div className="ap-foot">
