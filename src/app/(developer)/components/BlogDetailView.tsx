@@ -81,7 +81,7 @@ const BLOG_DETAIL_CSS = `
 
 export default function BlogDetailView({
   id,
-  basePath = "/developer/blog",
+  basePath = "/blog",
 }: {
   id: string;
   basePath?: string;
