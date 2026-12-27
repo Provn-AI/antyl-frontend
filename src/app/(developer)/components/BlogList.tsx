@@ -150,7 +150,7 @@ const BLOG_LIST_CSS = `
 `;
 
 export default function BlogList({
-  basePath = "/developer/blog",
+  basePath = "/blog",
 }: {
   basePath?: string;
 }) {
