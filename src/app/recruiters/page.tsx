@@ -334,11 +334,19 @@ export default function RecruiterLandingPage() {
   const [wide, setWide] = useState(true);
   const featItems = useRef<(HTMLLIElement | null)[]>([]);
 
-  // Which recruiter story card is flipped over (tap to flip on phones).
-  const [flipped, setFlipped] = useState<number | null>(null);
 
   // YouTube demo video: https://youtu.be/vkfsK6x30i4
   const VIDEO_ID = "vkfsK6x30i4";
+
+  // Every "Watch demo" link: close the menu, scroll to the video and start it.
+  const watchDemo = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    setMobileMenuOpen(false);
+    setVideoPlaying(true);
+    setTimeout(() => {
+      document.getElementById("demo-video")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  };
 
   // maxresdefault only exists for videos uploaded at 720p+. When it's missing,
   // YouTube returns a 120x90 grey placeholder with a 200 status, so we step down
@@ -530,38 +538,6 @@ export default function RecruiterLandingPage() {
       animateCount("match", 0, 92, 1000);
     }
   }, [lazyStats.visible, counted]);
-
-  // Drag the cards in the hero.
-  const dragRef = useRef<{ el: HTMLElement; sx: number; sy: number; ox: number; oy: number } | null>(null);
-  const onTagDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = e.currentTarget;
-    el.setPointerCapture(e.pointerId);
-    const ox = parseFloat(el.dataset.dx || "0");
-    const oy = parseFloat(el.dataset.dy || "0");
-    dragRef.current = { el, sx: e.clientX, sy: e.clientY, ox, oy };
-    el.classList.add("is-held");
-  };
-  const onTagMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d || d.el !== e.currentTarget) return;
-    const dx = d.ox + e.clientX - d.sx;
-    const dy = d.oy + e.clientY - d.sy;
-    d.el.dataset.dx = String(dx);
-    d.el.dataset.dy = String(dy);
-    d.el.style.setProperty("--dx", `${dx}px`);
-    d.el.style.setProperty("--dy", `${dy}px`);
-  };
-  const onTagUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d) return;
-    d.el.classList.remove("is-held");
-    try {
-      d.el.releasePointerCapture(e.pointerId);
-    } catch {
-      /* already released */
-    }
-    dragRef.current = null;
-  };
 
   // Recruiter-only 4-step flow
   const steps = [
@@ -858,16 +834,17 @@ export default function RecruiterLandingPage() {
     },
   ];
 
-  // Cards that drop into the hero and pile up (drag them around).
+  // Cards that drop into the hero and pile up.
   // x = left %, b = distance from the floor (in card text sizes), d = drop delay.
-  // xs / bs are the phone positions; phone: false hides the card on small screens.
+  // xs / bs are the phone positions; phone: false hides the card on small screens
+  // (only two show on phones so they never cover the headline).
   const tags = [
-    { tone: "wh", label: "Antyl Score", value: "78", x: 5, b: 2.4, xs: 3, bs: 2.6, r: -6, size: 1.2, d: 0, phone: true },
+    { tone: "wh", label: "Antyl Score", value: "78", x: 5, b: 2.4, xs: 5, bs: 1.6, r: -6, size: 1.2, d: 0, phone: true },
     { tone: "bk", label: "Node.js Backend", value: "87% match", x: 23, b: 2.1, xs: 0, bs: 0, r: 4, size: 1, d: 0.16, phone: false },
     { tone: "wh", label: "Rahul M. · Backend Dev", value: "Score 91", x: 41, b: 2.3, xs: 0, bs: 0, r: -3, size: 1.05, d: 0.3, phone: false },
-    { tone: "bk", label: "Minimum score", value: "70+", x: 59, b: 2.1, xs: 50, bs: 2.4, r: 5, size: 1.1, d: 0.1, phone: true },
-    { tone: "pe", label: "Match your criteria", value: "238 candidates", x: 76, b: 2.5, xs: 44, bs: 7.6, r: -5, size: 1.05, d: 0.22, phone: true },
-    { tone: "pe", label: "React Frontend", value: "92% match", x: 30, b: 7.1, xs: 8, bs: 9.3, r: -8, size: 1.08, d: 0.55, phone: true },
+    { tone: "bk", label: "Minimum score", value: "70+", x: 59, b: 2.1, xs: 52, bs: 1.4, r: 5, size: 1.1, d: 0.1, phone: true },
+    { tone: "pe", label: "Match your criteria", value: "238 candidates", x: 76, b: 2.5, xs: 0, bs: 0, r: -5, size: 1.05, d: 0.22, phone: false },
+    { tone: "pe", label: "React Frontend", value: "92% match", x: 30, b: 7.1, xs: 0, bs: 0, r: -8, size: 1.08, d: 0.55, phone: false },
     { tone: "wh", label: "Verified developers", value: "2000+", x: 65, b: 6.9, xs: 0, bs: 0, r: 7, size: 1, d: 0.68, phone: false },
   ];
 
@@ -1103,14 +1080,12 @@ export default function RecruiterLandingPage() {
           -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
         .rl-hero.is-in .rl-floor { opacity: .6; }
         .rl-tags { position: absolute; inset: 0; z-index: 2; }
-        .rl-tag { position: absolute; left: calc(var(--x) * 1%); bottom: calc(var(--b) * 1em); font-size: calc(clamp(12.5px, 1.18vw, 19px) * var(--s)); cursor: grab; touch-action: none;
-          user-select: none; -webkit-user-select: none; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--r) * 1deg)); transition: transform .3s var(--ease); }
-        .rl-tag.is-held { cursor: grabbing; transition: none; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(0deg) scale(1.06); z-index: 5; }
+        .rl-tag { position: absolute; left: calc(var(--x) * 1%); bottom: calc(var(--b) * 1em); font-size: calc(clamp(12.5px, 1.18vw, 19px) * var(--s));
+          pointer-events: none; user-select: none; -webkit-user-select: none; transform: rotate(calc(var(--r) * 1deg)); }
         .rl-tag-fall { display: block; transform: translateY(-140svh); }
         .rl-hero.is-in .rl-tag-fall { animation: rlFall 1.35s var(--d) both; }
         .rl-tag-in { display: flex; flex-direction: column; justify-content: space-between; gap: .9em; min-width: 9.5em; padding: 1em 1.15em; border-radius: .9em; line-height: 1.15;
           box-shadow: 0 .8em 1.8em rgba(150,60,20,.3); animation: rlBob 6s ease-in-out infinite; animation-delay: var(--bob); }
-        .rl-tag.is-held .rl-tag-in { animation-play-state: paused; box-shadow: 0 1.4em 2.6em rgba(150,60,20,.38); }
         .rl-tag-in span { font-size: .92em; font-weight: 600; white-space: nowrap; }
         .rl-tag-in strong { font-size: 1.7em; font-weight: 600; letter-spacing: -.05em; line-height: 1; white-space: nowrap; }
         .rl-tag.wh .rl-tag-in { background: #fff; color: var(--ink); }
@@ -1118,9 +1093,6 @@ export default function RecruiterLandingPage() {
         .rl-tag.bk .rl-tag-in { background: var(--ink); color: #fff; }
         .rl-tag.bk strong { color: #FFB347; }
         .rl-tag.pe .rl-tag-in { background: #FFE9DA; color: var(--ink); }
-        .rl-drag { position: absolute; left: 50%; bottom: 12px; z-index: 3; transform: translateX(-50%); font-size: 14px; font-weight: 600; white-space: nowrap;
-          color: rgba(26,26,26,.62); opacity: 0; transition: opacity .6s ease 2.4s; pointer-events: none; }
-        .rl-hero.is-in .rl-drag { opacity: 1; }
 
         /* ── Pinned: Swipe / Auto-apply + phone ── */
         .rl-two-wrap { position: relative; height: 230svh; background: #FFF8ED; }
@@ -1210,7 +1182,7 @@ export default function RecruiterLandingPage() {
         .rl-mqr i svg { width: 24px; height: 24px; }
         .rl-mqr b { font-size: 20px; font-weight: 600; white-space: nowrap; }
         .rl-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 84px 0 0; }
-        .rl-dl div { display: flex; flex-direction: column-reverse; align-items: center; padding-top: 26px; border-top: 1.5px solid var(--ink); text-align: center; }
+        .rl-dl div { display: flex; flex-direction: column-reverse; align-items: center; text-align: center; }
         .rl-dl dt { color: var(--mute); }
         .rl-dl dd { margin: 0 0 10px; font-size: clamp(46px, 5.4vw, 88px); font-weight: 600; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .rl-dl dd i { font-style: normal; color: var(--hot); }
@@ -1239,17 +1211,20 @@ export default function RecruiterLandingPage() {
         .rl-play:hover { transform: scale(1.08); }
         .rl-iframe { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; border: 0; }
         .rl-rec { background: var(--grain), linear-gradient(135deg, #FF6B4D, #FF8A5B 45%, #FFB347 80%, #FFD84D); }
-        .rl-rec figure { position: absolute; margin: 0; overflow: hidden; border-radius: 16px; box-shadow: 0 14px 30px -12px rgba(140,60,20,.5); animation: rlFloat 7s ease-in-out infinite alternate; }
-        .rl-rec figure img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
-        .rl-rec figure:nth-child(1) { left: 6%; top: 9%; width: 25%; height: 40%; }
-        .rl-rec figure:nth-child(2) { right: 7%; top: 7%; width: 23%; height: 34%; animation-delay: -2s; }
-        .rl-rec figure:nth-child(3) { left: 10%; bottom: 8%; width: 22%; height: 34%; animation-delay: -4s; }
-        .rl-rec figure:nth-child(4) { right: 6%; bottom: 10%; width: 26%; height: 38%; animation-delay: -5s; }
-        .rl-rec-card { position: absolute; left: 50%; top: 50%; width: min(250px, 46%); padding: 18px 20px; border-radius: 18px; background: #fff; color: var(--ink); transform: translate(-50%, -50%);
-          box-shadow: 0 24px 50px -16px rgba(140,60,20,.55); animation: rlFloatC 6s ease-in-out infinite alternate; }
-        .rl-rec-card small { font-size: 13.5px; font-weight: 700; color: var(--mute); }
-        .rl-rec-card b { display: block; margin: 6px 0 2px; font-size: clamp(38px, 4vw, 60px); font-weight: 600; letter-spacing: -.06em; line-height: 1; color: var(--coral); }
-        .rl-rec-card span { font-size: 14px; font-weight: 600; }
+        .rl-rec { display: grid; place-items: center; padding: 24px; }
+        .rl-rec-ui { position: relative; width: min(100%, 380px); padding: 16px; border-radius: 22px; background: #fff; color: var(--ink);
+          box-shadow: 0 30px 60px -24px rgba(120,50,15,.6); animation: rlFloatUi 6s ease-in-out infinite alternate; }
+        .rl-rec-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 4px 12px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+        .rl-rec-hd b { font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
+        .rl-rec-hd span { font-size: 13px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+        .rl-rec-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; animation: rlRowIn .55s var(--ease) both; animation-delay: calc(.15s + var(--i) * .1s); }
+        .rl-rec-row:first-of-type { background: #FFF8ED; box-shadow: inset 0 0 0 1px #F1EBE3; }
+        .rl-rec-av { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--coral); color: #fff; font-size: 15px; font-weight: 800; }
+        .rl-rec-row:nth-of-type(3) .rl-rec-av { background: var(--ink); }
+        .rl-rec-txt { flex: 1; min-width: 0; }
+        .rl-rec-txt b { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; }
+        .rl-rec-txt span { display: block; font-size: 13.5px; color: var(--mute); }
+        .rl-rec-ok { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #E7F8F0; color: #047857; }
 
         /* ── Features: pick one, see it working ── */
         .rl-why { padding: 112px 0; background: #fff; }
@@ -1410,31 +1385,18 @@ export default function RecruiterLandingPage() {
         /* ── Stories: flip cards ── */
         .rl-cards { padding: 112px 0; background: #fff; }
         .rl-cards ul { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 52px 0 0; padding: 0; }
-        .rl-fl { display: block; width: 100%; height: 420px; padding: 0; border: 0; border-radius: 22px; background: none; color: #fff; text-align: left; cursor: pointer; perspective: 1200px; }
-        .rl-fi { position: relative; display: block; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.65, 0, .35, 1); }
-        .rl-fr, .rl-bk { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; border-radius: 22px;
-          backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--sh-1); }
-        .rl-fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
-        .rl-fr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(26,26,26,0) 46%, rgba(26,26,26,.86) 94%); }
-        .rl-fr > *:not(img) { position: relative; z-index: 1; }
-        .rl-fr b, .rl-bk b { font-size: clamp(21px, 1.7vw, 28px); font-weight: 600; letter-spacing: -.04em; line-height: 1.04; }
-        .rl-fr span { margin-top: 4px; font-size: 15px; color: rgba(255,255,255,.85); }
-        .rl-fr em { position: absolute; z-index: 1; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: #fff; color: var(--ink);
-          font-size: 12.5px; font-weight: 800; font-style: normal; }
-        .rl-fr em i { width: 7px; height: 7px; border-radius: 50%; background: var(--grad-90); }
-        .rl-fr { transform: rotateY(0deg); transition: opacity 0s linear .35s; }
-        .rl-bk { justify-content: flex-start; opacity: 0; background: var(--grain), linear-gradient(150deg, #FF6B4D, #FF8A5B 55%, #FFB347); transform: rotateY(180deg); transition: opacity 0s linear .35s; }
-        .rl-bk strong { margin-top: 14px; font-size: clamp(28px, 2.4vw, 40px); font-weight: 600; letter-spacing: -.05em; line-height: 1.05; }
-        .rl-bk p { margin-top: auto; font-size: 17px; line-height: 1.45; }
-        .rl-stars { display: flex; gap: 2px; margin-top: 12px; color: #fff; }
-        @media (hover: hover) {
-          .rl-fl:hover .rl-fi { transform: rotateY(180deg); }
-          .rl-fl:hover .rl-fr { opacity: 0; }
-          .rl-fl:hover .rl-bk { opacity: 1; }
-        }
-        .rl-fl[aria-pressed=true] .rl-fi, .rl-fl:focus-visible .rl-fi { transform: rotateY(180deg); }
-        .rl-fl[aria-pressed=true] .rl-fr, .rl-fl:focus-visible .rl-fr { opacity: 0; }
-        .rl-fl[aria-pressed=true] .rl-bk, .rl-fl:focus-visible .rl-bk { opacity: 1; }
+        .rl-cards li { display: flex; }
+        .rl-qc { display: flex; flex-direction: column; width: 100%; margin: 0; padding: 24px; border-radius: 24px; background: #FFF8ED; box-shadow: inset 0 0 0 1px #F1EBE3;
+          transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+        .rl-qc:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px #F1EBE3, 0 20px 40px -24px rgba(120,50,15,.45); }
+        .rl-stars { display: flex; gap: 2px; }
+        .rl-qc .rl-stars { color: var(--coral); }
+        .rl-qc blockquote { margin: 16px 0 24px; font-size: 18px; font-weight: 500; line-height: 1.45; letter-spacing: -.01em; color: var(--ink); }
+        .rl-qc figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); }
+        .rl-qc-av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 14px; font-weight: 800; }
+        .rl-qc-who { flex: 1; min-width: 0; }
+        .rl-qc-who b { display: block; font-size: 16px; font-weight: 700; }
+        .rl-qc-who span { display: block; font-size: 13.5px; color: var(--mute); }
 
         /* ── Closing band ── */
         .rl-end { padding: 96px 0 72px; color: #fff;
@@ -1447,15 +1409,12 @@ export default function RecruiterLandingPage() {
         /* ── Footer ── */
         .rl-foot2 { padding: 72px 0 40px; background: #fff; }
         .rl-fg { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 48px); }
-        .rl-fg p { max-width: 22em; margin-top: 16px; color: var(--mute); font-size: 16px; line-height: 1.55; }
+        .rl-fg p { max-width: 22em; margin-top: 0; color: var(--mute); font-size: 16px; line-height: 1.55; }
         .rl-fg strong { display: block; margin-bottom: 14px; font-size: 17px; font-weight: 600; }
         .rl-fg a, .rl-fg span.rl-fa { display: block; width: fit-content; padding: 4px 0; color: var(--ink); font-size: 16.5px; text-decoration: none; }
         .rl-fg span.rl-fa { color: var(--mute); }
         .rl-fg a:hover { color: var(--coral); }
         .rl-fb { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--mute); }
-        .rl-fb nav { display: flex; gap: 20px; }
-        .rl-fb a { color: var(--mute); text-decoration: none; }
-        .rl-fb a:hover { color: var(--ink); }
 
         /* ── Reveal ── */
         .rl-rv .rl-r { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .9s var(--ease); }
@@ -1487,7 +1446,7 @@ export default function RecruiterLandingPage() {
         @keyframes rlKen { from { transform: scale(1); } to { transform: scale(1.08) translate(-1%, -1%); } }
         @keyframes rlPulse { 0% { transform: scale(.85); opacity: .9; } 70%, 100% { transform: scale(1.3); opacity: 0; } }
         @keyframes rlFloat { from { transform: translateY(-7px); } to { transform: translateY(9px); } }
-        @keyframes rlFloatC { from { transform: translate(-50%, -52%); } to { transform: translate(-50%, -47%); } }
+        @keyframes rlFloatUi { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
         @keyframes rlBlink { 50% { opacity: .2; } }
         @keyframes rlZoom { 0%, 24% { transform: scale(1); } 32%, 42% { transform: scale(var(--z, 1.035)); } 50%, 100% { transform: scale(1); } }
         @keyframes rlOc { 0% { opacity: 0; transform: translateY(2em); } 6%, 100% { opacity: 1; transform: none; } }
@@ -1642,7 +1601,6 @@ export default function RecruiterLandingPage() {
           .rl-promise { font-size: 13.5px; }
           .rl-tag { left: calc(var(--xs) * 1%); bottom: calc(var(--bs) * 1em); font-size: calc(12px * var(--s)); }
           .rl-tag.hide-sm { display: none; }
-          .rl-drag { bottom: 10px; font-size: 13px; }
           .rl-eye { font-size: 13px; padding: 0 13px 0 10px; min-height: 32px; }
           .rl-sub { font-size: 21px; }
           .rl-net, .rl-go, .rl-why, .rl-chk, .rl-cards { padding: 76px 0; }
@@ -1662,7 +1620,6 @@ export default function RecruiterLandingPage() {
           .rl-play { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
           .rl-card h3 { font-size: 28px; }
           .rl-card p { font-size: 16px; }
-          .rl-rec-card { padding: 14px 16px; }
           .rl-bn { grid-template-columns: minmax(0, 1fr); gap: 12px; }
           .rl-b1, .rl-co { grid-column: auto; }
           .rl-bn > div { padding: 20px; }
@@ -1679,8 +1636,9 @@ export default function RecruiterLandingPage() {
           .rl-cards ul { display: flex; gap: 12px; margin-inline: calc(-1 * var(--m)); padding: 0 var(--m) 6px; overflow-x: auto; scroll-snap-type: x mandatory;
             scroll-padding-inline: var(--m); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
           .rl-cards ul::-webkit-scrollbar { display: none; }
-          .rl-cards li { flex: 0 0 min(80%, 300px); scroll-snap-align: start; }
-          .rl-fl { height: 390px; }
+          .rl-cards li { flex: 0 0 min(84%, 320px); scroll-snap-align: start; }
+          .rl-qc { padding: 20px; }
+          .rl-qc blockquote { font-size: 17px; }
           .rl-end { padding: 72px 0 56px; }
           .rl-end h2 { font-size: 42px; }
           .rl-end-btns .rl-b { width: 100%; }
@@ -1706,7 +1664,7 @@ export default function RecruiterLandingPage() {
           .rl-demo { padding: 80px 0; }
         }
         @media (max-width: 640px) {
-          .rl-hero { height: auto; min-height: calc(100svh - 64px); padding-bottom: 250px; }
+          .rl-hero { height: auto; min-height: calc(100svh - 64px); padding-bottom: 150px; }
           .rl-sub-long { font-size: 16.5px; }
           .rl-alt { font-size: 14px; }
           .rl-chips span { font-size: 14px; }
@@ -1735,7 +1693,7 @@ export default function RecruiterLandingPage() {
           </Link>
           <nav className="rl-nav" aria-label="Main">
             <a href="#how-it-works">How it works</a>
-            <a href="#demo-video">Watch demo</a>
+            <a href="#demo-video" onClick={watchDemo}>Watch demo</a>
             <a href="#features">Features</a>
             <a href="#antyl-score">Antyl Score</a>
             <Link href="/">For developers</Link>
@@ -1760,7 +1718,7 @@ export default function RecruiterLandingPage() {
       {/* ─── MOBILE MENU ─── */}
       <div className={`an-menu${mobileMenuOpen ? " open" : ""}`} aria-hidden={!mobileMenuOpen}>
         <a href="#how-it-works" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>How it works<ChevronRight size={18} /></a>
-        <a href="#demo-video" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>Watch demo<ChevronRight size={18} /></a>
+        <a href="#demo-video" className="an-menu-link" onClick={watchDemo}>Watch demo<ChevronRight size={18} /></a>
         <a href="#features" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>Features<ChevronRight size={18} /></a>
         <a href="#antyl-score" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>Antyl Score<ChevronRight size={18} /></a>
         <a href="#request-demo" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>Request a demo<ChevronRight size={18} /></a>
@@ -1795,7 +1753,7 @@ export default function RecruiterLandingPage() {
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
                   Post a job free
                 </a>
-                <a href="#demo-video" className="rl-b o">
+                <a href="#demo-video" className="rl-b o" onClick={watchDemo}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3" /></svg>
                   Watch the demo
                 </a>
@@ -1811,10 +1769,6 @@ export default function RecruiterLandingPage() {
                 key={t.label}
                 className={`rl-tag ${t.tone}${t.phone ? "" : " hide-sm"}`}
                 style={{ "--x": t.x, "--b": t.b, "--xs": t.xs, "--bs": t.bs, "--r": t.r, "--s": t.size, "--d": `${0.35 + t.d}s`, "--bob": `${-i * 0.9}s` } as React.CSSProperties}
-                onPointerDown={onTagDown}
-                onPointerMove={onTagMove}
-                onPointerUp={onTagUp}
-                onPointerCancel={onTagUp}
               >
                 <div className="rl-tag-fall">
                   <div className="rl-tag-in">
@@ -1825,7 +1779,6 @@ export default function RecruiterLandingPage() {
               </div>
             ))}
           </div>
-          <div className="rl-drag">Drag the cards</div>
         </section>
 
         {/* ─── POST A JOB / FILTER (pinned) ─── */}
@@ -1952,16 +1905,26 @@ export default function RecruiterLandingPage() {
               </article>
               <article className="rl-card rl-r">
                 <div className="rl-rec">
-                  {carouselTestimonials.map((t) => (
-                    <figure key={t.name}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={t.photo} alt="" loading="lazy" />
-                    </figure>
-                  ))}
-                  <div className="rl-rec-card">
-                    <small>Antyl Score</small>
-                    <b>78</b>
-                    <span>Advanced · Top 18% of developers</span>
+                  {/* The developer side: auto-apply sending applications */}
+                  <div className="rl-rec-ui">
+                    <div className="rl-rec-hd">
+                      <b>Auto-apply</b>
+                      <span>Every 6 hours</span>
+                    </div>
+                    {[
+                      { co: "M", text: "Applied to Frontend @ Microsoft", time: "2h ago" },
+                      { co: "M", text: "Applied to SDE II @ Meta", time: "4h ago" },
+                      { co: "S", text: "Applied to Full Stack @ SAP", time: "6h ago" },
+                    ].map((r, i) => (
+                      <div key={r.text} className="rl-rec-row" style={{ "--i": i } as React.CSSProperties}>
+                        <span className="rl-rec-av">{r.co}</span>
+                        <div className="rl-rec-txt">
+                          <b>{r.text}</b>
+                          <span>{r.time}</span>
+                        </div>
+                        <span className="rl-rec-ok"><Check size={15} strokeWidth={3} /></span>
+                      </div>
+                    ))}
                   </div>
                 </div>
                 <div className="rl-card-txt">
@@ -2141,32 +2104,21 @@ export default function RecruiterLandingPage() {
           <div className="rl-in">
             <h2 className="rl-r">Real hires. Real confidence.</h2>
             <ul>
-              {carouselTestimonials.map((t, i) => (
+              {carouselTestimonials.map((t) => (
                 <li key={t.name} className="rl-r">
-                  <button
-                    type="button"
-                    className="rl-fl"
-                    aria-pressed={flipped === i}
-                    onClick={() => setFlipped((f) => (f === i ? null : i))}
-                  >
-                    <span className="rl-fi">
-                      <span className="rl-fr" style={{ background: t.bg }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={t.photo} alt={`${t.name} photo`} loading="lazy" />
-                        <em><i />Recruiter</em>
+                  <figure className="rl-qc">
+                    <span className="rl-stars" aria-label="5 stars">
+                      {[...Array(5)].map((_, si) => <Star key={si} size={15} fill="currentColor" strokeWidth={0} />)}
+                    </span>
+                    <blockquote>&ldquo;{t.quote}&rdquo;</blockquote>
+                    <figcaption>
+                      <span className="rl-qc-av" style={{ background: t.bg, color: t.color }}>{t.initials}</span>
+                      <span className="rl-qc-who">
                         <b>{t.name}</b>
                         <span>{t.role} · {t.company}</span>
                       </span>
-                      <span className="rl-bk">
-                        <b>{t.name}</b>
-                        <strong>{t.company}</strong>
-                        <span className="rl-stars" aria-label="5 stars">
-                          {[...Array(5)].map((_, si) => <Star key={si} size={15} fill="currentColor" strokeWidth={0} />)}
-                        </span>
-                        <p>&ldquo;{t.quote}&rdquo;</p>
-                      </span>
-                    </span>
-                  </button>
+                    </figcaption>
+                  </figure>
                 </li>
               ))}
             </ul>
@@ -2283,13 +2235,12 @@ export default function RecruiterLandingPage() {
           <div className="rl-in">
             <div className="rl-fg">
               <div>
-                <Image src="/Antyl.png" alt="Antyl" width={48} height={48} />
                 <p>AI-powered developer verification and smart job matching. Built for hiring teams who want proof, not just promises.</p>
               </div>
               <div>
                 <strong>Product</strong>
                 <a href="#how-it-works">How it works</a>
-                <a href="#demo-video">Watch demo</a>
+                <a href="#demo-video" onClick={watchDemo}>Watch demo</a>
                 <a href="#antyl-score">Antyl Score</a>
                 <a href="#features">Features</a>
               </div>
@@ -2314,11 +2265,6 @@ export default function RecruiterLandingPage() {
             </div>
             <div className="rl-fb">
               <span>&copy; 2026 Antyl. All rights reserved.</span>
-              <nav>
-                <a href="/privacy">Privacy</a>
-                <a href="/terms">Terms</a>
-                <a href="#contact">Contact</a>
-              </nav>
             </div>
           </div>
         </footer>
