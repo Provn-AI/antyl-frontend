@@ -35,13 +35,10 @@ export default function DeveloperBlogPage() {
           --r-card: 24px;
         }
 
-        /* In a layer so this reset no longer overrides Tailwind spacing classes */
-        @layer base {
-          * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-          }
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
         }
 
         html {
@@ -449,21 +446,12 @@ export default function DeveloperBlogPage() {
 
         .bl-col {
           width: 100%;
-          max-width: 900px;
+          max-width: 720px;
           margin: 0 auto;
           min-width: 0;
         }
 
-        /* Center whatever BlogList renders, even if it has its own max-width */
-        .bl-col > * {
-          margin-left: auto;
-          margin-right: auto;
-        }
-
-        .bl-head {
-          margin-bottom: 22px;
-          text-align: center;
-        }
+        .bl-head { margin-bottom: 22px; }
 
         .bl-head h1 {
           font-size: 30px;
@@ -495,12 +483,12 @@ export default function DeveloperBlogPage() {
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            padding: 48px 40px 80px;
+            padding: 48px 28px 80px;
           }
 
           .bl-col {
             width: 100%;
-            max-width: 900px;
+            max-width: 720px;
             margin-left: auto;
             margin-right: auto;
           }
