@@ -484,6 +484,8 @@ export default function DeveloperBlogPage() {
             justify-content: center;
             align-items: flex-start;
             padding: 48px 28px 80px;
+            /* 256px sidebar + 28px gap, so the column centers beside the sidebar */
+            padding-left: 284px;
           }
 
           .bl-col {
