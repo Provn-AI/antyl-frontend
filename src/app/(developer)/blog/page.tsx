@@ -1,4 +1,3 @@
-
 "use client";
 
 import DeveloperNavbar from "../components/DeveloperNavbar";
@@ -36,10 +35,13 @@ export default function DeveloperBlogPage() {
           --r-card: 24px;
         }
 
-        * {
-          box-sizing: border-box;
-          margin: 0;
-          padding: 0;
+        /* In a layer so this reset no longer overrides Tailwind spacing classes */
+        @layer base {
+          * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+          }
         }
 
         html {
@@ -452,7 +454,16 @@ export default function DeveloperBlogPage() {
           min-width: 0;
         }
 
-        .bl-head { margin-bottom: 22px; }
+        /* Center whatever BlogList renders, even if it has its own max-width */
+        .bl-col > * {
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        .bl-head {
+          margin-bottom: 22px;
+          text-align: center;
+        }
 
         .bl-head h1 {
           font-size: 30px;
