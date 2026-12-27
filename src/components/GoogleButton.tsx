@@ -60,6 +60,29 @@ function loadGoogleScript(): Promise<void> {
   return scriptPromise;
 }
 
+// Looks for the wrapper around Google's official button: the loading
+// placeholder and the greyed-out / signing-in cover. Google draws the button
+// itself inside its own frame, so its font and shape come from the options
+// passed to renderButton below. Colours and font come from the Antyl UI kit.
+const GOOGLE_BUTTON_CSS = `
+  .gb, .gb * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+  .gb { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; border-radius: 999px; }
+  .gb-slot { display: flex; justify-content: center; width: 100%; opacity: 0; transform: translateY(2px); transition: opacity .25s ease, transform .3s cubic-bezier(.22, 1, .36, 1); }
+  .gb-slot.is-ready { opacity: 1; transform: none; }
+  .gb-ph { position: absolute; inset: 0; overflow: hidden; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2, #E8E4DF); }
+  .gb-ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(248,245,240,.95) 50%, transparent 80%);
+    transform: translateX(-100%); animation: gbShimmer 1.3s ease-in-out infinite; }
+  .gb-cover { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 999px; cursor: not-allowed;
+    background: rgba(248,245,240,.72); -webkit-backdrop-filter: grayscale(1); backdrop-filter: grayscale(1); color: var(--ink, #1A1A1A); font-size: 14.5px; font-weight: 600;
+    animation: gbFade .2s ease; }
+  .gb-cover.is-busy { background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); cursor: progress; }
+  .gb-spin { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--coral, #FF6B4D); border-right-color: transparent; animation: gbSpin .7s linear infinite; }
+  @keyframes gbShimmer { to { transform: translateX(100%); } }
+  @keyframes gbFade { from { opacity: 0; } }
+  @keyframes gbSpin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .gb, .gb * { animation: none !important; transition: none !important; } }
+`;
+
 interface GoogleButtonProps {
   mode: "login" | "signup";
   role?: Role | null;          // required when mode is "signup"
@@ -164,40 +187,17 @@ export default function GoogleButton({
   const blocked = disabled || busy;
 
   return (
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        minHeight: 44,
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
+    <div className="gb" aria-busy={busy || undefined}>
+      <style>{GOOGLE_BUTTON_CSS}</style>
+
       {/* Google renders its official button inside this div */}
       <div
         ref={containerRef}
-        style={{
-          width: "100%",
-          display: "flex",
-          justifyContent: "center",
-          opacity: ready ? 1 : 0,
-          transition: "opacity 0.15s",
-        }}
+        className={`gb-slot${ready ? " is-ready" : ""}`}
       />
 
       {/* Placeholder so the layout doesn't jump while the script loads */}
-      {!ready && (
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            border: "1.5px solid #E8E4DF",
-            borderRadius: 50,
-            background: "#FFFFFF",
-          }}
-        />
-      )}
+      {!ready && <div className="gb-ph" aria-hidden="true" />}
 
       {/* Overlay: blocks clicks when disabled or while signing in */}
       {blocked && (
@@ -205,23 +205,15 @@ export default function GoogleButton({
           onClick={() => {
             if (disabled && !busy) onDisabledClick?.();
           }}
-          style={{
-            position: "absolute",
-            inset: 0,
-            zIndex: 2,
-            borderRadius: 50,
-            background: "rgba(255,255,255,0.7)",
-            cursor: "not-allowed",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 13,
-            fontWeight: 600,
-            color: "#1A1A1A",
-            fontFamily: "'DM Sans', sans-serif",
-          }}
+          className={`gb-cover${busy ? " is-busy" : ""}`}
+          role={busy ? "status" : undefined}
         >
-          {busy ? "Signing in..." : null}
+          {busy ? (
+            <>
+              <span className="gb-spin" aria-hidden="true" />
+              Signing in...
+            </>
+          ) : null}
         </div>
       )}
     </div>

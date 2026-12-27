@@ -63,15 +63,14 @@ interface Match {
 }
 
 // Brand-ish palette for chart slices/bars.
-const CHART_COLORS = ["#F2754A", "#F8B36B", "#34D399", "#60A5FA", "#A78BFA", "#F472B6"];
-
-const GRADIENT = "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)";
+const CHART_COLORS = ["#FF6B4D", "#FFB347", "#34D399", "#60A5FA", "#A78BFA", "#F472B6"];
 
 const tooltipStyle = {
-  borderRadius: 12,
-  border: "1px solid #F1F1EF",
-  fontSize: 12,
-  boxShadow: "0 8px 24px rgba(0,0,0,0.06)",
+  borderRadius: 14,
+  border: "0",
+  fontSize: 14,
+  fontFamily: "Bricolage Grotesque, sans-serif",
+  boxShadow: "0 2px 6px rgba(17,17,26,.08), 0 18px 36px -18px rgba(17,17,26,.35)",
 };
 
 // First visible letter or digit of each of up to two words, so initials never
@@ -105,24 +104,19 @@ function StatCard({
   tone?: "orange" | "green";
 }) {
   return (
-    <div className="bg-white rounded-[24px] border-2 border-[#F2754A]/25 shadow-sm p-5 sm:p-6 transition hover:border-[#F2754A]/60 hover:shadow-md hover:-translate-y-0.5">
+    <div className="rd-stat">
       <div
-        className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${
-          tone === "green" ? "bg-emerald-50" : "bg-orange-50"
+        className={`rd-stat-ico ${
+          tone === "green" ? "is-green" : "is-orange"
         }`}
       >
-        <Icon
-          className={`w-[18px] h-[18px] ${tone === "green" ? "text-emerald-600" : "text-[#F2754A]"}`}
-        />
+        <Icon size={20} strokeWidth={2.2} />
       </div>
-      <div
-        className="text-3xl sm:text-4xl font-bold text-gray-900 tabular-nums leading-none"
-        style={{ fontFamily: "var(--font-fraunces, serif)" }}
-      >
+      <div className="rd-stat-num">
         {value}
       </div>
-      <p className="text-sm font-semibold text-gray-500 mt-2">{label}</p>
-      {hint && <p className="text-xs text-gray-400 mt-0.5 truncate">{hint}</p>}
+      <p className="rd-stat-label">{label}</p>
+      {hint && <p className="rd-stat-hint">{hint}</p>}
     </div>
   );
 }
@@ -139,14 +133,14 @@ function ChartCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6 sm:p-7 h-full">
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
-          <Icon className="w-4 h-4 text-[#F2754A]" />
+    <div className="rd-card rd-chart">
+      <div className="rd-card-head">
+        <div className="rd-card-ico">
+          <Icon size={19} strokeWidth={2.2} />
         </div>
-        <div className="min-w-0">
-          <h2 className="font-bold text-gray-900 text-sm">{title}</h2>
-          {subtitle && <p className="text-xs text-gray-400 truncate">{subtitle}</p>}
+        <div className="rd-card-txt">
+          <h2 className="rd-card-title">{title}</h2>
+          {subtitle && <p className="rd-card-sub">{subtitle}</p>}
         </div>
       </div>
       {children}
@@ -170,17 +164,17 @@ function ReminderRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-[20px] border border-gray-100 shadow-sm px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
-      <div className="flex items-center gap-3 flex-shrink-0 sm:w-60">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
-          <Icon className={`w-[18px] h-[18px] ${iconClassName}`} />
+    <div className="rd-rem">
+      <div className="rd-rem-head">
+        <div className={`rd-rem-ico ${iconBg}`}>
+          <Icon size={19} strokeWidth={2.2} className={iconClassName} />
         </div>
-        <span className="font-bold text-gray-900 text-sm">{title}</span>
-        <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
+        <span className="rd-rem-title">{title}</span>
+        <span className="rd-rem-count">
           {count}
         </span>
       </div>
-      <div className="flex items-center gap-2 overflow-x-auto flex-1 pb-0.5 -mx-1 px-1">
+      <div className="rd-rem-chips">
         {children}
       </div>
     </div>
@@ -210,24 +204,23 @@ function ExpiryModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,0.35)", backdropFilter: "blur(2px)" }}
+      className="rd-modal"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-[28px] shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto"
+        className="rd-sheet"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 p-6 pb-0">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center flex-shrink-0">
-              <Clock3 className="w-5 h-5 text-amber-600" />
+        <div className="rd-sheet-head">
+          <div className="rd-sheet-id">
+            <div className="rd-sheet-ico">
+              <Clock3 size={21} strokeWidth={2.2} />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-gray-900">
+              <h2 className="rd-sheet-title">
                 {jobs.length === 1 ? "A job is expiring soon" : "Jobs expiring soon"}
               </h2>
-              <p className="text-sm text-gray-400">
+              <p className="rd-sheet-sub">
                 Postings run for 30 days — renew before they close.
               </p>
             </div>
@@ -236,13 +229,13 @@ function ExpiryModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors flex-shrink-0"
+            className="rd-x"
           >
-            <X className="w-5 h-5" />
+            <X size={20} strokeWidth={2.4} />
           </button>
         </div>
 
-        <div className="p-6 space-y-2">
+        <div className="rd-sheet-list">
           {jobs.map((job) => {
             const daysLeft = daysLeftFor(job.expires_at!);
             return (
@@ -250,25 +243,25 @@ function ExpiryModal({
                 key={job.id}
                 type="button"
                 onClick={() => onEdit(job.id)}
-                className="group w-full flex items-center justify-between gap-3 rounded-2xl px-4 py-3 border border-gray-100 hover:border-amber-200 hover:bg-amber-50/50 transition-colors text-left"
+                className="rd-exp-row"
               >
-                <span className="font-semibold text-gray-900 truncate">{job.title}</span>
-                <span className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="text-xs font-black px-2 py-1 rounded-full bg-amber-50 text-amber-600">
+                <span className="rd-exp-title">{job.title}</span>
+                <span className="rd-exp-end">
+                  <span className="rd-exp-days">
                     {daysLeft <= 0 ? "Today" : `${daysLeft}d left`}
                   </span>
-                  <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-amber-500 transition-colors" />
+                  <ChevronRight size={18} strokeWidth={2.4} />
                 </span>
               </button>
             );
           })}
         </div>
 
-        <div className="px-6 pb-6">
+        <div className="rd-sheet-foot">
           <button
             type="button"
             onClick={onClose}
-            className="w-full text-sm font-semibold px-5 py-2.5 rounded-full text-gray-500 border border-gray-200 hover:border-gray-300 transition-colors"
+            className="an-btn an-btn-outline rd-gotit"
           >
             Got it
           </button>
@@ -280,16 +273,16 @@ function ExpiryModal({
 
 function DashboardSkeleton() {
   return (
-    <div className="animate-pulse">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
+    <div className="rd-sk-wrap">
+      <div className="rd-stats">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-36 bg-white rounded-[24px] border border-gray-100" />
+          <div key={i} className="rd-sk rd-sk-stat" />
         ))}
       </div>
-      <div className="h-20 bg-white rounded-[20px] border border-gray-100 mb-6" />
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 h-[380px] bg-white rounded-[24px] border border-gray-100" />
-        <div className="h-[380px] bg-white rounded-[24px] border border-gray-100" />
+      <div className="rd-sk rd-sk-row" />
+      <div className="rd-charts">
+        <div className="rd-sk rd-sk-chart rd-span-2" />
+        <div className="rd-sk rd-sk-chart" />
       </div>
     </div>
   );
@@ -485,18 +478,343 @@ export default function RecruiterDashboard() {
   const avgPerJob = jobs.length ? Math.round((totalApplicants / jobs.length) * 10) / 10 : 0;
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF6F0] px-4 sm:px-6 py-8 sm:py-10">
-      <div className="w-full max-w-5xl mx-auto">
+    <div className="rd">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap');
+
+        /* ================= ANTYL UI KIT v2 (OpenRewards app style) — the same block in every page ================= */
+        :root {
+          --coral: #FF6B4D;
+          --coral-d: #E5542F;
+          --amber: #FFB347;
+          --lemon: #FFD84D;
+          --pink: #FF7A8A;
+          --cream: #FFF6EE;
+          --beige: #FDE9D2;
+          --page: #FFF8ED;
+          --ink: #1A1A1A;
+          --white: #FFFFFF;
+          --gray1: #F8F5F0;
+          --gray2: #E8E4DF;
+          --gray3: #B0A89E;
+          --gray4: #6B6560;
+          --grad: linear-gradient(135deg, #FF6B4D, #FFB347, #FFD84D);
+          --grad-90: linear-gradient(90deg, #FF6B4D, #FFB347);
+          --font: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+          --disp: var(--font);
+          --sh-0: 0 1px 2px rgba(17, 17, 26, .06), 0 0 0 1px rgba(17, 17, 26, .05);
+          --sh-1: 0 1px 3px rgba(17, 17, 26, .06), 0 12px 26px -14px rgba(17, 17, 26, .3);
+          --sh-2: 0 2px 6px rgba(17, 17, 26, .08), 0 28px 56px -22px rgba(17, 17, 26, .38);
+          --ease: cubic-bezier(.22, 1, .36, 1);
+          --r-card: 24px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
+        body { font-family: var(--font); font-size: 17px; line-height: 1.55; background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        img, svg { max-width: 100%; }
+        button { font: inherit; color: inherit; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 12px; }
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+          *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+        }
+
+        .an-wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+        /* App body: a white sheet with rounded top corners, sliding over the hero */
+        .an-body { position: relative; z-index: 2; background: #fff; border-radius: 36px 36px 0 0; margin-top: -36px; padding-top: 12px; }
+        .an-sec { padding: 40px 0; }
+
+        /* Section header (OpenRewards: title + grey subtitle) */
+        .an-sh { margin-bottom: 20px; max-width: 720px; }
+        .an-sh-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--coral-d); margin-bottom: 6px; }
+        .an-sh h2 { font-family: var(--font); font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+        .an-sh h2 em { font-style: normal; color: var(--coral); }
+        .an-sh p { font-size: 16.5px; color: var(--gray4); margin-top: 6px; line-height: 1.5; }
+
+        .an-card { background: #fff; border-radius: var(--r-card); box-shadow: var(--sh-1); }
+
+        .an-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer;
+          font-family: var(--font); font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1; text-decoration: none; white-space: nowrap;
+          transition: transform .18s var(--ease), box-shadow .2s, background .2s; }
+        .an-btn:active { transform: scale(.97); }
+        .an-btn-primary { background: var(--coral); color: #fff; box-shadow: 0 10px 22px -10px rgba(229,84,47,.8); }
+        .an-btn-primary:hover { background: var(--coral-d); }
+        .an-btn-outline { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--gray2); }
+        .an-btn-outline:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+        .an-btn-white { background: #fff; color: var(--ink); box-shadow: 0 8px 20px -10px rgba(0,0,0,.35); }
+        .an-btn-sm { height: 42px; padding: 0 18px; font-size: 14.5px; }
+
+        .an-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2); font-size: 15px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+        .an-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .an-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+        .an-tier { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; background: var(--grad-90); color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+        /* Horizontal rail (swipe on phones) */
+        .an-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -28px; padding: 4px 28px 18px; }
+        .an-rail::-webkit-scrollbar { display: none; }
+        .an-rail > * { scroll-snap-align: start; flex-shrink: 0; }
+
+        .an-reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s var(--ease), transform .55s var(--ease); }
+        .an-reveal.is-in { opacity: 1; transform: none; }
+
+        /* App bar */
+        .an-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 68px; display: flex; align-items: center; transition: background .25s, box-shadow .25s; }
+        .an-bar.is-scrolled { background: rgba(255, 255, 255, .9); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); box-shadow: 0 1px 0 rgba(17,17,26,.07); }
+        .an-bar-in { display: flex; align-items: center; gap: 12px; }
+        .an-logo { display: flex; align-items: center; flex-shrink: 0; }
+        .an-bar-links { display: flex; align-items: center; gap: 4px; margin-left: 20px; }
+        .an-bar-link { height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; opacity: .78; transition: background .2s, opacity .2s; }
+        .an-bar-link:hover { opacity: 1; background: rgba(17,17,26,.06); }
+        .an-bar-act { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .an-bar-login { height: 42px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--ink); text-decoration: none; }
+        .an-bar-login:hover { background: rgba(17,17,26,.06); }
+        .an-burger { display: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--sh-0); align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .an-burger span, .an-burger span::before, .an-burger span::after { display: block; width: 17px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .25s var(--ease), background .2s; }
+        .an-burger span { position: relative; }
+        .an-burger span::before, .an-burger span::after { content: ''; position: absolute; left: 0; }
+        .an-burger span::before { top: -6px; }
+        .an-burger span::after { top: 6px; }
+        .an-burger.open span { background: transparent; }
+        .an-burger.open span::before { transform: translateY(6px) rotate(45deg); }
+        .an-burger.open span::after { transform: translateY(-6px) rotate(-45deg); }
+        .an-menu { position: fixed; top: 76px; left: 12px; right: 12px; z-index: 99; background: #fff; border-radius: 24px; box-shadow: var(--sh-2); padding: 8px;
+          transform: translateY(-8px) scale(.98); transform-origin: top center; opacity: 0; pointer-events: none; transition: transform .25s var(--ease), opacity .2s; }
+        .an-menu.open { transform: none; opacity: 1; pointer-events: auto; }
+        .an-menu-link { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 14px; border-radius: 14px; font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; }
+        .an-menu-link + .an-menu-link { box-shadow: 0 -1px 0 var(--gray1); }
+        .an-menu-link svg { color: var(--gray3); }
+        .an-menu-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 2px 2px; }
+        .an-menu-act .an-btn { width: 100%; }
+
+        /* Footer */
+        .an-foot { padding: 24px 0 40px; }
+        .an-foot-grid { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: 32px; padding-top: 36px; border-top: 1px solid var(--gray2); }
+        .an-foot-desc { font-size: 15.5px; color: var(--gray4); line-height: 1.6; max-width: 320px; margin-top: 14px; }
+        .an-foot-title { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gray4); margin-bottom: 14px; }
+        .an-foot-links { display: flex; flex-direction: column; gap: 10px; }
+        .an-foot-link { font-size: 15.5px; font-weight: 500; color: var(--ink); text-decoration: none; width: fit-content; }
+        a.an-foot-link:hover { color: var(--coral-d); }
+        .an-foot-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--gray2); font-size: 14px; color: var(--gray4); }
+        .an-foot-bottom nav { display: flex; gap: 20px; }
+        .an-foot-bottom a { color: var(--gray4); text-decoration: none; }
+        .an-foot-bottom a:hover { color: var(--ink); }
+
+        @media (max-width: 900px) {
+          .an-bar-links { display: none; }
+          .an-burger { display: inline-flex; }
+          .an-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .an-foot-grid > :first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 640px) {
+          body { font-size: 16px; }
+          .an-wrap { padding: 0 18px; }
+          .an-rail { margin: 0 -18px; padding: 4px 18px 16px; gap: 12px; }
+          .an-body { border-radius: 28px 28px 0 0; margin-top: -28px; padding-top: 6px; }
+          .an-sec { padding: 28px 0; }
+          .an-sh { margin-bottom: 16px; }
+          .an-sh-tag { font-size: 12px; }
+          .an-sh h2 { font-size: 22px; }
+          .an-sh p { font-size: 15.5px; }
+          .an-bar { height: 62px; }
+          .an-menu { top: 68px; }
+          .an-bar-login { display: none; }
+          .an-btn { height: 50px; }
+          .an-foot { padding: 16px 0 32px; }
+          .an-foot-bottom { flex-direction: column; align-items: flex-start; }
+        }
+        /* ================= END ANTYL UI KIT ================= */
+
+        /* ================= THIS PAGE: recruiter dashboard ================= */
+        /* One font for every bit of this page, even if a global stylesheet sets another */
+        .rd, .rd * { font-family: var(--font); }
+
+        .rd { min-height: 100vh; min-height: 100dvh; width: 100%; padding: 40px 24px 64px; background: var(--gray1); }
+        .rd-col { width: 100%; max-width: 1024px; margin: 0 auto; }
+
+        /* Header */
+        .rd-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; animation: rdIn .45s var(--ease) backwards; }
+        .rd-title { font-size: 32px; font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+        .rd-sub { margin-top: 4px; font-size: 16.5px; color: var(--gray4); line-height: 1.45; }
+        .rd-new { flex-shrink: 0; }
+
+        .rd-card { background: #fff; border-radius: 24px; box-shadow: var(--sh-1); }
+        .rd-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+        .rd-card-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; background: var(--gray1); color: var(--ink); }
+        .rd-card-ico.is-green { background: #E7F8F0; color: #047857; }
+        .rd-card-txt { min-width: 0; }
+        .rd-card-title { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+        .rd-card-sub { margin-top: 1px; font-size: 14px; color: var(--gray4); line-height: 1.4; }
+
+        /* Stat cards */
+        .rd-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 26px; }
+        .rd-stat { padding: 20px; border-radius: 24px; background: #fff; box-shadow: var(--sh-1); transition: transform .25s var(--ease), box-shadow .25s; animation: rdIn .5s var(--ease) backwards; }
+        .rd-stat:nth-child(2) { animation-delay: .05s; }
+        .rd-stat:nth-child(3) { animation-delay: .1s; }
+        .rd-stat:nth-child(4) { animation-delay: .15s; }
+        .rd-stat:hover { transform: translateY(-3px); box-shadow: var(--sh-2); }
+        .rd-stat-ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 16px; }
+        .rd-stat-ico.is-orange { background: #FFF0E4; color: var(--coral-d); }
+        .rd-stat-ico.is-green { background: #E7F8F0; color: #047857; }
+        .rd-stat-num { font-size: 38px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; animation: rdPop .55s cubic-bezier(.34, 1.56, .64, 1) .2s backwards; }
+        .rd-stat-label { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
+        .rd-stat-hint { margin-top: 2px; font-size: 13.5px; color: var(--gray4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Needs your attention */
+        .rd-att { margin-bottom: 22px; animation: rdIn .5s var(--ease) .12s backwards; }
+        .rd-sec-title { margin: 0 2px 12px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+        .rd-rems { display: flex; flex-direction: column; gap: 10px; }
+        .rd-rem { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: #fff; box-shadow: var(--sh-1); min-width: 0; }
+        .rd-rem-head { display: flex; align-items: center; gap: 10px; width: 260px; flex-shrink: 0; min-width: 0; }
+        .rd-rem-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+        .rd-rem-title { min-width: 0; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+        .rd-rem-count { flex-shrink: 0; min-width: 24px; height: 24px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; background: var(--gray1); color: var(--ink);
+          font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .rd-rem-chips { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+        .rd-rem-chips::-webkit-scrollbar { display: none; }
+        .rd-ib-amber { background: #FFF1DC; } .rd-ic-amber { color: #B45309; }
+        .rd-ib-coral { background: #FFF0E4; } .rd-ic-coral { color: var(--coral-d); }
+        .rd-ib-violet { background: #F1ECFE; } .rd-ic-violet { color: #6D28D9; }
+
+        .rd-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 14px; border: 0; border-radius: 999px; white-space: nowrap;
+          font-size: 14px; font-weight: 600; transition: background .2s, transform .15s var(--ease); }
+        .rd-chip-exp { background: #FFF1DC; color: #7A3E06; cursor: pointer; }
+        .rd-chip-exp:hover { background: #FFE6C2; }
+        .rd-chip-exp:active { transform: scale(.97); }
+        .rd-chip-app { padding-right: 14px; background: var(--gray1); color: var(--ink); }
+        .rd-app-job { font-weight: 500; color: var(--gray4); }
+        .rd-chip-iv { background: #F1ECFE; color: #4C1D95; }
+        .rd-chip-tag { height: 26px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; background: #fff; font-size: 12.5px; font-weight: 800; }
+        .rd-chip-exp .rd-chip-tag { color: #B45309; }
+        .rd-chip-iv .rd-chip-tag { color: #6D28D9; }
+        .rd-iv { flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+        .rd-join { display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 14px; border-radius: 999px; background: #6D28D9; color: #fff; text-decoration: none;
+          font-size: 13.5px; font-weight: 700; white-space: nowrap; transition: background .2s, transform .15s var(--ease); }
+        .rd-join:hover { background: #5B21B6; }
+        .rd-join:active { transform: scale(.96); }
+
+        /* Recently hired */
+        .rd-hired { padding: 22px; margin-bottom: 22px; animation: rdIn .5s var(--ease) .16s backwards; }
+        .rd-hired-list { display: grid; gap: 8px; }
+        .rd-hired-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 0; border-radius: 18px;
+          background: var(--gray1); text-align: left; color: var(--ink); cursor: pointer; transition: background .2s; }
+        .rd-hired-row:hover { background: #EEF8F2; }
+        .rd-hired-id { min-width: 0; display: flex; align-items: center; gap: 12px; }
+        .rd-hired-av { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; background: #E7F8F0; color: #047857; font-size: 14px; font-weight: 800; }
+        .rd-hired-txt { min-width: 0; }
+        .rd-hired-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rd-hired-job { font-size: 14px; color: var(--gray4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rd-hired-end { display: flex; align-items: center; gap: 6px; flex-shrink: 0; color: var(--gray4); }
+        .rd-pill-green { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #E7F8F0; color: #047857; font-size: 13px; font-weight: 700; }
+
+        /* Charts */
+        .rd-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; animation: rdIn .5s var(--ease) .2s backwards; }
+        .rd-span-2 { grid-column: span 2; }
+        .rd-span-3 { grid-column: 1 / -1; }
+        .rd-chart { height: 100%; padding: 22px; min-width: 0; }
+        .rd-donut { position: relative; }
+        .rd-donut-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+        .rd-donut-num { font-size: 34px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+        .rd-donut-lbl { margin-top: 4px; font-size: 13.5px; font-weight: 600; color: var(--gray4); }
+        .rd-legend { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
+        .rd-legend span { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--gray4); }
+        .rd-legend i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .rd-legend b { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+        /* Empty + error */
+        .rd-state { padding: 56px 28px; text-align: center; animation: rdIn .45s var(--ease) backwards; }
+        .rd-state-ico { width: 60px; height: 60px; border-radius: 20px; display: grid; place-items: center; margin: 0 auto 16px; background: var(--gray1); color: var(--ink); }
+        .rd-state-ico.is-red { border-radius: 50%; background: #FCEDEA; color: #C2412D; }
+        .rd-state-title { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+        .rd-state-text { max-width: 420px; margin: 6px auto 22px; font-size: 16px; color: var(--gray4); line-height: 1.5; }
+
+        /* Expiry pop-up: centred on laptop, rises from the bottom on phones */
+        .rd-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(17,17,26,.42);
+          -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: rdFade .2s ease; }
+        .rd-sheet { width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto; border-radius: 28px; background: #fff; box-shadow: var(--sh-2); animation: rdSheet .32s var(--ease); }
+        .rd-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 24px 20px 0 24px; }
+        .rd-sheet-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .rd-sheet-ico { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; flex-shrink: 0; background: #FFF1DC; color: #B45309; }
+        .rd-sheet-title { font-size: 19px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+        .rd-sheet-sub { margin-top: 2px; font-size: 14.5px; color: var(--gray4); line-height: 1.4; }
+        .rd-x { width: 36px; height: 36px; border: 0; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: none; color: var(--gray4); cursor: pointer; transition: background .2s, color .2s; }
+        .rd-x:hover { background: var(--gray1); color: var(--ink); }
+        .rd-sheet-list { display: grid; gap: 8px; padding: 18px 24px; }
+        .rd-exp-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 0 12px 0 16px; border: 0; border-radius: 16px;
+          background: var(--gray1); text-align: left; color: var(--ink); cursor: pointer; transition: background .2s; animation: rdIn .35s var(--ease) backwards; }
+        .rd-exp-row:nth-child(2) { animation-delay: .05s; }
+        .rd-exp-row:nth-child(n+3) { animation-delay: .1s; }
+        .rd-exp-row:hover { background: #FFF6E8; }
+        .rd-exp-title { min-width: 0; font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rd-exp-end { display: flex; align-items: center; gap: 6px; flex-shrink: 0; color: var(--gray4); }
+        .rd-exp-days { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #FFF1DC; color: #B45309; font-size: 13px; font-weight: 800; }
+        .rd-sheet-foot { padding: 0 24px 24px; }
+        .rd-gotit { width: 100%; height: 50px; }
+
+        /* Skeleton */
+        .rd-sk { border-radius: 24px; background: linear-gradient(90deg, #fff 25%, #F3EEE8 50%, #fff 75%); background-size: 200% 100%; animation: rdShim 1.3s linear infinite; }
+        @keyframes rdShim { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+        .rd-sk-stat { height: 160px; }
+        .rd-sk-row { height: 74px; margin-bottom: 22px; border-radius: 22px; }
+        .rd-sk-chart { height: 380px; }
+
+        @keyframes rdIn { from { opacity: 0; transform: translateY(12px); } }
+        @keyframes rdPop { from { opacity: 0; transform: scale(.7); } }
+        @keyframes rdSheet { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+        @keyframes rdFade { from { opacity: 0; } }
+
+        @media (max-width: 1000px) {
+          .rd-charts { grid-template-columns: minmax(0, 1fr); }
+          .rd-span-2, .rd-span-3 { grid-column: auto; }
+        }
+        @media (max-width: 860px) {
+          .rd-rem { flex-direction: column; align-items: stretch; gap: 12px; }
+          .rd-rem-head { width: auto; }
+          .rd-rem-chips { margin: 0 -16px; padding: 2px 16px; }
+        }
+        @media (max-width: 767px) {
+          .rd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        }
+        @media (max-width: 640px) {
+          .rd { padding: calc(24px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+          .rd-head { flex-direction: column; align-items: stretch; gap: 16px; margin-bottom: 20px; }
+          .rd-title { font-size: 28px; }
+          .rd-sub { font-size: 15.5px; }
+          .rd-new { width: 100%; }
+          .rd-stats { gap: 10px; margin-bottom: 22px; }
+          .rd-stat { padding: 16px; border-radius: 22px; }
+          .rd-stat-ico { width: 40px; height: 40px; border-radius: 13px; margin-bottom: 12px; }
+          .rd-stat-num { font-size: 32px; }
+          .rd-stat-label { font-size: 14.5px; }
+          .rd-stat-hint { font-size: 13px; white-space: normal; }
+          .rd-sec-title { font-size: 19px; }
+          .rd-rem { padding: 14px; border-radius: 20px; }
+          .rd-rem-chips { margin: 0 -14px; padding: 2px 14px; }
+          .rd-hired { padding: 18px 14px; border-radius: 22px; }
+          .rd-hired-row { padding: 12px; }
+          .rd-chart { padding: 18px 14px; border-radius: 22px; }
+          .rd-state { padding: 44px 20px; border-radius: 22px; }
+          .rd-modal { align-items: flex-end; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
+          .rd-sheet { border-radius: 26px; }
+          .rd-sheet-head { padding: 20px 14px 0 18px; }
+          .rd-sheet-list { padding: 16px 18px; }
+          .rd-sheet-foot { padding: 0 18px 18px; }
+        }
+        @media (max-width: 380px) {
+          .rd-title { font-size: 26px; }
+          .rd-stat-num { font-size: 28px; }
+          .rd-stat { padding: 14px; }
+        }
+      `}</style>
+      <div className="rd-col">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div className="rd-head">
           <div>
-            <h1
-              className="text-2xl sm:text-3xl font-bold text-gray-900"
-              style={{ fontFamily: "var(--font-fraunces, serif)" }}
-            >
+            <h1 className="rd-title">
               Dashboard
             </h1>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="rd-sub">
               Your hiring at a glance: jobs, applicants and what needs attention.
             </p>
           </div>
@@ -504,10 +822,9 @@ export default function RecruiterDashboard() {
           <button
             type="button"
             onClick={() => router.push("/jobs/new")}
-            className="flex items-center justify-center gap-2 text-sm font-bold px-5 py-3 sm:py-2.5 rounded-full text-white w-full sm:w-auto shadow-md shadow-orange-100 transition hover:-translate-y-0.5 hover:shadow-lg"
-            style={{ background: GRADIENT }}
+            className="an-btn an-btn-primary rd-new"
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusCircle size={18} strokeWidth={2.3} />
             New Job
           </button>
         </div>
@@ -515,28 +832,27 @@ export default function RecruiterDashboard() {
         {loading ? (
           <DashboardSkeleton />
         ) : error ? (
-          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm px-8 py-16 text-center">
-            <div className="w-14 h-14 rounded-full bg-[#E0533D]/10 flex items-center justify-center mx-auto mb-5">
-              <AlertCircle className="w-6 h-6 text-[#E0533D]" />
+          <div className="rd-card rd-state">
+            <div className="rd-state-ico is-red">
+              <AlertCircle size={26} strokeWidth={2.2} />
             </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">
+            <h2 className="rd-state-title">
               Something went wrong
             </h2>
-            <p className="text-gray-400 mb-6">{error}</p>
+            <p className="rd-state-text">{error}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-6 py-3 rounded-full font-bold text-sm text-white shadow-md shadow-orange-100"
-              style={{ background: GRADIENT }}
+              className="an-btn an-btn-primary"
             >
               Try again
             </button>
           </div>
         ) : (
           <>
-            {/* Stat cards — outlined in brand orange to stand out from the
-                rest of the page's neutral bordered cards. */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
+            {/* Stat cards — clean white tiles with a small coloured icon,
+                matching the rest of the page's cards. */}
+            <div className="rd-stats">
               <StatCard
                 icon={Briefcase}
                 label="Total jobs"
@@ -568,16 +884,16 @@ export default function RecruiterDashboard() {
                 interviews. Each is a full-width row so the layout reads
                 the same whether one, two, or all three have data. */}
             {hasReminders && (
-              <div className="mb-6">
-                <h2 className="text-sm font-bold text-gray-900 mb-3 px-1">Needs your attention</h2>
-                <div className="flex flex-col gap-3">
+              <div className="rd-att">
+                <h2 className="rd-sec-title">Needs your attention</h2>
+                <div className="rd-rems">
                   {expiringJobs.length > 0 && (
                     <ReminderRow
                       title="Jobs expiring soon"
                       count={expiringJobs.length}
                       icon={Clock3}
-                      iconClassName="text-amber-600"
-                      iconBg="bg-amber-50"
+                      iconClassName="rd-ic-amber"
+                      iconBg="rd-ib-amber"
                     >
                       {expiringJobs.map((job) => {
                         const daysLeft = daysLeftFor(job.expires_at!);
@@ -586,12 +902,12 @@ export default function RecruiterDashboard() {
                             key={job.id}
                             type="button"
                             onClick={() => router.push(`/jobs/${job.id}/edit`)}
-                            className="flex-shrink-0 flex items-center gap-2 pl-3 pr-2.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 transition-colors whitespace-nowrap"
+                            className="rd-chip rd-chip-exp"
                           >
-                            <span className="text-xs font-semibold text-amber-900">
+                            <span>
                               {job.title}
                             </span>
-                            <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-white text-amber-600">
+                            <span className="rd-chip-tag">
                               {daysLeft <= 0 ? "Today" : `${daysLeft}d`}
                             </span>
                           </button>
@@ -605,18 +921,18 @@ export default function RecruiterDashboard() {
                       title="New applications today"
                       count={appsToday.length}
                       icon={Users}
-                      iconClassName="text-[#F2754A]"
-                      iconBg="bg-orange-50"
+                      iconClassName="rd-ic-coral"
+                      iconBg="rd-ib-coral"
                     >
                       {appsToday.map((app) => (
                         <div
                           key={app.application_id}
-                          className="flex-shrink-0 px-3 py-1.5 rounded-full bg-orange-50 whitespace-nowrap"
+                          className="rd-chip rd-chip-app"
                         >
-                          <span className="text-xs font-semibold text-orange-900">
+                          <span className="rd-app-name">
                             {app.developer_name || "Candidate"}
                           </span>
-                          <span className="text-xs text-orange-400"> · {app.job_title}</span>
+                          <span className="rd-app-job"> · {app.job_title}</span>
                         </div>
                       ))}
                     </ReminderRow>
@@ -627,16 +943,16 @@ export default function RecruiterDashboard() {
                       title="Upcoming interviews"
                       count={upcomingInterviews.length}
                       icon={CalendarClock}
-                      iconClassName="text-violet-600"
-                      iconBg="bg-violet-50"
+                      iconClassName="rd-ic-violet"
+                      iconBg="rd-ib-violet"
                     >
                       {upcomingInterviews.map((m) => (
-                        <div key={m.match_id} className="flex-shrink-0 flex items-center gap-1.5">
-                          <div className="flex items-center gap-2 pl-3 pr-2.5 py-1.5 rounded-full bg-violet-50 whitespace-nowrap">
-                            <span className="text-xs font-semibold text-violet-900">
+                        <div key={m.match_id} className="rd-iv">
+                          <div className="rd-chip rd-chip-iv">
+                            <span>
                               {m.name}
                             </span>
-                            <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-white text-violet-600">
+                            <span className="rd-chip-tag">
                               {formatInterviewChip(m.interview_scheduled_at!)}
                             </span>
                           </div>
@@ -645,9 +961,9 @@ export default function RecruiterDashboard() {
                               href={m.meeting_link}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-1 text-[11px] font-bold text-white bg-violet-500 hover:bg-violet-600 rounded-full px-2.5 py-1.5 whitespace-nowrap transition-colors"
+                              className="rd-join"
                             >
-                              <Video className="w-3 h-3" />
+                              <Video size={14} strokeWidth={2.4} />
                               Join
                             </a>
                           )}
@@ -661,35 +977,35 @@ export default function RecruiterDashboard() {
 
             {/* Recently Hired */}
             {hiredCount > 0 && (
-              <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6 sm:p-7 mb-6">
-                <div className="flex items-center gap-3 mb-5">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0">
-                    <PartyPopper className="w-4 h-4 text-emerald-600" />
+              <div className="rd-card rd-hired">
+                <div className="rd-card-head">
+                  <div className="rd-card-ico is-green">
+                    <PartyPopper size={19} strokeWidth={2.2} />
                   </div>
-                  <h2 className="font-bold text-gray-900 text-sm">Recently hired</h2>
+                  <h2 className="rd-card-title">Recently hired</h2>
                 </div>
-                <div className="space-y-2">
+                <div className="rd-hired-list">
                   {hiredMatches.map((m) => (
                     <button
                       key={m.match_id}
                       type="button"
                       onClick={() => router.push("/dashboard/pipeline")}
-                      className="group w-full flex items-center justify-between gap-4 rounded-2xl px-4 py-3 bg-gray-50/60 hover:bg-emerald-50/60 transition-colors text-left"
+                      className="rd-hired-row"
                     >
-                      <div className="min-w-0 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-500 flex items-center justify-center flex-shrink-0">
-                          <span className="text-white font-black text-xs">{initialsOf(m.name)}</span>
+                      <div className="rd-hired-id">
+                        <div className="rd-hired-av">
+                          <span>{initialsOf(m.name)}</span>
                         </div>
-                        <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 truncate">{m.name}</p>
-                          <p className="text-sm text-gray-400 truncate">{m.job_title}</p>
+                        <div className="rd-hired-txt">
+                          <p className="rd-hired-name">{m.name}</p>
+                          <p className="rd-hired-job">{m.job_title}</p>
                         </div>
                       </div>
-                      <span className="flex items-center gap-1.5 flex-shrink-0">
-                        <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600">
+                      <span className="rd-hired-end">
+                        <span className="rd-pill-green">
                           Hired
                         </span>
-                        <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-emerald-500 transition-colors" />
+                        <ChevronRight size={18} strokeWidth={2.4} />
                       </span>
                     </button>
                   ))}
@@ -699,30 +1015,29 @@ export default function RecruiterDashboard() {
 
             {/* Charts */}
             {jobs.length === 0 ? (
-              <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6 sm:p-8 text-center py-16">
-                <div className="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-4">
-                  <Briefcase className="w-6 h-6 text-[#F2754A]" />
+              <div className="rd-card rd-state">
+                <div className="rd-state-ico">
+                  <Briefcase size={26} strokeWidth={2} />
                 </div>
-                <h3 className="font-bold text-gray-900 mb-1">
+                <h3 className="rd-state-title">
                   No jobs posted yet
                 </h3>
-                <p className="text-gray-400 text-sm mb-6">
+                <p className="rd-state-text">
                   Create your first job listing to start receiving
                   applicants - your stats will show up here.
                 </p>
                 <button
                   type="button"
                   onClick={() => router.push("/jobs/new")}
-                  className="px-6 py-2.5 rounded-full font-bold text-white text-sm shadow-md shadow-orange-100"
-                  style={{ background: GRADIENT }}
+                  className="an-btn an-btn-primary"
                 >
                   Post a Job
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="rd-charts">
                 {/* Applicants by job */}
-                <div className="lg:col-span-2">
+                <div className="rd-span-2">
                   <ChartCard
                     title="Applicants by job"
                     subtitle="Your top jobs by number of applicants"
@@ -731,22 +1046,22 @@ export default function RecruiterDashboard() {
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart
                         data={applicantsByJobData}
-                        margin={{ top: 4, right: 8, left: -16, bottom: 4 }}
+                        margin={{ top: 4, right: 8, left: 0, bottom: 4 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F1EF" />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFEAE3" />
                         <XAxis
                           dataKey="name"
-                          tick={{ fontSize: 11, fill: "#9CA3AF" }}
+                          tick={{ fontSize: 12, fill: "#6B6560", fontFamily: "Bricolage Grotesque, sans-serif" }}
                           interval={0}
                           angle={-20}
                           textAnchor="end"
-                          height={50}
+                          height={56}
                         />
-                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#9CA3AF" }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#6B6560", fontFamily: "Bricolage Grotesque, sans-serif" }} />
                         <Tooltip
-                          cursor={{ fill: "rgba(242,117,74,0.06)" }}
+                          cursor={{ fill: "rgba(26,26,26,.04)" }}
                           contentStyle={tooltipStyle}
-                          labelStyle={{ color: "#111827", fontWeight: 600 }}
+                          labelStyle={{ color: "#1A1A1A", fontWeight: 700 }}
                         />
                         <Bar dataKey="applicants" radius={[8, 8, 0, 0]}>
                           {applicantsByJobData.map((_, i) => (
@@ -760,7 +1075,7 @@ export default function RecruiterDashboard() {
 
                 {/* Job status split */}
                 <ChartCard title="Job status" subtitle="Active versus closed" icon={Briefcase}>
-                  <div className="relative">
+                  <div className="rd-donut">
                     <ResponsiveContainer width="100%" height={220}>
                       <PieChart>
                         <Pie
@@ -773,44 +1088,41 @@ export default function RecruiterDashboard() {
                           stroke="none"
                         >
                           {jobStatusData.map((d, i) => (
-                            <Cell key={i} fill={d.name === "Active" ? "#F2754A" : "#E5E7EB"} />
+                            <Cell key={i} fill={d.name === "Active" ? "#FF6B4D" : "#E8E4DF"} />
                           ))}
                         </Pie>
                         <Tooltip contentStyle={tooltipStyle} />
                       </PieChart>
                     </ResponsiveContainer>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                      <span
-                        className="text-3xl font-bold text-gray-900 tabular-nums leading-none"
-                        style={{ fontFamily: "var(--font-fraunces, serif)" }}
-                      >
+                    <div className="rd-donut-mid">
+                      <span className="rd-donut-num">
                         {jobs.length}
                       </span>
-                      <span className="text-xs font-semibold text-gray-400 mt-1">
+                      <span className="rd-donut-lbl">
                         job{jobs.length === 1 ? "" : "s"}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-center gap-5 mt-4">
-                    <span className="flex items-center gap-2 text-xs text-gray-500">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#F2754A]" />
+                  <div className="rd-legend">
+                    <span>
+                      <i style={{ background: "#FF6B4D" }} />
                       Active
-                      <span className="font-bold text-gray-800 tabular-nums">{activeJobs}</span>
+                      <b>{activeJobs}</b>
                     </span>
-                    <span className="flex items-center gap-2 text-xs text-gray-500">
-                      <span className="w-2.5 h-2.5 rounded-full bg-gray-200" />
+                    <span>
+                      <i style={{ background: "#E8E4DF" }} />
                       Closed
-                      <span className="font-bold text-gray-800 tabular-nums">
+                      <b>
                         {jobs.length - activeJobs}
-                      </span>
+                      </b>
                     </span>
                   </div>
                 </ChartCard>
 
                 {/* Pipeline funnel */}
                 {pipelineData.length > 0 && (
-                  <div className="lg:col-span-3">
+                  <div className="rd-span-3">
                     <ChartCard
                       title="Candidate pipeline"
                       subtitle="Where your candidates are right now"
@@ -822,19 +1134,19 @@ export default function RecruiterDashboard() {
                           layout="vertical"
                           margin={{ top: 4, right: 24, left: 8, bottom: 4 }}
                         >
-                          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#F1F1EF" />
-                          <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#9CA3AF" }} />
+                          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#EFEAE3" />
+                          <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: "#6B6560", fontFamily: "Bricolage Grotesque, sans-serif" }} />
                           <YAxis
                             type="category"
                             dataKey="name"
                             width={100}
-                            tick={{ fontSize: 12, fill: "#374151" }}
+                            tick={{ fontSize: 13, fill: "#1A1A1A", fontFamily: "Bricolage Grotesque, sans-serif" }}
                           />
                           <Tooltip
-                            cursor={{ fill: "rgba(242,117,74,0.06)" }}
+                            cursor={{ fill: "rgba(26,26,26,.04)" }}
                             contentStyle={tooltipStyle}
                           />
-                          <Bar dataKey="count" radius={[0, 8, 8, 0]} fill="#F8B36B" />
+                          <Bar dataKey="count" radius={[0, 8, 8, 0]} fill="#FFB347" />
                         </BarChart>
                       </ResponsiveContainer>
                     </ChartCard>

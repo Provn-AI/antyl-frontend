@@ -1,5 +1,7 @@
 "use client";
 
+import { GraduationCap, Trash2 } from "lucide-react";
+
 export interface EducationItem {
   id: string;
   degree: string;
@@ -50,173 +52,237 @@ export default function EducationFields({
 
   return (
     <>
+      {/* Looks for the education list. Colours and font come from the Antyl UI
+          kit, with fallbacks. Class names start with "edf-" so they can never
+          clash with styles on other pages. */}
       <style>{`
-        .edu-wrapper {
-          display:flex;
-          flex-direction:column;
-          gap:1rem;
-          width:100%;
+        .edf-wrapper, .edf-wrapper * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+        .edf-wrapper {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          width: 100%;
+          color: var(--ink, #1A1A1A);
         }
 
-        .edu-card {
-          background:#fff;
-          border:1.5px solid #E8E4DF;
-          border-radius:16px;
-          padding:16px;
-          transition:border-color .15s ease;
+        .edf-card {
+          padding: 16px 18px 18px;
+          border-radius: 20px;
+          background: #fff;
+          box-shadow: inset 0 0 0 1.5px var(--gray2, #E8E4DF);
+          transition: box-shadow .2s ease;
+          animation: edfIn .38s var(--ease, cubic-bezier(.22, 1, .36, 1)) backwards;
+        }
+        .edf-card:focus-within {
+          box-shadow: inset 0 0 0 1.5px #E2D9CF, 0 14px 30px -20px rgba(17,17,26,.4);
         }
 
-        .edu-card:hover {
-          border-color:#FFB347;
+        .edf-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 14px;
         }
 
-        .edu-header {
-          display:flex;
-          justify-content:space-between;
-          align-items:center;
-          margin-bottom:14px;
+        .edf-title {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 0;
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: -.01em;
+          color: var(--ink, #1A1A1A);
         }
 
-        .edu-title {
-          display:flex;
-          align-items:center;
-          gap:10px;
-          font-size:14px;
-          font-weight:700;
-          color:#1A1A1A;
-          font-family:'DM Sans', sans-serif;
+        .edf-icon {
+          display: grid;
+          place-items: center;
+          flex: none;
+          width: 38px;
+          height: 38px;
+          border-radius: 12px;
+          background: #FFF1EC;
+          color: var(--coral, #FF6B4D);
         }
+        .edf-icon svg { width: 19px; height: 19px; }
+        .edf-title-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-        .edu-icon {
-          width:34px;
-          height:34px;
-          border-radius:10px;
-          background:#FFF5F2;
-          color:#FF6B4D;
-          display:flex;
-          align-items:center;
-          justify-content:center;
+        /* Degree on its own row; institution and year side by side on wide screens */
+        .edf-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 168px;
+          gap: 10px;
         }
+        .edf-grid .edf-field:first-child { grid-column: 1 / -1; }
 
-        .field {
-          width:100%;
-          height:50px;
-          border:1.5px solid #E8E4DF;
-          border-radius:12px;
-          padding:0 14px;
-          margin-bottom:10px;
-          font-size:14px;
-          font-family:'DM Sans', sans-serif;
-          outline:none;
-          transition:border-color .15s;
+        .edf-field {
+          display: block;
+          width: 100%;
+          min-width: 0;
+          height: 52px;
+          margin: 0;
+          padding: 0 16px;
+          border: 0;
+          border-radius: 14px;
+          background: #fff;
+          box-shadow: inset 0 0 0 1.5px var(--gray2, #E8E4DF);
+          font-size: 16px;
+          font-weight: 500;
+          color: var(--ink, #1A1A1A);
+          outline: none;
+          -webkit-appearance: none;
+          appearance: none;
+          transition: box-shadow .18s ease, background .18s ease;
         }
-
-        .field:focus {
-          border-color:#FF6B4D;
-          box-shadow:0 0 0 3px rgba(255,107,77,0.10);
+        .edf-field::placeholder { color: #9A928A; opacity: 1; }
+        .edf-field:focus {
+          box-shadow: inset 0 0 0 2px var(--coral, #FF6B4D), 0 0 0 4px rgba(255,107,77,.14);
         }
+        /* No up/down arrows on the year box */
+        .edf-field[type="number"] { -moz-appearance: textfield; }
+        .edf-field[type="number"]::-webkit-inner-spin-button,
+        .edf-field[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-        .remove-btn {
-          border:none;
-          background:none;
-          color:#FF3B30;
-          font-weight:600;
-          cursor:pointer;
-          font-size:13px;
+        .edf-remove {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          flex: none;
+          height: 36px;
+          padding: 0 12px;
+          border: 0;
+          border-radius: 999px;
+          background: transparent;
+          color: var(--gray4, #6B6560);
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
+          transition: background .18s ease, color .18s ease;
         }
+        .edf-remove svg { width: 15px; height: 15px; }
+        .edf-remove:active { background: var(--gray1, #F8F5F0); }
+        .edf-remove:focus-visible { outline: 2px solid var(--coral, #FF6B4D); outline-offset: 2px; }
 
-        .add-btn {
-          border:none;
-          border-radius:50px;
-          padding:14px 18px;
-          cursor:pointer;
-          color:white;
-          font-weight:700;
-          font-size:14px;
-          font-family:'DM Sans', sans-serif;
-          background:linear-gradient(
-            90deg,
-            #FF6B4D,
-            #FFB347
-          );
-          box-shadow:0 4px 20px rgba(255,107,77,0.25);
+        .edf-add {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          height: 54px;
+          border: 1.5px dashed #F2C4B2;
+          border-radius: 18px;
+          background: #FFF8F4;
+          color: #B8401C;
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: -.01em;
+          cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
+          transition: background .18s ease, border-color .18s ease, transform .18s var(--ease, cubic-bezier(.22, 1, .36, 1));
         }
+        .edf-add:active { transform: scale(.985); }
+        .edf-add:focus-visible { outline: 2px solid var(--coral, #FF6B4D); outline-offset: 3px; }
 
-        .add-btn:hover {
-          transform:translateY(-1px);
+        @keyframes edfIn { from { opacity: 0; transform: translateY(8px); } }
+
+        @media (hover: hover) {
+          .edf-card:not(:focus-within):hover { box-shadow: inset 0 0 0 1.5px #E2D9CF; }
+          .edf-remove:hover { background: var(--gray1, #F8F5F0); color: var(--ink, #1A1A1A); }
+          .edf-add:hover { background: #FFF1EA; border-color: #EBA88E; }
+        }
+        @media (max-width: 520px) {
+          .edf-grid { grid-template-columns: minmax(0, 1fr); }
+          .edf-card { padding: 14px 14px 16px; }
+        }
+        /* Small phones: Remove shows just the bin icon (the word stays for screen readers) */
+        @media (max-width: 400px) {
+          .edf-title { gap: 10px; }
+          .edf-icon { width: 34px; height: 34px; border-radius: 11px; }
+          .edf-remove { width: 36px; padding: 0; justify-content: center; background: var(--gray1, #F8F5F0); }
+          .edf-remove svg { width: 16px; height: 16px; }
+          .edf-remove-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .edf-wrapper, .edf-wrapper * { animation: none !important; transition: none !important; }
         }
       `}</style>
 
-      <div className="edu-wrapper">
+      <div className="edf-wrapper">
         {value.map((item, index) => (
           <div
             key={item.id}
-            className="edu-card"
+            className="edf-card"
           >
-            <div className="edu-header">
-              <div className="edu-title">
-                <div className="edu-icon">
-                  🎓
+            <div className="edf-header">
+              <div className="edf-title">
+                <div className="edf-icon">
+                  <GraduationCap strokeWidth={2.2} />
                 </div>
-                Education #{index + 1}
+                <span className="edf-title-txt">Education #{index + 1}</span>
               </div>
 
               <button
                 type="button"
-                className="remove-btn"
+                className="edf-remove"
                 onClick={() =>
                   removeEducation(item.id)
                 }
               >
-                Remove
+                <Trash2 strokeWidth={2.2} />
+                <span className="edf-remove-txt">Remove</span>
               </button>
             </div>
 
-            <input
-              className="field"
-              placeholder="Degree (B.Tech, B.Sc, MBA)"
-              value={item.degree}
-              onChange={(e) =>
-                updateItem(
-                  item.id,
-                  "degree",
-                  e.target.value
-                )
-              }
-            />
+            <div className="edf-grid">
+              <input
+                className="edf-field"
+                placeholder="Degree (B.Tech, B.Sc, MBA)"
+                value={item.degree}
+                onChange={(e) =>
+                  updateItem(
+                    item.id,
+                    "degree",
+                    e.target.value
+                  )
+                }
+              />
 
-            <input
-              className="field"
-              placeholder="Institution"
-              value={item.institution}
-              onChange={(e) =>
-                updateItem(
-                  item.id,
-                  "institution",
-                  e.target.value
-                )
-              }
-            />
+              <input
+                className="edf-field"
+                placeholder="Institution"
+                value={item.institution}
+                onChange={(e) =>
+                  updateItem(
+                    item.id,
+                    "institution",
+                    e.target.value
+                  )
+                }
+              />
 
-            <input
-              className="field"
-              type="number"
-              placeholder="Graduation Year"
-              value={item.graduationYear}
-              onChange={(e) =>
-                updateItem(
-                  item.id,
-                  "graduationYear",
-                  e.target.value
-                )
-              }
-            />
+              <input
+                className="edf-field"
+                type="number"
+                placeholder="Graduation Year"
+                value={item.graduationYear}
+                onChange={(e) =>
+                  updateItem(
+                    item.id,
+                    "graduationYear",
+                    e.target.value
+                  )
+                }
+              />
+            </div>
           </div>
         ))}
 
         <button
           type="button"
-          className="add-btn"
+          className="edf-add"
           onClick={addEducation}
         >
           + Add Education

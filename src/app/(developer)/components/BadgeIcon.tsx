@@ -15,5 +15,7 @@ export function BadgeIcon({
   className?: string;
 }) {
   const Icon = BADGE_ICON_MAP[icon] ?? Trophy;
-  return <Icon className={className} />;
+  // Slightly bolder line to match the other icons in the Antyl UI kit.
+  // The badge is decorative, so screen readers skip it.
+  return <Icon className={className} strokeWidth={2.2} aria-hidden="true" />;
 }

@@ -20,8 +20,38 @@ type ConfettiBurstProps = {
   originY?: number;
 };
 
+// Looks for the burst. Keyframe names are prefixed so they can't clash with a page's own.
+const CONFETTI_CSS = `
+  .cfb { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .cfb-p { position: absolute; display: block; opacity: 0; transform: translate(-50%, -50%); will-change: transform, opacity; }
+  .cfb-ring { position: absolute; display: block; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%) scale(.2);
+    box-shadow: inset 0 0 0 2px rgba(255,107,77,.55); animation: cfbRing var(--cfb-d) cubic-bezier(.2, .7, .3, 1) forwards; }
+  @keyframes cfbPop {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
+    }
+    15% {
+      opacity: 1;
+    }
+    65% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + var(--fall))) rotate(var(--spin));
+    }
+  }
+  @keyframes cfbRing {
+    0% { opacity: .9; transform: translate(-50%, -50%) scale(.2); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+  }
+  /* People who turn off motion on their device don't get the burst. */
+  @media (prefers-reduced-motion: reduce) { .cfb { display: none; } }
+`;
+
 export default function ConfettiBurst({
-  colors = ["#F2754A", "#FFB347", "#E3B27B", "#FFD37A", "#1D9E75"],
+  colors = ["#FF6B4D", "#FFB347", "#E3B27B", "#FFD37A", "#1D9E75"],
   duration = 850,
   density = 30,
   minParticles = 12,
@@ -71,9 +101,12 @@ export default function ConfettiBurst({
       const x = Math.cos(angle) * travel;
       const y = Math.sin(angle) * travel;
       const pSize = minSize + Math.random() * (maxSize - minSize);
-      const shape = index % 2 === 0 ? "circle" : "bar";
+      // Three shapes for a livelier mix: dots, streamers and little diamonds.
+      const shape = index % 3 === 0 ? "circle" : index % 3 === 1 ? "bar" : "diamond";
       const spin = 180 + Math.random() * 360;
       const delay = Math.random() * 0.15;
+      // A touch of gravity so pieces arc down a little as they fade.
+      const fall = base * (0.03 + Math.random() * 0.05);
 
       return {
         key: index, // stable key — no randomness needed, index is unique per particle
@@ -84,54 +117,54 @@ export default function ConfettiBurst({
         color: colors[index % colors.length],
         delay,
         spin,
+        fall,
       };
     });
   }, [size, density, minParticles, maxParticles, minTravelRatio, maxTravelRatio, minSizeRatio, maxSizeRatio, colors]);
 
+  const ringSize = size ? Math.min(size.w, size.h) * maxTravelRatio * 1.6 : 0;
+
   return (
     <div
       ref={containerRef}
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="cfb"
       aria-hidden="true"
     >
-      <style>{`
-        @keyframes confetti-pop {
-          0% {
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
-          }
-          15% {
-            opacity: 1;
-          }
-          65% {
-            opacity: 0.9;
-          }
-          100% {
-            opacity: 0;
-            transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--spin));
-          }
-        }
-      `}</style>
+      <style>{CONFETTI_CSS}</style>
+
+      {size && ringSize > 0 && (
+        <span
+          className="cfb-ring"
+          style={{
+            left: `${originX * 100}%`,
+            top: `${originY * 100}%`,
+            width: `${ringSize}px`,
+            height: `${ringSize}px`,
+            ["--cfb-d" as string]: `${Math.round(duration * 0.8)}ms`,
+          }}
+        />
+      )}
 
       {particles.map((particle) => (
         <span
           key={particle.key}
-          className="absolute block"
+          className="cfb-p"
           style={{
             left: `${originX * 100}%`,
             top: `${originY * 100}%`,
-            width: particle.shape === "circle" ? `${particle.size}px` : `${particle.size * 1.7}px`,
-            height: particle.shape === "circle" ? `${particle.size}px` : `${particle.size * 0.7}px`,
+            width:
+              particle.shape === "bar" ? `${particle.size * 1.7}px` : particle.shape === "diamond" ? `${particle.size * 0.85}px` : `${particle.size}px`,
+            height:
+              particle.shape === "bar" ? `${particle.size * 0.7}px` : particle.shape === "diamond" ? `${particle.size * 0.85}px` : `${particle.size}px`,
             background: particle.color,
-            borderRadius: "9999px",
-            opacity: 0,
+            borderRadius: particle.shape === "diamond" ? "2px" : "9999px",
             boxShadow: `0 0 3px ${particle.color}`,
-            animation: `confetti-pop ${duration}ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards`,
+            animation: `cfbPop ${duration}ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards`,
             animationDelay: `${particle.delay}s`,
-            transform: "translate(-50%, -50%)",
             ["--dx" as string]: `${particle.x}px`,
             ["--dy" as string]: `${particle.y}px`,
-            ["--spin" as string]: `${particle.spin}deg`,
+            ["--fall" as string]: `${particle.fall}px`,
+            ["--spin" as string]: `${particle.shape === "diamond" ? particle.spin + 45 : particle.spin}deg`,
           }}
         />
       ))}

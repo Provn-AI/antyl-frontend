@@ -133,6 +133,554 @@ const preventWheelChange = (e: React.WheelEvent<HTMLInputElement>) => {
   e.currentTarget.blur();
 };
 
+// ── Page styles (shared kit + this page) ──────────────────────────────────────
+
+const PAGE_CSS = `
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap');
+
+        /* ================= ANTYL UI KIT v2 (OpenRewards app style) — the same block in every page ================= */
+        :root {
+          --coral: #FF6B4D;
+          --coral-d: #E5542F;
+          --amber: #FFB347;
+          --lemon: #FFD84D;
+          --pink: #FF7A8A;
+          --cream: #FFF6EE;
+          --beige: #FDE9D2;
+          --page: #FFF8ED;
+          --ink: #1A1A1A;
+          --white: #FFFFFF;
+          --gray1: #F8F5F0;
+          --gray2: #E8E4DF;
+          --gray3: #B0A89E;
+          --gray4: #6B6560;
+          --grad: linear-gradient(135deg, #FF6B4D, #FFB347, #FFD84D);
+          --grad-90: linear-gradient(90deg, #FF6B4D, #FFB347);
+          --font: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+          --disp: var(--font);
+          --sh-0: 0 1px 2px rgba(17, 17, 26, .06), 0 0 0 1px rgba(17, 17, 26, .05);
+          --sh-1: 0 1px 3px rgba(17, 17, 26, .06), 0 12px 26px -14px rgba(17, 17, 26, .3);
+          --sh-2: 0 2px 6px rgba(17, 17, 26, .08), 0 28px 56px -22px rgba(17, 17, 26, .38);
+          --ease: cubic-bezier(.22, 1, .36, 1);
+          --r-card: 24px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
+        body { font-family: var(--font); font-size: 17px; line-height: 1.55; background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        img, svg { max-width: 100%; }
+        button { font: inherit; color: inherit; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 12px; }
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+          *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+        }
+
+        .an-wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+        /* App body: a white sheet with rounded top corners, sliding over the hero */
+        .an-body { position: relative; z-index: 2; background: #fff; border-radius: 36px 36px 0 0; margin-top: -36px; padding-top: 12px; }
+        .an-sec { padding: 40px 0; }
+
+        /* Section header (OpenRewards: title + grey subtitle) */
+        .an-sh { margin-bottom: 20px; max-width: 720px; }
+        .an-sh-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--coral-d); margin-bottom: 6px; }
+        .an-sh h2 { font-family: var(--font); font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+        .an-sh h2 em { font-style: normal; color: var(--coral); }
+        .an-sh p { font-size: 16.5px; color: var(--gray4); margin-top: 6px; line-height: 1.5; }
+
+        .an-card { background: #fff; border-radius: var(--r-card); box-shadow: var(--sh-1); }
+
+        .an-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer;
+          font-family: var(--font); font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1; text-decoration: none; white-space: nowrap;
+          transition: transform .18s var(--ease), box-shadow .2s, background .2s; }
+        .an-btn:active { transform: scale(.97); }
+        .an-btn-primary { background: var(--coral); color: #fff; box-shadow: 0 10px 22px -10px rgba(229,84,47,.8); }
+        .an-btn-primary:hover { background: var(--coral-d); }
+        .an-btn-outline { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--gray2); }
+        .an-btn-outline:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+        .an-btn-white { background: #fff; color: var(--ink); box-shadow: 0 8px 20px -10px rgba(0,0,0,.35); }
+        .an-btn-sm { height: 42px; padding: 0 18px; font-size: 14.5px; }
+
+        .an-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2); font-size: 15px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+        .an-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .an-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+        .an-tier { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; background: var(--grad-90); color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+        /* Horizontal rail (swipe on phones) */
+        .an-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -28px; padding: 4px 28px 18px; }
+        .an-rail::-webkit-scrollbar { display: none; }
+        .an-rail > * { scroll-snap-align: start; flex-shrink: 0; }
+
+        .an-reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s var(--ease), transform .55s var(--ease); }
+        .an-reveal.is-in { opacity: 1; transform: none; }
+
+        /* App bar */
+        .an-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 68px; display: flex; align-items: center; transition: background .25s, box-shadow .25s; }
+        .an-bar.is-scrolled { background: rgba(255, 255, 255, .9); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); box-shadow: 0 1px 0 rgba(17,17,26,.07); }
+        .an-bar-in { display: flex; align-items: center; gap: 12px; }
+        .an-logo { display: flex; align-items: center; flex-shrink: 0; }
+        .an-bar-links { display: flex; align-items: center; gap: 4px; margin-left: 20px; }
+        .an-bar-link { height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; opacity: .78; transition: background .2s, opacity .2s; }
+        .an-bar-link:hover { opacity: 1; background: rgba(17,17,26,.06); }
+        .an-bar-act { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .an-bar-login { height: 42px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--ink); text-decoration: none; }
+        .an-bar-login:hover { background: rgba(17,17,26,.06); }
+        .an-burger { display: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--sh-0); align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .an-burger span, .an-burger span::before, .an-burger span::after { display: block; width: 17px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .25s var(--ease), background .2s; }
+        .an-burger span { position: relative; }
+        .an-burger span::before, .an-burger span::after { content: ''; position: absolute; left: 0; }
+        .an-burger span::before { top: -6px; }
+        .an-burger span::after { top: 6px; }
+        .an-burger.open span { background: transparent; }
+        .an-burger.open span::before { transform: translateY(6px) rotate(45deg); }
+        .an-burger.open span::after { transform: translateY(-6px) rotate(-45deg); }
+        .an-menu { position: fixed; top: 76px; left: 12px; right: 12px; z-index: 99; background: #fff; border-radius: 24px; box-shadow: var(--sh-2); padding: 8px;
+          transform: translateY(-8px) scale(.98); transform-origin: top center; opacity: 0; pointer-events: none; transition: transform .25s var(--ease), opacity .2s; }
+        .an-menu.open { transform: none; opacity: 1; pointer-events: auto; }
+        .an-menu-link { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 14px; border-radius: 14px; font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; }
+        .an-menu-link + .an-menu-link { box-shadow: 0 -1px 0 var(--gray1); }
+        .an-menu-link svg { color: var(--gray3); }
+        .an-menu-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 2px 2px; }
+        .an-menu-act .an-btn { width: 100%; }
+
+        /* Footer */
+        .an-foot { padding: 24px 0 40px; }
+        .an-foot-grid { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: 32px; padding-top: 36px; border-top: 1px solid var(--gray2); }
+        .an-foot-desc { font-size: 15.5px; color: var(--gray4); line-height: 1.6; max-width: 320px; margin-top: 14px; }
+        .an-foot-title { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gray4); margin-bottom: 14px; }
+        .an-foot-links { display: flex; flex-direction: column; gap: 10px; }
+        .an-foot-link { font-size: 15.5px; font-weight: 500; color: var(--ink); text-decoration: none; width: fit-content; }
+        a.an-foot-link:hover { color: var(--coral-d); }
+        .an-foot-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--gray2); font-size: 14px; color: var(--gray4); }
+        .an-foot-bottom nav { display: flex; gap: 20px; }
+        .an-foot-bottom a { color: var(--gray4); text-decoration: none; }
+        .an-foot-bottom a:hover { color: var(--ink); }
+
+        @media (max-width: 900px) {
+          .an-bar-links { display: none; }
+          .an-burger { display: inline-flex; }
+          .an-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .an-foot-grid > :first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 640px) {
+          body { font-size: 16px; }
+          .an-wrap { padding: 0 18px; }
+          .an-rail { margin: 0 -18px; padding: 4px 18px 16px; gap: 12px; }
+          .an-body { border-radius: 28px 28px 0 0; margin-top: -28px; padding-top: 6px; }
+          .an-sec { padding: 28px 0; }
+          .an-sh { margin-bottom: 16px; }
+          .an-sh-tag { font-size: 12px; }
+          .an-sh h2 { font-size: 22px; }
+          .an-sh p { font-size: 15.5px; }
+          .an-bar { height: 62px; }
+          .an-menu { top: 68px; }
+          .an-bar-login { display: none; }
+          .an-btn { height: 50px; }
+          .an-foot { padding: 16px 0 32px; }
+          .an-foot-bottom { flex-direction: column; align-items: flex-start; }
+        }
+        /* ================= END ANTYL UI KIT ================= */
+
+        /* ================= THIS PAGE: profile ================= */
+        .pp { min-height: 100vh; width: 100%; background: var(--gray1); overflow-x: hidden; }
+        .pp-main { width: 100%; padding: 24px 16px 64px; }
+        .pp-col { width: 100%; max-width: 720px; margin: 0 auto; min-width: 0; }
+        .pp-center { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 68px); }
+        .pp-notfound { padding: 24px 28px; font-size: 16px; font-weight: 600; color: var(--gray4); }
+        .pp-hidden { display: none; }
+        .pp-ico { width: 19px; height: 19px; }
+        .pp button svg, .pp a svg { flex-shrink: 0; }
+        @media (min-width: 768px) {
+          .pp { display: flex; }
+          .pp-main { flex: 1; min-width: 0; display: flex; justify-content: center; padding: 48px 28px 80px; }
+          .pp-center { min-height: 100vh; }
+        }
+
+        /* Hero */
+        .pp-hero { overflow: hidden; margin-bottom: 14px; }
+        .pp-banner { position: relative; height: 116px; overflow: hidden; background: linear-gradient(120deg, #FFDCCB 0%, #FFEBDD 48%, #FFE4BC 100%); }
+        .pp-blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,.45); }
+        .pp-blob-1 { right: -36px; top: -44px; width: 176px; height: 176px; }
+        .pp-blob-2 { right: 110px; bottom: -56px; width: 128px; height: 128px; background: rgba(255,255,255,.3); }
+        .pp-edit-btn { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+          background: #fff; color: var(--ink); font-family: var(--font); font-size: 14.5px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px -8px rgba(17,17,26,.35);
+          transition: transform .18s var(--ease), box-shadow .2s; }
+        .pp-edit-btn:hover { box-shadow: 0 10px 22px -10px rgba(17,17,26,.45); }
+        .pp-edit-btn:active { transform: scale(.96); }
+        .pp-editing { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px;
+          background: rgba(255,255,255,.72); color: var(--ink); font-size: 14.5px; font-weight: 700; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+        .pp-hero-body { padding: 0 28px 28px; }
+        .pp-av { position: relative; width: 96px; height: 96px; margin-top: -48px; border-radius: 30px; border: 4px solid #fff; background: var(--grad); display: grid; place-items: center;
+          overflow: hidden; cursor: pointer; box-shadow: var(--sh-1); }
+        .pp-av-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pp-av-init { color: #fff; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+        .pp-av-busy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(17,17,26,.4); color: #fff; }
+        .pp-av-hover { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(17,17,26,.35); color: #fff; opacity: 0; transition: opacity .2s; }
+        .pp-av:hover .pp-av-hover { opacity: 1; }
+        @media (hover: none) {
+          .pp-av-hover { inset: auto 5px 5px auto; width: 30px; height: 30px; border-radius: 50%; background: rgba(17,17,26,.62); opacity: 1; }
+          .pp-av-hover svg { width: 15px; height: 15px; }
+        }
+        .pp-spin-w { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid currentColor; border-top-color: transparent; animation: ppSpin .7s linear infinite; }
+        @keyframes ppSpin { to { transform: rotate(360deg); } }
+        .pp-av-err { margin-top: 10px; font-size: 14px; font-weight: 600; color: #C2412D; }
+
+        .pp-id { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 14px; }
+        .pp-id-main { flex: 1; min-width: 0; }
+        .pp-name { font-size: 28px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pp-role { font-size: 16.5px; color: var(--gray4); margin-top: 2px; }
+        .pp-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .pp-pill { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--gray1); color: var(--ink);
+          font-size: 14px; font-weight: 600; white-space: nowrap; }
+        .pp-pill svg { color: var(--gray4); flex-shrink: 0; }
+        .pp-pill.warm { background: #FFF0E6; color: #B8461F; }
+        .pp-pill.warm svg { color: var(--coral-d); }
+        .pp-cap { text-transform: capitalize; }
+
+        .pp-score { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
+        .pp-ring { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+        .pp-ring-box { position: relative; }
+        .pp-ring-svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+        .pp-ring-track { stroke: #F3ECE4; }
+        .pp-ring-bar { transition: stroke-dashoffset .7s var(--ease); animation: ppRing 1.1s .2s var(--ease) backwards; }
+        @keyframes ppRing { from { stroke-dashoffset: var(--pp-circ); } }
+        .pp-ring-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+        .pp-ring-label { font-size: 12.5px; font-weight: 700; color: var(--gray4); white-space: nowrap; }
+        .pp-share-mini { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff;
+          box-shadow: inset 0 0 0 1.5px var(--gray2); color: var(--ink); font-family: var(--font); font-size: 13.5px; font-weight: 700; cursor: pointer; transition: box-shadow .2s; }
+        .pp-share-mini:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+        /* Form fields */
+        .pp-stack { display: flex; flex-direction: column; gap: 14px; }
+        .pp-label { display: block; font-size: 14px; font-weight: 600; color: var(--gray4); margin-bottom: 6px; }
+        .pp-input { display: block; width: 100%; height: 50px; padding: 0 16px; border: 0; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2);
+          font-family: var(--font); font-size: 16px; font-weight: 600; color: var(--ink); outline: none; text-overflow: ellipsis; transition: box-shadow .2s, background .2s; }
+        .pp-input::placeholder { color: var(--gray4); opacity: .7; font-weight: 400; }
+        .pp-input:hover { box-shadow: inset 0 0 0 1.5px var(--gray3); }
+        .pp-input:focus { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 4px rgba(26,26,26,.07); }
+        .pp-input[type=number] { -moz-appearance: textfield; }
+        .pp-input[type=number]::-webkit-inner-spin-button, .pp-input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .pp-ta { height: auto; min-height: 104px; padding: 13px 16px; line-height: 1.5; resize: none; font-weight: 500; }
+        .pp-input-locked, .pp-input-locked:hover { padding-left: 44px; background: var(--gray1); box-shadow: none; cursor: not-allowed; }
+        .pp-input-rupee { padding-left: 34px; }
+        .pp-input-mt { margin-top: 6px; }
+        .pp-input-err, .pp-input-err:hover { box-shadow: inset 0 0 0 2px #E0533D; }
+        .pp-input-err:focus { box-shadow: inset 0 0 0 2px #E0533D, 0 0 0 4px rgba(224,83,61,.15); }
+        .pp-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+        .pp-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .pp-divide { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--gray1); }
+        .pp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pp-chip { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2); color: var(--ink);
+          font-family: var(--font); font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s, transform .18s var(--ease); }
+        .pp-chip:hover { box-shadow: inset 0 0 0 1.5px var(--gray3); }
+        .pp-chip:active { transform: scale(.96); }
+        .pp-chip.on { background: var(--ink); color: #fff; box-shadow: none; }
+        .pp-hint { font-size: 14px; color: var(--gray4); margin-top: 8px; }
+        .pp-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 16px 18px; border-radius: 18px; background: var(--gray1); }
+        .pp-setting-t { font-size: 16px; font-weight: 700; }
+        .pp-setting-s { font-size: 14px; color: var(--gray4); margin-top: 2px; line-height: 1.45; }
+        .pp-toggle { position: relative; width: 52px; height: 32px; flex-shrink: 0; border: 0; border-radius: 999px; background: #DAD4CC; cursor: pointer; transition: background .25s var(--ease); }
+        .pp-toggle.on { background: var(--ink); }
+        .pp-toggle:disabled { opacity: .5; cursor: not-allowed; }
+        .pp-knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(17,17,26,.22);
+          transition: transform .28s cubic-bezier(.34, 1.4, .64, 1); }
+        .pp-toggle.on .pp-knob { transform: translateX(20px); }
+        .pp-mt20 { margin-top: 20px; }
+        .pp-mt16 { margin-top: 16px; }
+        .pp-mt8 { margin-top: 8px; }
+        .pp-bio { font-size: 16px; color: var(--gray4); line-height: 1.6; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gray1); }
+
+        /* Quick stats */
+        .pp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .pp-stat { display: flex; flex-direction: column; padding: 18px; min-width: 0; }
+        .pp-stat-ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 14px; background: #FFF0E4; color: var(--coral-d); }
+        .pp-stat-val { font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .pp-stat-label { font-size: 14.5px; font-weight: 600; margin-top: 4px; }
+        .pp-stat-hint { font-size: 13px; color: var(--gray4); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Section cards */
+        .pp-sec { padding: 24px; margin-bottom: 14px; transition: box-shadow .3s, background .3s; }
+        .pp-sec.is-flagged { background: #FFFBFA; box-shadow: 0 0 0 2px #E0533D, 0 0 0 7px rgba(224,83,61,.14), var(--sh-1); }
+        .pp-sec-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+        .pp-sec-head > :not(.pp-sec-title) { margin-left: auto; }
+        .pp-sec-title { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 160px; }
+        .pp-sec-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; background: var(--gray1); color: var(--ink); }
+        .pp-sec-txt { min-width: 0; }
+        .pp-sec-txt h3, .pp-h3 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+        .pp-sec-txt p, .pp-sub { font-size: 14.5px; color: var(--gray4); margin-top: 2px; line-height: 1.4; }
+        .pp-tag { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+        .pp-tag-lock { background: var(--gray1); color: var(--gray4); }
+        .pp-tag-req { background: #FFF0E6; color: #B8461F; }
+
+        /* Profile strength */
+        .pp-strength-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+        .pp-strength-num { flex-shrink: 0; font-size: 32px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+        .pp-bar { height: 10px; border-radius: 999px; background: var(--gray1); overflow: hidden; }
+        .pp-bar-fill { height: 100%; border-radius: 999px; background: var(--grad-90); transition: width .7s var(--ease); animation: ppGrow 1s .25s var(--ease) backwards; }
+        @keyframes ppGrow { from { width: 0; } }
+        .pp-missing { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+        .pp-missing-label { font-size: 14px; font-weight: 600; color: var(--gray4); margin-right: 2px; }
+        .pp-missing-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2);
+          font-size: 13.5px; font-weight: 600; }
+
+        /* Notes */
+        .pp-note { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; padding: 16px; border-radius: 18px; background: var(--gray1); }
+        .pp-note-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: #fff; color: var(--gray4); box-shadow: var(--sh-0); }
+        .pp-note-body { min-width: 0; }
+        .pp-note-t { font-size: 15.5px; font-weight: 700; }
+        .pp-note-p { font-size: 14.5px; color: var(--gray4); line-height: 1.55; margin-top: 3px; }
+        .pp-note.info { background: #EEF4FF; }
+        .pp-note.info .pp-note-ico { color: #2563EB; }
+        .pp-inline-link { font-weight: 700; color: var(--coral-d); text-decoration: none; white-space: nowrap; }
+        .pp-inline-link:hover { text-decoration: underline; }
+        .pp-inline-note { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; padding: 12px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.5; }
+        .pp-inline-note svg { flex-shrink: 0; margin-top: 2px; }
+        .pp-inline-note.info { background: #EEF4FF; color: var(--gray4); }
+        .pp-inline-note.info svg { color: #2563EB; }
+        .pp-inline-note.amber { background: #FFF1DC; color: #B45309; font-weight: 600; }
+        .pp-error { margin-bottom: 16px; font-size: 14px; font-weight: 600; color: #C2412D; }
+
+        /* Skills */
+        .pp-skills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pp-skill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2);
+          font-size: 14.5px; font-weight: 600; color: var(--ink); animation: ppPop .25s var(--ease) backwards; }
+        .pp-skill-sm { height: 32px; padding: 0 12px; font-size: 14px; }
+        .pp-skill-x { display: grid; place-items: center; width: 22px; height: 22px; margin-right: -6px; border: 0; border-radius: 50%; background: var(--gray1); color: var(--gray4);
+          cursor: pointer; transition: background .15s, color .15s; }
+        .pp-skill-x:hover { background: #FCEDEA; color: #C2412D; }
+        .pp-muted { font-size: 14.5px; color: var(--gray4); }
+        .pp-pending { margin-top: 12px; font-size: 14px; color: var(--gray4); line-height: 1.5; }
+        .pp-add-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; }
+        .pp-add-input { position: relative; flex: 1; min-width: 0; }
+        .pp-lock-ico { position: absolute; left: 16px; top: 50%; z-index: 1; width: 17px; height: 17px; transform: translateY(-50%); color: var(--gray4); pointer-events: none; }
+        .pp-add-btn { height: 50px; padding: 0 22px; flex-shrink: 0; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2); color: var(--ink);
+          font-family: var(--font); font-size: 15.5px; font-weight: 700; cursor: pointer; transition: box-shadow .2s, transform .18s var(--ease); }
+        .pp-add-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--ink); }
+        .pp-add-btn:active:not(:disabled) { transform: scale(.96); }
+        .pp-add-btn:disabled { background: var(--gray2); box-shadow: none; color: var(--gray4); cursor: not-allowed; }
+        .pp-sugg { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20; max-height: 272px; overflow-y: auto; list-style: none; padding: 6px; border-radius: 18px;
+          background: #fff; box-shadow: var(--sh-2); animation: ppDrop .18s var(--ease); }
+        @keyframes ppDrop { from { opacity: 0; transform: translateY(-6px); } }
+        .pp-sugg-item { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 12px;
+          cursor: pointer; font-size: 15.5px; transition: background .12s; }
+        .pp-sugg-item.on { background: var(--gray1); }
+        .pp-sugg-item + .pp-sugg-item.custom { margin-top: 5px; }
+        .pp-sugg-item + .pp-sugg-item.custom::before { content: ''; position: absolute; top: -3px; left: 12px; right: 12px; height: 1px; background: var(--gray2); }
+        .pp-sugg-label { font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pp-sugg-custom { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--gray4); }
+        .pp-sugg-custom svg { flex-shrink: 0; color: var(--ink); }
+        .pp-sugg-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pp-sugg-strong { font-weight: 700; color: var(--ink); }
+        .pp-kbd { flex-shrink: 0; display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px var(--gray2);
+          font-size: 12px; font-weight: 700; color: var(--gray4); }
+        .pp-err-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 14px; font-weight: 600; color: #C2412D; line-height: 1.45; }
+        .pp-err-row svg { flex-shrink: 0; margin-top: 1px; }
+
+        /* Verification */
+        .pp-verify { padding: 22px 24px; margin-bottom: 14px; }
+        .pp-verify-row { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 16px; }
+        .pp-verify-ico { width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; flex-shrink: 0; background: #FFF0E4; color: var(--coral-d); }
+        .pp-verify-txt { flex: 1 1 180px; min-width: 0; }
+        .pp-verify-t { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+        .pp-verify-s { font-size: 14.5px; color: var(--gray4); margin-top: 2px; line-height: 1.45; }
+        .pp-verify-act { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: auto; }
+
+        /* Auto-apply */
+        .pp-aa-status { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: var(--gray1); }
+        .pp-aa-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--gray3); }
+        .pp-aa-text { font-size: 15.5px; font-weight: 600; color: var(--gray4); }
+        .pp-aa-status.on { background: #E7F8F0; }
+        .pp-aa-status.on .pp-aa-dot { background: #10B981; box-shadow: 0 0 0 4px rgba(16,185,129,.18); }
+        .pp-aa-status.on .pp-aa-text { color: #047857; }
+        .pp-salary { margin-top: 16px; padding: 16px 18px; border-radius: 18px; background: var(--gray1); }
+        .pp-salary-l { font-size: 13.5px; font-weight: 600; color: var(--gray4); }
+        .pp-salary-v { margin-top: 2px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+        .pp-aa-edit { display: flex; flex-direction: column; gap: 24px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gray1); }
+        .pp-esh { margin-bottom: 12px; }
+        .pp-esh-t { font-size: 16px; font-weight: 700; }
+        .pp-esh-s { font-size: 14px; color: var(--gray4); margin-top: 2px; }
+        .pp-rupee { position: relative; }
+        .pp-rupee-sign { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 600; color: var(--gray4); pointer-events: none; user-select: none; }
+
+        /* Streak & badges */
+        .pp-streak { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding: 16px; border-radius: 18px; background: #FFF5EE; }
+        .pp-streak-ico { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; flex-shrink: 0; background: #fff; color: var(--coral); box-shadow: var(--sh-0); }
+        .pp-streak-t { font-size: 16.5px; font-weight: 700; }
+        .pp-streak-s { font-size: 14px; color: var(--gray4); margin-top: 2px; line-height: 1.45; }
+        .pp-badges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .pp-badge { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 10px 14px; border: 0; border-radius: 20px; text-align: center;
+          font-family: var(--font); color: var(--ink); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(17,17,26,.05); transition: transform .2s var(--ease), box-shadow .2s; }
+        .pp-badge:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(17,17,26,.05), var(--sh-1); }
+        .pp-badge:active { transform: scale(.97); }
+        .pp-badge-share { position: absolute; right: 8px; top: 8px; opacity: 0; transform: scale(.9); transition: opacity .2s, transform .2s var(--ease); }
+        .pp-badge-share span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); box-shadow: var(--sh-0); }
+        .pp-badge:hover .pp-badge-share { opacity: 1; transform: none; }
+        @media (hover: none) { .pp-badge-share { opacity: 1; transform: none; } }
+        .pp-badge-img { width: 60px; height: 60px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,.65); }
+        .pp-badge-pic { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .pp-badge-txt { width: 100%; }
+        .pp-badge-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
+        .pp-badge-count { font-size: 12.5px; color: var(--gray4); margin-top: 1px; }
+
+        /* Resume + links rows */
+        .pp-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .pp-mini-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2);
+          color: var(--ink); font-family: var(--font); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: box-shadow .2s; }
+        .pp-mini-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--ink); }
+        .pp-mini-btn:disabled { background: var(--gray2); box-shadow: none; color: var(--gray4); cursor: not-allowed; }
+        .pp-block + .pp-block { margin-top: 22px; }
+        .pp-block-label { margin-bottom: 10px; font-size: 14px; font-weight: 700; color: var(--gray4); }
+        .pp-rows { display: flex; flex-direction: column; gap: 8px; }
+        .pp-row { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: var(--gray1); }
+        .pp-row-between { justify-content: space-between; }
+        .pp-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .pp-row-ico { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; background: #fff; color: var(--gray4); box-shadow: var(--sh-0); }
+        .pp-row-body { min-width: 0; }
+        .pp-grow { flex: 1; }
+        .pp-row-t { font-size: 16px; font-weight: 700; }
+        .pp-row-s { font-size: 14px; color: var(--gray4); margin-top: 1px; }
+        .pp-row-k { font-size: 13.5px; font-weight: 600; color: var(--gray4); }
+        .pp-link-val { display: inline-block; font-size: 16px; font-weight: 700; color: var(--ink); text-decoration: none; }
+        a.pp-link-val:hover { color: var(--coral-d); }
+        .pp-brand-ico { width: 19px; height: 19px; color: var(--ink); }
+        .pp-li { color: #0A66C2; }
+        .pp-danger-soft { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; flex-shrink: 0; border: 0; border-radius: 999px; background: #FCEDEA; color: #C2412D;
+          font-family: var(--font); font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s; }
+        .pp-danger-soft:hover { background: #F9DCD6; }
+
+        /* Save bar */
+        .pp-savebar { position: sticky; bottom: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+          margin-bottom: 14px; padding: 14px; border-radius: 24px; background: rgba(255,255,255,.92); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+          box-shadow: var(--sh-2); }
+        .pp-save:disabled { background: var(--gray2); color: var(--gray4); box-shadow: none; cursor: not-allowed; }
+        .pp-btn-soft { background: var(--gray1); color: var(--ink); }
+        .pp-btn-soft:hover { background: var(--gray2); }
+        .pp-btn-soft:disabled { opacity: .6; cursor: not-allowed; }
+        .pp-save-err { margin-left: 4px; font-size: 14px; font-weight: 600; color: #C2412D; }
+
+        /* Danger zone */
+        .pp-dz { overflow: hidden; }
+        .pp-dz-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 24px; border: 0; background: none; text-align: left;
+          font-family: var(--font); color: var(--ink); cursor: pointer; }
+        .pp-dz-left { display: flex; align-items: center; gap: 12px; }
+        .pp-dz-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; background: #FCEDEA; color: #C2412D; }
+        .pp-dz-t { font-size: 17px; font-weight: 700; color: #C2412D; }
+        .pp-dz-s { font-size: 14px; color: var(--gray4); margin-top: 1px; }
+        .pp-dz-chev { flex-shrink: 0; color: #C2412D; transition: transform .22s var(--ease); }
+        .pp-dz-chev.open { transform: rotate(180deg); }
+        .pp-dz-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s var(--ease); }
+        .pp-dz-body.open { grid-template-rows: 1fr; }
+        .pp-dz-clip { overflow: hidden; }
+        .pp-dz-inner { margin: 0 24px; padding: 18px 0 22px; border-top: 1px solid #F6E1DC; }
+        .pp-dz-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .pp-dz-rt { font-size: 16px; font-weight: 700; }
+        .pp-dz-rs { font-size: 14px; color: var(--gray4); margin-top: 2px; }
+
+        /* Confirm pop-up: bottom sheet on phones, centred on laptop */
+        .pp-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; justify-content: center; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
+        .pp-scrim { position: absolute; inset: 0; background: rgba(17,17,26,.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ppFade .2s ease; }
+        .pp-sheet { position: relative; width: 100%; max-width: 400px; padding: 24px; border-radius: 28px; background: #fff; box-shadow: var(--sh-2); animation: ppSheet .32s var(--ease); }
+        .pp-sheet-ico { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; margin-bottom: 16px; background: #FFF0E4; color: var(--coral-d); }
+        .pp-sheet-ico.danger { background: #FCEDEA; color: #C2412D; }
+        .pp-sheet h3 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+        .pp-sheet p { margin: 6px 0 22px; font-size: 15.5px; color: var(--gray4); line-height: 1.5; }
+        .pp-sheet-act { display: flex; gap: 10px; }
+        .pp-sheet-act .an-btn { flex: 1; height: 50px; padding: 0 16px; }
+        .pp-btn-danger { background: #E0533D; color: #fff; }
+        .pp-btn-danger:hover { background: #C9442F; }
+        .pp-sheet-act .an-btn:disabled { background: var(--gray2); color: var(--gray4); box-shadow: none; cursor: not-allowed; }
+        @keyframes ppSheet { from { opacity: 0; transform: translateY(24px); } }
+        @keyframes ppFade { from { opacity: 0; } }
+        @media (min-width: 640px) { .pp-modal { align-items: center; padding: 24px; } }
+
+        /* Loading skeleton */
+        .pp-sk { border-radius: 999px; background: linear-gradient(90deg, var(--gray1) 25%, #EFE9E2 50%, var(--gray1) 75%); background-size: 200% 100%; animation: ppShim 1.2s linear infinite; }
+        @keyframes ppShim { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+        .pp-sk-banner { background: linear-gradient(90deg, #FBE7DB 25%, #FDF0E6 50%, #FBE7DB 75%); background-size: 200% 100%; animation: ppShim 1.4s linear infinite; }
+        .pp-sk-av { width: 96px; height: 96px; margin-top: -48px; border-radius: 30px; border: 4px solid #fff; }
+        .pp-sk-l1 { width: 38%; height: 18px; margin-top: 18px; }
+        .pp-sk-l2 { width: 26%; height: 13px; margin-top: 12px; }
+        .pp-sk-tile { height: 132px; }
+        .pp-sk-card { height: 168px; }
+
+        /* Motion: cards settle in one after another, skills pop */
+        @keyframes ppIn { from { opacity: 0; transform: translateY(14px); } }
+        @keyframes ppPop { from { opacity: 0; transform: scale(.85); } }
+        .pp-col > * { animation: ppIn .45s var(--ease) backwards; }
+        .pp-col > :nth-child(2) { animation-delay: .05s; }
+        .pp-col > :nth-child(3) { animation-delay: .1s; }
+        .pp-col > :nth-child(4) { animation-delay: .15s; }
+        .pp-col > :nth-child(5) { animation-delay: .2s; }
+        .pp-col > :nth-child(6) { animation-delay: .25s; }
+        .pp-col > :nth-child(7) { animation-delay: .3s; }
+        .pp-col > :nth-child(n+8) { animation-delay: .35s; }
+
+        @media (max-width: 1000px) {
+          .pp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .pp-badges { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+          .pp-banner { height: 96px; }
+          .pp-edit-btn, .pp-editing { top: 12px; right: 12px; height: 36px; padding: 0 14px; font-size: 14px; }
+          .pp-hero-body { padding: 0 18px 22px; }
+          .pp-av { width: 84px; height: 84px; margin-top: -42px; border-radius: 26px; }
+          .pp-av-init { font-size: 26px; }
+          .pp-id { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
+          .pp-id-main { display: contents; }
+          .pp-id-text { grid-column: 1; grid-row: 1; align-self: center; min-width: 0; }
+          .pp-name { font-size: 23px; }
+          .pp-pills { grid-column: 1 / -1; grid-row: 2; }
+          .pp-stack { grid-column: 1 / -1; }
+          .pp-score { grid-column: 2; grid-row: 1; }
+          .pp-role { font-size: 15.5px; }
+          .pp-pill { height: 30px; padding: 0 11px; font-size: 13.5px; }
+          .pp-grid3 { grid-template-columns: 1fr; }
+          .pp-setting { padding: 14px 16px; }
+          .pp-stats { gap: 10px; }
+          .pp-stat { padding: 14px; border-radius: 20px; }
+          .pp-stat-ico { width: 40px; height: 40px; border-radius: 12px; margin-bottom: 12px; }
+          .pp-stat-val { font-size: 24px; }
+          .pp-stat-label { font-size: 14px; }
+          .pp-sec { padding: 18px 16px; border-radius: 20px; }
+          .pp-sec-head { margin-bottom: 16px; }
+          .pp-sec-ico { width: 40px; height: 40px; border-radius: 13px; }
+          .pp-sec-txt h3, .pp-h3 { font-size: 17px; }
+          .pp-strength-num { font-size: 28px; }
+          .pp-verify { padding: 18px 16px; border-radius: 20px; }
+          .pp-verify-ico { width: 46px; height: 46px; border-radius: 15px; }
+          .pp-verify-t { font-size: 17px; }
+          .pp-verify-act { width: 100%; }
+          .pp-verify-act .an-btn { flex: 1; padding: 0 14px; }
+          .pp-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+          .pp-note { gap: 12px; padding: 14px; }
+          .pp-row { padding: 12px; }
+          .pp-add-btn { padding: 0 18px; }
+          .pp-dz { border-radius: 20px; }
+          .pp-dz-head { padding: 18px 16px; }
+          .pp-dz-inner { margin: 0 16px; padding: 16px 0 18px; }
+          .pp-dz-row { flex-wrap: wrap; }
+          .pp-hero { border-radius: 22px; }
+          .pp-savebar { padding: 12px; border-radius: 22px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+          .pp-savebar .an-btn { flex: 1; height: 50px; padding: 0 16px; }
+          .pp-save-err { width: 100%; margin-left: 0; }
+        }
+        @media (max-width: 380px) {
+          .pp-hero-body { padding: 0 16px 20px; }
+          .pp-name { font-size: 21px; }
+          .pp-id { column-gap: 10px; }
+          .pp-sec { padding: 16px 14px; }
+          .pp-stat-val { font-size: 22px; }
+          .pp-stat-hint { white-space: normal; }
+          .pp-verify-act { flex-wrap: wrap; }
+          .pp-grid2 { gap: 10px; }
+          .pp-actions { flex-wrap: wrap; }
+          .pp-row-between { flex-wrap: wrap; }
+          .pp-badge-name { font-size: 13.5px; }
+          .pp-edit-btn { padding: 0 12px; }
+        }
+`;
+
 // ── Score ring ────────────────────────────────────────────────────────────────
 
 function ScoreRing({ score, size = 76 }: { score: number; size?: number }) {
@@ -142,16 +690,16 @@ function ScoreRing({ score, size = 76 }: { score: number; size?: number }) {
   const offset = circ - (Math.max(0, Math.min(100, score)) / 100) * circ;
 
   return (
-    <div className="flex flex-col items-center gap-1 flex-shrink-0">
-      <div className="relative" style={{ width: size, height: size }}>
-        <svg className="w-full h-full -rotate-90" viewBox={`0 0 ${size} ${size}`}>
+    <div className="pp-ring">
+      <div className="pp-ring-box" style={{ width: size, height: size }}>
+        <svg className="pp-ring-svg" viewBox={`0 0 ${size} ${size}`}>
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             strokeWidth={stroke}
             fill="none"
-            className="stroke-orange-100"
+            className="pp-ring-track"
           />
           <circle
             cx={size / 2}
@@ -163,20 +711,21 @@ function ScoreRing({ score, size = 76 }: { score: number; size?: number }) {
             strokeLinecap="round"
             strokeDasharray={circ}
             strokeDashoffset={offset}
-            className="transition-all duration-700"
+            className="pp-ring-bar"
+            style={{ "--pp-circ": `${circ}px` } as React.CSSProperties}
           />
           <defs>
             <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#F2754A" />
+              <stop offset="0%" stopColor="#FF6B4D" />
               <stop offset="100%" stopColor="#FFB347" />
             </linearGradient>
           </defs>
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-lg font-black text-gray-900 tabular-nums">{score}</span>
+        <div className="pp-ring-num">
+          <span>{score}</span>
         </div>
       </div>
-      <span className="text-[11px] font-bold text-gray-400">Antyl Score</span>
+      <span className="pp-ring-label">Antyl Score</span>
     </div>
   );
 }
@@ -218,26 +767,24 @@ function ConfirmModal({ state, onClose }: { state: ConfirmState; onClose: () => 
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center px-4 pb-6 sm:pb-0"
+      className="pp-modal"
     >
-      <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-sm bg-white rounded-[24px] border border-gray-100 shadow-xl p-6">
+      <div className="pp-scrim" onClick={onClose} />
+      <div className="pp-sheet">
         <div
-          className={`w-10 h-10 rounded-2xl flex items-center justify-center mb-4 ${
-            state.danger ? "bg-[#E0533D]/10" : "bg-orange-50"
+          className={`pp-sheet-ico ${
+            state.danger ? "danger" : ""
           }`}
         >
-          <AlertTriangle
-            className={`w-5 h-5 ${state.danger ? "text-[#E0533D]" : "text-[#F2754A]"}`}
-          />
+          <AlertTriangle size={22} strokeWidth={2.2} />
         </div>
-        <h3 className="text-base font-bold text-gray-900 mb-1">{state.title}</h3>
-        <p className="text-sm text-gray-400 mb-6">{state.description}</p>
-        <div className="flex gap-3">
+        <h3>{state.title}</h3>
+        <p>{state.description}</p>
+        <div className="pp-sheet-act">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-full text-sm font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 transition-colors"
+            className="an-btn pp-btn-soft"
           >
             Cancel
           </button>
@@ -253,8 +800,8 @@ function ConfirmModal({ state, onClose }: { state: ConfirmState; onClose: () => 
                 onClose();
               }
             }}
-            className={`flex-1 py-2.5 rounded-full text-sm font-bold text-white transition-colors disabled:opacity-50 ${
-              state.danger ? "bg-[#E0533D] hover:bg-[#C9442F]" : "bg-[#F2754A] hover:bg-[#e0623a]"
+            className={`an-btn ${
+              state.danger ? "pp-btn-danger" : "an-btn-primary"
             }`}
           >
             {busy ? "Working…" : state.cta}
@@ -284,13 +831,13 @@ function LinkedInIcon({ className }: { className?: string }) {
 }
 
 function LinkedInLink({ url }: { url: string | undefined }) {
-  if (!url) return <p className="text-sm font-semibold text-gray-800">Not added</p>;
+  if (!url) return <p className="pp-link-val">Not added</p>;
   return (
     <a
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-sm font-semibold text-gray-800 hover:text-[#F2754A]"
+      className="pp-link-val"
     >
       View profile
     </a>
@@ -298,13 +845,13 @@ function LinkedInLink({ url }: { url: string | undefined }) {
 }
 
 function GitHubLink({ username }: { username?: string }) {
-  if (!username) return <p className="text-sm font-semibold text-gray-800">Not connected</p>;
+  if (!username) return <p className="pp-link-val">Not connected</p>;
   return (
     <a
       href={`https://github.com/${username}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-sm font-semibold text-gray-800 hover:text-[#F2754A]"
+      className="pp-link-val"
     >
       @{username}
     </a>
@@ -335,20 +882,20 @@ function SectionCard({
   return (
     <section
       ref={sectionRef}
-      className={`bg-white rounded-[24px] border shadow-sm p-6 sm:p-7 mb-4 transition-all duration-300 ${
+      className={`an-card pp-sec ${
         highlight
-          ? "border-[#E0533D] ring-4 ring-[#E0533D]/15 bg-red-50/30"
-          : "border-gray-100"
+          ? "is-flagged"
+          : ""
       }`}
     >
-      <div className="flex items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
-            <Icon className="w-4 h-4 text-[#F2754A]" />
+      <div className="pp-sec-head">
+        <div className="pp-sec-title">
+          <div className="pp-sec-ico">
+            <Icon className="pp-ico" />
           </div>
-          <div className="min-w-0">
-            <h3 className="text-sm font-bold text-gray-900">{title}</h3>
-            {subtitle && <p className="text-xs text-gray-400 truncate">{subtitle}</p>}
+          <div className="pp-sec-txt">
+            <h3>{title}</h3>
+            {subtitle && <p>{subtitle}</p>}
           </div>
         </div>
         {action}
@@ -370,18 +917,15 @@ function StatTile({
   hint?: string;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-      <div className="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center mb-3">
-        <Icon className="w-4 h-4 text-[#F2754A]" />
+    <div className="an-card pp-stat">
+      <div className="pp-stat-ico">
+        <Icon className="pp-ico" />
       </div>
-      <p
-        className="text-2xl font-bold text-gray-900 tabular-nums leading-none"
-        style={{ fontFamily: "var(--font-fraunces, serif)" }}
-      >
+      <p className="pp-stat-val">
         {value}
       </p>
-      <p className="text-xs font-semibold text-gray-500 mt-1.5">{label}</p>
-      {hint && <p className="text-[11px] text-gray-400 mt-0.5 truncate">{hint}</p>}
+      <p className="pp-stat-label">{label}</p>
+      {hint && <p className="pp-stat-hint">{hint}</p>}
     </div>
   );
 }
@@ -395,8 +939,8 @@ function Pill({
 }) {
   return (
     <span
-      className={`flex items-center gap-1 text-xs font-semibold rounded-full px-2.5 py-1 ${
-        tone === "orange" ? "text-[#F2754A] bg-orange-50" : "text-gray-500 bg-gray-50"
+      className={`pp-pill ${
+        tone === "orange" ? "warm" : ""
       }`}
     >
       {children}
@@ -407,9 +951,9 @@ function Pill({
 // Section header used inside the unified edit form
 function EditSectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="mb-3">
-      <p className="text-sm font-bold text-gray-800">{title}</p>
-      {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
+    <div className="pp-esh">
+      <p className="pp-esh-t">{title}</p>
+      {subtitle && <p className="pp-esh-s">{subtitle}</p>}
     </div>
   );
 }
@@ -433,23 +977,18 @@ function Toggle({
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      className={`relative w-11 h-6 rounded-full transition-colors flex-shrink-0 disabled:opacity-50 ${
-        checked ? "bg-[#F2754A]" : "bg-gray-200"
+      className={`pp-toggle ${
+        checked ? "on" : ""
       }`}
     >
-      <span
-        className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
-          checked ? "translate-x-5" : "translate-x-0"
-        }`}
-      />
+      <span className="pp-knob" />
     </button>
   );
 }
 
 // ── Input style ───────────────────────────────────────────────────────────────
 
-const inputCls =
-  "w-full border border-gray-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-[#F2754A] focus:ring-4 focus:ring-orange-100 transition bg-white placeholder:font-normal placeholder:text-gray-300";
+const inputCls = "pp-input";
 
 const MAX_PHOTO_SIZE = 0.2 * 1024 * 1024; // 200kb
 const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -957,24 +1496,25 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen w-full md:flex bg-[#FAF6F0] overflow-x-hidden">
+      <div className="pp">
+        <style>{PAGE_CSS}</style>
         <DeveloperNavbar />
-        <div className="w-full md:flex-1 md:min-w-0 md:flex md:justify-center px-4 py-12">
-          <div className="w-full max-w-2xl md:mx-auto min-w-0 animate-pulse">
-            <div className="bg-white rounded-[28px] border border-gray-100 overflow-hidden mb-4">
-              <div className="h-28 bg-orange-100/60" />
-              <div className="px-8 pb-8">
-                <div className="w-24 h-24 rounded-3xl bg-gray-100 -mt-12 border-4 border-white" />
-                <div className="h-5 w-1/3 bg-gray-100 rounded-full mt-4" />
-                <div className="h-3 w-1/4 bg-gray-100 rounded-full mt-3" />
+        <div className="pp-main">
+          <div className="pp-col">
+            <div className="an-card pp-hero">
+              <div className="pp-banner pp-sk-banner" />
+              <div className="pp-hero-body">
+                <div className="pp-sk pp-sk-av" />
+                <div className="pp-sk pp-sk-l1" />
+                <div className="pp-sk pp-sk-l2" />
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            <div className="pp-stats">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-28 bg-white rounded-2xl border border-gray-100" />
+                <div key={i} className="an-card pp-sk-tile" />
               ))}
             </div>
-            <div className="h-40 bg-white rounded-[24px] border border-gray-100" />
+            <div className="an-card pp-sk-card" />
           </div>
         </div>
       </div>
@@ -983,10 +1523,11 @@ export default function ProfilePage() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen w-full md:flex bg-[#FAF6F0] overflow-x-hidden">
+      <div className="pp">
+        <style>{PAGE_CSS}</style>
         <DeveloperNavbar />
-        <div className="w-full md:flex-1 md:min-w-0 flex items-center justify-center min-h-[calc(100vh-68px)] md:min-h-screen">
-          <p className="text-gray-400 font-medium">Profile not found.</p>
+        <div className="pp-main pp-center">
+          <p className="an-card pp-notfound">Profile not found.</p>
         </div>
       </div>
     );
@@ -1027,7 +1568,8 @@ export default function ProfilePage() {
   const windowOpen = profile.trust_score != null && !locked;
 
   return (
-    <div className="min-h-screen w-full md:flex bg-[#FAF6F0] overflow-x-hidden">
+    <div className="pp">
+      <style>{PAGE_CSS}</style>
       <DeveloperNavbar />
       <ConfirmModal state={confirm} onClose={() => setConfirm(CONFIRM_CLOSED)} />
       <ShareBadgeModal
@@ -1050,41 +1592,41 @@ export default function ProfilePage() {
         }
       />
 
-      <div className="w-full md:flex-1 md:min-w-0 md:flex md:justify-center px-4 py-8 sm:py-12">
-        <div className="w-full max-w-2xl md:mx-auto min-w-0">
+      <div className="pp-main">
+        <div className="pp-col">
           {/* ── Hero ── */}
-          <div className="bg-white rounded-[28px] border border-gray-100 shadow-sm overflow-hidden mb-4">
+          <div className="an-card pp-hero">
             {/* Banner */}
-            <div className="relative h-24 sm:h-28 bg-gradient-to-r from-[#F2754A] via-[#F59A6B] to-[#FFB347]">
+            <div className="pp-banner">
               <div
                 aria-hidden
-                className="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-white/10"
+                className="pp-blob pp-blob-1"
               />
               <div
                 aria-hidden
-                className="absolute right-24 -bottom-12 w-32 h-32 rounded-full bg-white/10"
+                className="pp-blob pp-blob-2"
               />
               {!isEditing && (
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="absolute top-4 right-4 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-white/95 text-[#F2754A] hover:bg-white transition-colors shadow-sm"
+                  className="pp-edit-btn"
                 >
-                  <Pencil className="w-3.5 h-3.5" />
+                  <Pencil size={15} strokeWidth={2.2} />
                   Edit profile
                 </button>
               )}
               {isEditing && (
-                <span className="absolute top-4 right-4 px-3.5 py-2 rounded-full text-xs font-bold bg-white/25 text-white">
+                <span className="pp-editing">
                   Editing profile
                 </span>
               )}
             </div>
 
-            <div className="px-6 sm:px-8 pb-6 sm:pb-8">
+            <div className="pp-hero-body">
               {/* Avatar overlapping the banner */}
               <div
-                className="relative w-20 h-20 sm:w-24 sm:h-24 -mt-10 sm:-mt-12 rounded-3xl border-4 border-white bg-gradient-to-br from-[#F2754A] to-[#FFB347] flex items-center justify-center overflow-hidden cursor-pointer group shadow-md"
+                className="pp-av"
                 onClick={handlePhotoClick}
                 title="Change profile photo"
               >
@@ -1092,19 +1634,19 @@ export default function ProfilePage() {
                   <img
                     src={profile.avatar_url}
                     alt={profile.name || "Profile photo"}
-                    className="w-full h-full object-cover"
+                    className="pp-av-img"
                   />
                 ) : (
-                  <span className="text-white font-black text-2xl">{initials}</span>
+                  <span className="pp-av-init">{initials}</span>
                 )}
 
                 {avatarUploading ? (
-                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                    <div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                  <div className="pp-av-busy">
+                    <div className="pp-spin-w" />
                   </div>
                 ) : (
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <Camera className="w-5 h-5 text-white" />
+                  <div className="pp-av-hover">
+                    <Camera size={20} strokeWidth={2.2} />
                   </div>
                 )}
 
@@ -1113,20 +1655,20 @@ export default function ProfilePage() {
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handlePhotoChange}
-                  className="hidden"
+                  className="pp-hidden"
                 />
               </div>
 
               {avatarError && (
-                <p className="text-xs font-semibold text-[#D8452F] mt-2">{avatarError}</p>
+                <p className="pp-av-err">{avatarError}</p>
               )}
 
-              <div className="flex items-start justify-between gap-4 mt-4">
-                <div className="flex-1 min-w-0">
+              <div className="pp-id">
+                <div className="pp-id-main">
                   {isEditing ? (
-                    <div className="space-y-3">
+                    <div className="pp-stack">
                       <div>
-                        <label className="block text-xs font-semibold text-gray-400 mb-1">Name</label>
+                        <label className="pp-label">Name</label>
                         <input
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -1135,7 +1677,7 @@ export default function ProfilePage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-gray-400 mb-1">
+                        <label className="pp-label">
                           Current role
                         </label>
                         <input
@@ -1148,31 +1690,30 @@ export default function ProfilePage() {
                     </div>
                   ) : (
                     <>
-                      <h2
-                        className="text-xl sm:text-2xl font-bold text-gray-900 truncate"
-                        style={{ fontFamily: "var(--font-fraunces, serif)" }}
-                      >
-                        {profile.name || "Unnamed Developer"}
-                      </h2>
-                      <p className="text-sm text-gray-500 mt-0.5">
-                        {profile.current_role || "Developer"}
-                      </p>
-                      <div className="flex flex-wrap gap-2 mt-3.5">
+                      <div className="pp-id-text">
+                        <h2 className="pp-name">
+                          {profile.name || "Unnamed Developer"}
+                        </h2>
+                        <p className="pp-role">
+                          {profile.current_role || "Developer"}
+                        </p>
+                      </div>
+                      <div className="pp-pills">
                         {profile.city && (
                           <Pill>
-                            <MapPin className="w-3 h-3" />
+                            <MapPin size={14} strokeWidth={2.2} />
                             {profile.city}
                           </Pill>
                         )}
                         {profile.years_experience != null && (
                           <Pill>
-                            <Briefcase className="w-3 h-3" />
+                            <Briefcase size={14} strokeWidth={2.2} />
                             {profile.years_experience}y exp
                           </Pill>
                         )}
                         {profile.notice_period_days != null && (
                           <Pill>
-                            <Clock className="w-3 h-3" />
+                            <Clock size={14} strokeWidth={2.2} />
                             {noticePeriodLabel(profile.notice_period_days)}
                           </Pill>
                         )}
@@ -1180,7 +1721,7 @@ export default function ProfilePage() {
                         {profile.remote_ok && <Pill tone="orange">Remote OK</Pill>}
                         {streak && streak.current_streak_days > 0 && (
                           <Pill tone="orange">
-                            <Flame className="w-3 h-3" />
+                            <Flame size={14} strokeWidth={2.2} />
                             {streak.current_streak_days}-day streak
                           </Pill>
                         )}
@@ -1190,14 +1731,14 @@ export default function ProfilePage() {
                 </div>
 
                 {!isEditing && profile.trust_score != null && (
-                  <div className="flex flex-col items-center gap-2 flex-shrink-0">
+                  <div className="pp-score">
                     <ScoreRing score={profile.trust_score} />
                     <button
                       type="button"
                       onClick={() => setShareScoreOpen(true)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-orange-50 text-[#F2754A] hover:bg-orange-100 transition-colors"
+                      className="pp-share-mini"
                     >
-                      <Share2 className="w-3 h-3" />
+                      <Share2 size={13} strokeWidth={2.4} />
                       Share
                     </button>
                   </div>
@@ -1205,9 +1746,9 @@ export default function ProfilePage() {
               </div>
 
               {isEditing && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+                <div className="pp-grid3">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-400 mb-1">City</label>
+                    <label className="pp-label">City</label>
                     <CitySelect
                       mode="single"
                       value={formData.city}
@@ -1216,7 +1757,7 @@ export default function ProfilePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-400 mb-1">
+                    <label className="pp-label">
                       Experience (years)
                     </label>
                     <input
@@ -1232,7 +1773,7 @@ export default function ProfilePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-400 mb-1">
+                    <label className="pp-label">
                       Notice period (days)
                     </label>
                     <input
@@ -1251,34 +1792,34 @@ export default function ProfilePage() {
               )}
 
               {isEditing && (
-                <div className="mt-5 pt-5 border-t border-gray-50">
-                  <label className="block text-xs font-semibold text-gray-400 mb-2">
+                <div className="pp-divide">
+                  <label className="pp-label">
                     Job search status
                   </label>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="pp-chips">
                     {JOB_STATUS_OPTIONS.map((opt) => (
                       <button
                         key={opt.value}
                         type="button"
                         onClick={() => setFormData({ ...formData, job_status: opt.value })}
-                        className={`text-xs font-bold px-3.5 py-2 rounded-full border transition-colors ${
+                        className={`pp-chip ${
                           formData.job_status === opt.value
-                            ? "bg-[#F2754A] text-white border-[#F2754A]"
-                            : "bg-white text-gray-500 border-gray-200 hover:border-gray-300"
+                            ? "on"
+                            : ""
                         }`}
                       >
                         {opt.label}
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs text-gray-400 mt-2">
+                  <p className="pp-hint">
                     Controls whether jobs show up in your feed and auto-apply.
                   </p>
 
-                  <div className="flex items-center justify-between gap-4 mt-5 p-4 rounded-2xl bg-gray-50/70">
+                  <div className="pp-setting">
                     <div>
-                      <p className="text-sm font-semibold text-gray-800">Open to remote roles</p>
-                      <p className="text-xs text-gray-400 mt-0.5">
+                      <p className="pp-setting-t">Open to remote roles</p>
+                      <p className="pp-setting-s">
                         Include remote jobs in your feed and auto-apply matches.
                       </p>
                     </div>
@@ -1292,19 +1833,19 @@ export default function ProfilePage() {
               )}
 
               {isEditing ? (
-                <div className="mt-5">
-                  <label className="block text-xs font-semibold text-gray-400 mb-1">Bio</label>
+                <div className="pp-mt20">
+                  <label className="pp-label">Bio</label>
                   <textarea
                     rows={3}
                     value={formData.bio}
                     onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                    className={inputCls + " resize-none"}
+                    className={inputCls + " pp-ta"}
                     placeholder="Tell recruiters about yourself…"
                   />
                 </div>
               ) : (
                 profile.bio && (
-                  <p className="text-sm text-gray-500 leading-relaxed mt-5 pt-5 border-t border-gray-50">
+                  <p className="pp-bio">
                     {profile.bio}
                   </p>
                 )
@@ -1314,7 +1855,7 @@ export default function ProfilePage() {
 
           {/* ── Quick stats ── */}
           {!isEditing && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            <div className="pp-stats">
               <StatTile
                 icon={Shield}
                 label="Antyl Score"
@@ -1353,33 +1894,30 @@ export default function ProfilePage() {
 
           {/* ── Profile strength ── */}
           {!isEditing && strength < 100 && (
-            <section className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6 sm:p-7 mb-4">
-              <div className="flex items-center justify-between gap-3 mb-3">
+            <section className="an-card pp-sec">
+              <div className="pp-strength-head">
                 <div>
-                  <h3 className="text-sm font-bold text-gray-900">Profile strength</h3>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <h3 className="pp-h3">Profile strength</h3>
+                  <p className="pp-sub">
                     A complete profile gets better matches and more recruiter views.
                   </p>
                 </div>
-                <span
-                  className="text-2xl font-bold text-[#F2754A] tabular-nums"
-                  style={{ fontFamily: "var(--font-fraunces, serif)" }}
-                >
+                <span className="pp-strength-num">
                   {strength}%
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-orange-100 overflow-hidden">
+              <div className="pp-bar">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#F2754A] to-[#FFB347] transition-all duration-700"
+                  className="pp-bar-fill"
                   style={{ width: `${strength}%` }}
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-2 mt-4">
-                <span className="text-xs font-semibold text-gray-400">Still to add:</span>
+              <div className="pp-missing">
+                <span className="pp-missing-label">Still to add:</span>
                 {missing.map((m) => (
                   <span
                     key={m}
-                    className="text-xs font-semibold text-gray-500 bg-gray-50 border border-gray-100 rounded-full px-2.5 py-1"
+                    className="pp-missing-chip"
                   >
                     {m}
                   </span>
@@ -1409,27 +1947,27 @@ export default function ProfilePage() {
               highlight={isEditing && !locked && !!techStackError}
               action={
                 locked ? (
-                  <span className="flex items-center gap-1 text-[11px] font-bold text-gray-500 bg-gray-100 rounded-full px-2.5 py-1 flex-shrink-0">
-                    <Lock className="w-3 h-3" />
+                  <span className="pp-tag pp-tag-lock">
+                    <Lock size={13} strokeWidth={2.4} />
                     Locked · {lockLabel}
                   </span>
                 ) : isEditing ? (
-                  <span className="text-[11px] font-bold text-[#F2754A] bg-orange-50 rounded-full px-2.5 py-1 flex-shrink-0">
+                  <span className="pp-tag pp-tag-req">
                     Required
                   </span>
                 ) : undefined
               }
             >
               {locked && (
-                <div className="flex items-start gap-3 mb-4 p-4 rounded-2xl bg-gray-50 border border-gray-100">
-                  <div className="w-8 h-8 rounded-xl bg-white border border-gray-100 flex items-center justify-center flex-shrink-0">
-                    <Lock className="w-4 h-4 text-gray-500" />
+                <div className="pp-note">
+                  <div className="pp-note-ico">
+                    <Lock size={17} strokeWidth={2.2} />
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-gray-800">
+                  <div className="pp-note-body">
+                    <p className="pp-note-t">
                       Your tech stack is locked
                     </p>
-                    <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                    <p className="pp-note-p">
                       Your Antyl Score is based on the skills you verified, so they can&apos;t change
                       between verifications. You can edit them again in {lockLabel}
                       {unlockDateLabel ? ` (on ${unlockDateLabel})` : ""}, when your next
@@ -1440,17 +1978,17 @@ export default function ProfilePage() {
               )}
 
               {windowOpen && (
-                <div className="flex items-start gap-3 mb-4 p-4 rounded-2xl bg-orange-50 border border-orange-100">
-                  <div className="w-8 h-8 rounded-xl bg-white border border-orange-100 flex items-center justify-center flex-shrink-0">
-                    <Info className="w-4 h-4 text-[#F2754A]" />
+                <div className="pp-note info">
+                  <div className="pp-note-ico">
+                    <Info size={17} strokeWidth={2.2} />
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-gray-800">
+                  <div className="pp-note-body">
+                    <p className="pp-note-t">
                       Your verification window is open
                     </p>
-                    <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                    <p className="pp-note-p">
                       Update your skills now, then{" "}
-                      <a href="/verification" className="font-bold text-[#F2754A] hover:underline">
+                      <a href="/verification" className="pp-inline-link">
                         complete verification
                       </a>{" "}
                       to apply them and refresh your score. Until you finish, your current score and
@@ -1460,44 +1998,44 @@ export default function ProfilePage() {
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-2">
+              <div className="pp-skills">
                 {(isEditing ? formData.tech_stack : profile.tech_stack || []).map((tech) => (
                   <span
                     key={tech}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-[#D9582F] bg-orange-50 rounded-full px-3 py-1.5"
+                    className="pp-skill"
                   >
                     {tech}
                     {isEditing && !locked && (
                       <button
                         type="button"
                         onClick={() => removeSkill(tech)}
-                        className="text-[#F2754A]/60 hover:text-[#E0533D]"
+                        className="pp-skill-x"
                         aria-label={`Remove ${tech}`}
                       >
-                        <X className="w-3 h-3" />
+                        <X size={13} strokeWidth={2.6} />
                       </button>
                     )}
                   </span>
                 ))}
                 {isEditing && formData.tech_stack.length === 0 && (
-                  <p className="text-xs text-gray-400">No skills added yet.</p>
+                  <p className="pp-muted">No skills added yet.</p>
                 )}
               </div>
 
               {!isEditing && profile.pending_tech_stack && (
-                <p className="text-xs text-gray-400 mt-3">
+                <p className="pp-pending">
                   Pending: {profile.pending_tech_stack.join(", ")}. Applies after you complete
                   verification.
                 </p>
               )}
 
               {isEditing && locked && (
-                <div className="flex gap-2 mt-4">
-                  <div className="relative flex-1 min-w-0">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" />
+                <div className="pp-add-row">
+                  <div className="pp-add-input">
+                    <Lock className="pp-lock-ico" />
                     <input
                       disabled
-                      className={`${inputCls} pl-10 bg-gray-50 cursor-not-allowed`}
+                      className={`${inputCls} pp-input-locked`}
                       placeholder={`Adding skills opens in ${lockLabel}`}
                       aria-label="Adding skills is locked"
                     />
@@ -1505,7 +2043,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     disabled
-                    className="px-5 py-2.5 rounded-full text-sm font-bold bg-gray-100 text-gray-300 cursor-not-allowed flex-shrink-0 self-start"
+                    className="pp-add-btn"
                   >
                     Add
                   </button>
@@ -1513,9 +2051,9 @@ export default function ProfilePage() {
               )}
 
               {isEditing && !locked && (
-                <div className="flex gap-2 mt-4">
+                <div className="pp-add-row">
                   {/* Input + autocomplete dropdown */}
-                  <div ref={skillBoxRef} className="relative flex-1 min-w-0">
+                  <div ref={skillBoxRef} className="pp-add-input">
                     <input
                       ref={skillInputRef}
                       value={skillInput}
@@ -1529,7 +2067,7 @@ export default function ProfilePage() {
                       }}
                       onKeyDown={handleSkillKeyDown}
                       className={`${inputCls} ${
-                        techStackError ? "!border-[#E0533D] focus:!ring-[#E0533D]/15" : ""
+                        techStackError ? "pp-input-err" : ""
                       }`}
                       placeholder="Type a skill, e.g. Pyt → Python"
                       autoComplete="off"
@@ -1544,7 +2082,7 @@ export default function ProfilePage() {
                       <ul
                         id="skill-suggestions"
                         role="listbox"
-                        className="absolute left-0 right-0 top-full mt-2 z-20 max-h-64 overflow-y-auto bg-white rounded-2xl border border-gray-100 shadow-lg py-1.5"
+                        className="pp-sugg"
                       >
                         {skillOptions.map((opt, i) => {
                           const active = i === skillActiveIndex;
@@ -1559,32 +2097,28 @@ export default function ProfilePage() {
                                 addSkill(opt.value);
                               }}
                               onMouseEnter={() => setSkillActiveIndex(i)}
-                              className={`flex items-center justify-between gap-3 px-3.5 py-2 mx-1.5 rounded-xl cursor-pointer text-sm transition-colors ${
-                                active ? "bg-orange-50" : "bg-transparent"
-                              } ${opt.custom ? "border-t border-gray-50 rounded-t-none" : ""}`}
+                              className={`pp-sugg-item ${
+                                active ? "on" : ""
+                              } ${opt.custom ? "custom" : ""}`}
                             >
                               {opt.custom ? (
-                                <span className="flex items-center gap-2 min-w-0 text-gray-500">
-                                  <Plus className="w-3.5 h-3.5 text-[#F2754A] flex-shrink-0" />
-                                  <span className="truncate">
+                                <span className="pp-sugg-custom">
+                                  <Plus size={15} strokeWidth={2.4} />
+                                  <span className="pp-sugg-text">
                                     Add{" "}
-                                    <span className="font-bold text-gray-800">
+                                    <span className="pp-sugg-strong">
                                       &ldquo;{opt.label}&rdquo;
                                     </span>{" "}
                                     as a custom skill
                                   </span>
                                 </span>
                               ) : (
-                                <span
-                                  className={`font-semibold truncate ${
-                                    active ? "text-[#D9582F]" : "text-gray-800"
-                                  }`}
-                                >
+                                <span className="pp-sugg-label">
                                   {opt.label}
                                 </span>
                               )}
                               {active && !opt.custom && (
-                                <span className="text-[10px] font-bold text-[#F2754A]/70 flex-shrink-0">
+                                <span className="pp-kbd">
                                   Enter
                                 </span>
                               )}
@@ -1606,7 +2140,7 @@ export default function ProfilePage() {
                         addSkill();
                       }
                     }}
-                    className="px-5 py-2.5 rounded-full text-sm font-bold bg-orange-50 text-[#F2754A] hover:bg-orange-100 transition-colors flex-shrink-0 self-start"
+                    className="pp-add-btn"
                   >
                     Add
                   </button>
@@ -1616,9 +2150,9 @@ export default function ProfilePage() {
               {isEditing && !locked && techStackError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 mt-3 text-xs font-semibold text-[#D8452F]"
+                  className="pp-err-row"
                 >
-                  <AlertCircle className="w-4 h-4 flex-shrink-0 mt-px" />
+                  <AlertCircle size={17} strokeWidth={2.2} />
                   <span>{techStackError}</span>
                 </div>
               )}
@@ -1626,18 +2160,18 @@ export default function ProfilePage() {
           )}
 
           {/* ── Verification ── */}
-          <section className="rounded-[24px] border border-orange-100 bg-gradient-to-br from-orange-50 to-white shadow-sm p-6 sm:p-7 mb-4">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white border border-orange-100 flex items-center justify-center flex-shrink-0">
-                <Shield className="w-5 h-5 text-[#F2754A]" />
+          <section className="an-card pp-verify">
+            <div className="pp-verify-row">
+              <div className="pp-verify-ico">
+                <Shield size={22} strokeWidth={2.2} />
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-gray-900">
+              <div className="pp-verify-txt">
+                <p className="pp-verify-t">
                   {profile.trust_score != null
                     ? `Antyl Score: ${profile.trust_score}/100`
                     : "Not verified yet"}
                 </p>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="pp-verify-s">
                   {hasPendingChanges
                     ? "You have changes waiting. Complete verification to apply them."
                     : profile.trust_score != null
@@ -1645,20 +2179,20 @@ export default function ProfilePage() {
                     : "Verify your skills to unlock matching and the leaderboard"}
                 </p>
               </div>
-              <div className="flex flex-shrink-0 items-center gap-2">
+              <div className="pp-verify-act">
                 {profile.trust_score != null && (
                   <button
                     type="button"
                     onClick={() => setShareScoreOpen(true)}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-white border border-orange-100 text-[#F2754A] hover:bg-orange-50 transition-colors"
+                    className="an-btn an-btn-outline an-btn-sm"
                   >
-                    <Share2 className="w-3.5 h-3.5" />
+                    <Share2 size={15} strokeWidth={2.2} />
                     Share score
                   </button>
                 )}
                 <a
                   href="/verification"
-                  className="px-4 py-2 rounded-full text-xs font-bold text-white bg-[#F2754A] hover:bg-[#e0623a] transition-colors shadow-sm shadow-orange-100"
+                  className="an-btn an-btn-primary an-btn-sm"
                 >
                   {profile.trust_score != null ? "Re-verify" : "Start verification"}
                 </a>
@@ -1682,54 +2216,48 @@ export default function ProfilePage() {
               }
             >
               <div
-                className={`flex items-center gap-3 rounded-2xl px-4 py-3 ${
-                  autoApply.is_enabled ? "bg-orange-50" : "bg-gray-50"
+                className={`pp-aa-status ${
+                  autoApply.is_enabled ? "on" : ""
                 }`}
               >
-                <span
-                  className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                    autoApply.is_enabled ? "bg-[#F2754A]" : "bg-gray-300"
-                  }`}
-                />
-                <p
-                  className={`text-sm font-semibold ${
-                    autoApply.is_enabled ? "text-[#D9582F]" : "text-gray-500"
-                  }`}
-                >
+                <span className="pp-aa-dot" />
+                <p className="pp-aa-text">
                   {autoApply.is_enabled ? "Actively applying for you" : "Turned off"}
                 </p>
               </div>
 
               {!isEditing ? (
                 <>
-                  <div className="flex flex-wrap gap-2 mt-4">
+                  <div className="pp-pills pp-mt16">
                     {/* {matchPrefsSummary && matchPrefsSummary.minScore != null && (
                       <span className="text-xs font-semibold text-gray-500 bg-gray-50 rounded-full px-2.5 py-1">
                         Min match: {matchPrefsSummary.minScore}%
                       </span>
                     )} */}
                     {matchPrefsSummary?.jobTypes.map((t) => (
-                      <Pill key={t}>{t.replace("_", " ")}</Pill>
+                      <Pill key={t}>
+                        <span className="pp-cap">{t.replace("_", " ")}</span>
+                      </Pill>
                     ))}
                     {matchPrefsSummary?.locations.map((loc) => (
                       <Pill key={loc}>
-                        <MapPin className="w-3 h-3" />
+                        <MapPin size={14} strokeWidth={2.2} />
                         {loc}
                       </Pill>
                     ))}
                     {matchPrefsSummary &&
                       matchPrefsSummary.jobTypes.length === 0 &&
                       matchPrefsSummary.locations.length === 0 && (
-                        <p className="text-xs text-gray-400">
+                        <p className="pp-muted">
                           No job type or location preferences set. Tap Edit profile to add some.
                         </p>
                       )}
                   </div>
 
                   {matchPrefsSummary && matchPrefsSummary.techStack.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-2">
+                    <div className="pp-skills pp-mt8">
                       {matchPrefsSummary.techStack.map((tech) => (
-                        <span key={tech} className="text-xs font-semibold text-[#F2754A] bg-orange-50 rounded-full px-2.5 py-1">
+                        <span key={tech} className="pp-skill pp-skill-sm">
                           {tech}
                         </span>
                       ))}
@@ -1737,16 +2265,16 @@ export default function ProfilePage() {
                   )}
 
                   {salaryRange && (
-                    <div className="mt-4 p-4 rounded-2xl bg-gray-50/70">
-                      <p className="text-xs font-semibold text-gray-400">Salary range</p>
-                      <p className="text-base font-bold text-gray-800 mt-0.5">
+                    <div className="pp-salary">
+                      <p className="pp-salary-l">Salary range</p>
+                      <p className="pp-salary-v">
                         {formatSalary(salaryRange.min)} – {formatSalary(salaryRange.max)}
                       </p>
                     </div>
                   )}
                 </>
               ) : (
-                <div className="mt-5 pt-5 border-t border-gray-50 space-y-6">
+                <div className="pp-aa-edit">
                   {/* <div>
                     <EditSectionHeader
                       title={`Minimum match score (${autoApplyForm.min_similarity_score}%)`}
@@ -1780,16 +2308,16 @@ export default function ProfilePage() {
                       title="Job type"
                       subtitle="Leave all unselected to match any job type"
                     />
-                    <div className="flex flex-wrap gap-2">
+                    <div className="pp-chips">
                       {JOB_TYPES.map((type) => (
                         <button
                           key={type}
                           type="button"
                           onClick={() => toggleJobType(type)}
-                          className={`text-xs font-bold px-3.5 py-2 rounded-full border transition-colors capitalize ${
+                          className={`pp-chip pp-cap ${
                             autoApplyForm.job_type.includes(type)
-                              ? "bg-[#F2754A] text-white border-[#F2754A]"
-                              : "bg-white text-gray-500 border-gray-200 hover:border-gray-300"
+                              ? "on"
+                              : ""
                           }`}
                         >
                           {type.replace("_", " ")}
@@ -1818,13 +2346,13 @@ export default function ProfilePage() {
                       title="Salary range"
                       subtitle="Only apply to jobs within this range — eg: ₹15 LPA"
                     />
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="pp-grid2">
                       <div>
-                        <label className="text-xs font-semibold text-gray-400 block mb-1.5">
+                        <label className="pp-label">
                           Minimum
                         </label>
-                        <div className="relative">
-                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-semibold select-none">
+                        <div className="pp-rupee">
+                          <span className="pp-rupee-sign">
                             ₹
                           </span>
                           <input
@@ -1836,16 +2364,16 @@ export default function ProfilePage() {
                               setAutoApplyForm({ ...autoApplyForm, salary_min: Number(e.target.value) })
                             }
                             placeholder="0"
-                            className={inputCls + " pl-8"}
+                            className={inputCls + " pp-input-rupee"}
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="text-xs font-semibold text-gray-400 block mb-1.5">
+                        <label className="pp-label">
                           Maximum
                         </label>
-                        <div className="relative">
-                          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-semibold select-none">
+                        <div className="pp-rupee">
+                          <span className="pp-rupee-sign">
                             ₹
                           </span>
                           <input
@@ -1857,7 +2385,7 @@ export default function ProfilePage() {
                               setAutoApplyForm({ ...autoApplyForm, salary_max: Number(e.target.value) })
                             }
                             placeholder="0"
-                            className={inputCls + " pl-8"}
+                            className={inputCls + " pp-input-rupee"}
                           />
                         </div>
                       </div>
@@ -1872,16 +2400,16 @@ export default function ProfilePage() {
           {(streak || badges.length > 0) && (
             <SectionCard icon={Award} title="Streak & badges" subtitle="Tap a badge to share it">
               {streak && (
-                <div className="flex items-center gap-4 p-4 rounded-2xl bg-orange-50/70 mb-5">
-                  <div className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center flex-shrink-0">
-                    <Flame className="w-5 h-5 text-[#F2754A]" />
+                <div className="pp-streak">
+                  <div className="pp-streak-ico">
+                    <Flame size={22} strokeWidth={2.2} />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="pp-streak-t">
                       {streak.current_streak_days} day{streak.current_streak_days === 1 ? "" : "s"}{" "}
                       streak
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="pp-streak-s">
                       Longest: {streak.longest_streak_days} days · {streak.days_to_week_bonus} days
                       to next bonus
                     </p>
@@ -1890,7 +2418,7 @@ export default function ProfilePage() {
               )}
 
               {badges.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="pp-badges">
                   {Object.entries(badgeCounts).map(([key, count]) => {
                     const meta = badgeCatalog[key];
                     if (!meta) return null;
@@ -1918,28 +2446,28 @@ export default function ProfilePage() {
                             fieldLabel,
                           })
                         }
-                        className="group relative flex flex-col items-center text-center gap-2 rounded-2xl border border-gray-100 p-3 transition-transform hover:-translate-y-0.5 hover:shadow-sm"
+                        className="pp-badge"
                         style={{ backgroundColor: `${meta.color}14` }}
                       >
-                        <div className="absolute right-2 top-2 opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:scale-100 scale-90">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#F2754A] shadow-sm">
-                            <Share2 className="h-3 w-3" />
+                        <div className="pp-badge-share">
+                          <span>
+                            <Share2 size={13} strokeWidth={2.4} />
                           </span>
                         </div>
 
-                        <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-white/60 bg-white/60">
-                          <img src={meta.image} alt={meta.label} className="h-full w-full object-contain" />
+                        <div className="pp-badge-img">
+                          <img src={meta.image} alt={meta.label} className="pp-badge-pic" />
                         </div>
-                        <div className="w-full">
-                          <p className="text-xs font-bold text-gray-800">{meta.label}</p>
-                          {count > 1 && <p className="text-[10px] text-gray-400">×{count}</p>}
+                        <div className="pp-badge-txt">
+                          <p className="pp-badge-name">{meta.label}</p>
+                          {count > 1 && <p className="pp-badge-count">×{count}</p>}
                         </div>
                       </button>
                     );
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-gray-400">No badges yet - keep your streak going!</p>
+                <p className="pp-muted">No badges yet - keep your streak going!</p>
               )}
             </SectionCard>
           )}
@@ -1950,15 +2478,15 @@ export default function ProfilePage() {
             title="Resume"
             subtitle={profile.resume_url ? "Parsed from your uploaded file" : "PDF or DOCX, up to 100kb"}
             action={
-              <div className="flex items-center gap-2 flex-shrink-0">
+              <div className="pp-actions">
                 {profile.resume_url && (
                   <a
                     href={profile.resume_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-bold text-[#F2754A] bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-full transition-colors"
+                    className="pp-mini-btn"
                   >
-                    <FileText className="w-3.5 h-3.5" />
+                    <FileText size={15} strokeWidth={2.2} />
                     View
                   </a>
                 )}
@@ -1967,12 +2495,12 @@ export default function ProfilePage() {
                   onClick={handleResumeClick}
                   disabled={resumeUploading || locked}
                   title={locked ? `Locked for ${lockLabel}` : undefined}
-                  className="flex items-center gap-1.5 text-xs font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 px-3 py-1.5 rounded-full transition-colors disabled:opacity-50"
+                  className="pp-mini-btn"
                 >
                   {locked ? (
-                    <Clock className="w-3.5 h-3.5" />
+                    <Clock size={15} strokeWidth={2.2} />
                   ) : (
-                    <Upload className="w-3.5 h-3.5" />
+                    <Upload size={15} strokeWidth={2.2} />
                   )}
                   {locked
                     ? `Locked · ${lockLabel}`
@@ -1987,19 +2515,19 @@ export default function ProfilePage() {
                   type="file"
                   accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   onChange={handleResumeChange}
-                  className="hidden"
+                  className="pp-hidden"
                 />
               </div>
             }
           >
             {locked && (
-              <div className="flex items-start gap-3 mb-4 p-4 rounded-2xl bg-gray-50 border border-gray-100">
-                <div className="w-8 h-8 rounded-xl bg-white border border-gray-100 flex items-center justify-center flex-shrink-0">
-                  <Lock className="w-4 h-4 text-gray-500" />
+              <div className="pp-note">
+                <div className="pp-note-ico">
+                  <Lock size={17} strokeWidth={2.2} />
                 </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-gray-800">Resume uploads are locked</p>
-                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                <div className="pp-note-body">
+                  <p className="pp-note-t">Resume uploads are locked</p>
+                  <p className="pp-note-p">
                     Your score is based on the resume you verified with. You can upload a new one in{" "}
                     {lockLabel}
                     {unlockDateLabel ? ` (on ${unlockDateLabel})` : ""}, when your next
@@ -2010,8 +2538,8 @@ export default function ProfilePage() {
             )}
 
             {windowOpen && !profile.pending_resume_url && (
-              <p className="flex items-start gap-2 text-xs text-gray-500 bg-orange-50 rounded-2xl px-3.5 py-2.5 mb-4 leading-relaxed">
-                <Info className="w-4 h-4 text-[#F2754A] flex-shrink-0 mt-px" />
+              <p className="pp-inline-note info">
+                <Info size={17} strokeWidth={2.2} />
                 <span>
                   A new resume is applied only after you complete verification. Until then your
                   current resume and score stay as they are.
@@ -2020,11 +2548,11 @@ export default function ProfilePage() {
             )}
 
             {resumeError && (
-              <p className="text-xs font-semibold text-[#D8452F] mb-4">{resumeError}</p>
+              <p className="pp-error">{resumeError}</p>
             )}
 
             {profile.pending_resume_url && (
-              <p className="text-xs font-semibold text-[#D9582F] bg-orange-50 rounded-2xl px-3.5 py-2.5 mb-4">
+              <p className="pp-inline-note amber">
                 New resume uploaded. It replaces your current one once you complete verification.
               </p>
             )}
@@ -2033,20 +2561,20 @@ export default function ProfilePage() {
               <>
                 {profile.resume_parsed_data.work_history &&
                   profile.resume_parsed_data.work_history.length > 0 && (
-                    <div className="mb-6">
-                      <p className="text-xs font-bold text-gray-500 mb-3">Experience</p>
-                      <div className="space-y-2.5">
+                    <div className="pp-block">
+                      <p className="pp-block-label">Experience</p>
+                      <div className="pp-rows">
                         {profile.resume_parsed_data.work_history.map((job, i) => (
                           <div
                             key={i}
-                            className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50/70"
+                            className="pp-row"
                           >
-                            <div className="w-9 h-9 rounded-xl bg-white border border-gray-100 flex items-center justify-center flex-shrink-0">
-                              <Briefcase className="w-4 h-4 text-gray-400" />
+                            <div className="pp-row-ico">
+                              <Briefcase size={17} strokeWidth={2.2} />
                             </div>
-                            <div className="min-w-0">
-                              <p className="text-sm font-bold text-gray-900">{job.role}</p>
-                              <p className="text-xs text-gray-400 mt-0.5">
+                            <div className="pp-row-body">
+                              <p className="pp-row-t">{job.role}</p>
+                              <p className="pp-row-s">
                                 {job.company} · {job.duration}
                               </p>
                             </div>
@@ -2058,20 +2586,20 @@ export default function ProfilePage() {
 
                 {profile.resume_parsed_data.education &&
                   profile.resume_parsed_data.education.length > 0 && (
-                    <div>
-                      <p className="text-xs font-bold text-gray-500 mb-3">Education</p>
-                      <div className="space-y-2.5">
+                    <div className="pp-block">
+                      <p className="pp-block-label">Education</p>
+                      <div className="pp-rows">
                         {profile.resume_parsed_data.education.map((edu, i) => (
                           <div
                             key={i}
-                            className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50/70"
+                            className="pp-row"
                           >
-                            <div className="w-9 h-9 rounded-xl bg-white border border-gray-100 flex items-center justify-center flex-shrink-0">
-                              <GraduationCap className="w-4 h-4 text-gray-400" />
+                            <div className="pp-row-ico">
+                              <GraduationCap size={17} strokeWidth={2.2} />
                             </div>
-                            <div className="min-w-0">
-                              <p className="text-sm font-bold text-gray-900">{edu.degree}</p>
-                              <p className="text-xs text-gray-400 mt-0.5">
+                            <div className="pp-row-body">
+                              <p className="pp-row-t">{edu.degree}</p>
+                              <p className="pp-row-s">
                                 {edu.institution} · {edu.year}
                               </p>
                             </div>
@@ -2082,20 +2610,20 @@ export default function ProfilePage() {
                   )}
               </>
             ) : (
-              <p className="text-xs text-gray-400">No resume uploaded yet.</p>
+              <p className="pp-muted">No resume uploaded yet.</p>
             )}
           </SectionCard>
 
           {/* ── Links ── */}
           <SectionCard icon={Link2} title="Links" subtitle="Where recruiters can find you">
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-gray-50/70">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-white border border-gray-100 flex items-center justify-center flex-shrink-0">
-                    <GitHubIcon className="w-4 h-4 text-black" />
+            <div className="pp-rows">
+              <div className="pp-row pp-row-between">
+                <div className="pp-row-left">
+                  <div className="pp-row-ico">
+                    <GitHubIcon className="pp-brand-ico" />
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-gray-400">GitHub</p>
+                  <div className="pp-row-body">
+                    <p className="pp-row-k">GitHub</p>
                     <GitHubLink username={profile.github_username || undefined} />
                   </div>
                 </div>
@@ -2114,31 +2642,31 @@ export default function ProfilePage() {
                         onConfirm: handleDisconnectGithub,
                       })
                     }
-                    className="text-xs font-bold text-[#D8452F] bg-[#E0533D]/10 hover:bg-[#E0533D]/20 px-3 py-1.5 rounded-full transition-colors flex-shrink-0"
+                    className="pp-danger-soft"
                   >
                     Disconnect
                   </button>
                 ) : (
                   <a
                     href="/onboarding/github"
-                    className="text-xs font-bold text-[#F2754A] hover:underline flex-shrink-0"
+                    className="pp-inline-link"
                   >
                     Connect →
                   </a>
                 )}
               </div>
 
-              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-gray-50/70">
-                <div className="w-9 h-9 rounded-xl bg-white border border-gray-100 flex items-center justify-center flex-shrink-0">
-                  <LinkedInIcon className="w-4 h-4 text-[#0A66C2]" />
+              <div className="pp-row">
+                <div className="pp-row-ico">
+                  <LinkedInIcon className="pp-brand-ico pp-li" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-gray-400">LinkedIn</p>
+                <div className="pp-row-body pp-grow">
+                  <p className="pp-row-k">LinkedIn</p>
                   {isEditing ? (
                     <input
                       value={formData.linkedin_url}
                       onChange={(e) => setFormData({ ...formData, linkedin_url: e.target.value })}
-                      className={inputCls + " mt-1"}
+                      className={inputCls + " pp-input-mt"}
                       placeholder="https://linkedin.com/in/yourname"
                     />
                   ) : (
@@ -2151,17 +2679,17 @@ export default function ProfilePage() {
 
           {/* ── Unified save/cancel bar — appears once, covers every section above ── */}
           {isEditing && (
-            <div className="sticky bottom-4 z-10 bg-white/95 backdrop-blur rounded-[24px] border border-gray-100 shadow-lg p-4 sm:p-5 mb-4 flex flex-wrap items-center gap-3">
+            <div className="pp-savebar">
               <button
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold bg-[#F2754A] text-white hover:bg-[#e0623a] disabled:opacity-50 transition-colors shadow-md shadow-orange-100"
+                className="an-btn an-btn-primary pp-save"
               >
                 {saving ? (
-                  <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                  <span className="pp-spin-w" />
                 ) : (
-                  <Save className="w-4 h-4" />
+                  <Save size={17} strokeWidth={2.2} />
                 )}
                 {saving ? "Saving…" : "Save changes"}
               </button>
@@ -2169,52 +2697,54 @@ export default function ProfilePage() {
                 type="button"
                 onClick={handleCancelEdit}
                 disabled={saving}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors disabled:opacity-50"
+                className="an-btn pp-btn-soft"
               >
-                <X className="w-4 h-4" />
+                <X size={17} strokeWidth={2.4} />
                 Cancel
               </button>
               {saveError && (
-                <span className="text-xs font-semibold text-[#D8452F] ml-1">{saveError}</span>
+                <span className="pp-save-err">{saveError}</span>
               )}
             </div>
           )}
 
           {/* ── Danger zone (collapsible) ── */}
-          <div className="bg-white rounded-[24px] border border-[#E0533D]/20 shadow-sm overflow-hidden">
+          <div className="an-card pp-dz">
             <button
               type="button"
               onClick={() => setDangerZoneOpen((v) => !v)}
               aria-expanded={dangerZoneOpen}
-              className="w-full flex items-center justify-between gap-2 p-6 sm:p-7 text-left"
+              className="pp-dz-head"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#E0533D]/10 flex items-center justify-center">
-                  <Shield className="w-4 h-4 text-[#E0533D]" />
+              <div className="pp-dz-left">
+                <div className="pp-dz-ico">
+                  <Shield size={18} strokeWidth={2.2} />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-[#D8452F]">Danger zone</p>
-                  <p className="text-xs text-gray-400">Account deletion</p>
+                  <p className="pp-dz-t">Danger zone</p>
+                  <p className="pp-dz-s">Account deletion</p>
                 </div>
               </div>
               <ChevronDown
-                className={`w-4 h-4 text-[#E0533D]/60 transition-transform duration-200 flex-shrink-0 ${
-                  dangerZoneOpen ? "rotate-180" : ""
+                size={18}
+                strokeWidth={2.4}
+                className={`pp-dz-chev ${
+                  dangerZoneOpen ? "open" : ""
                 }`}
               />
             </button>
 
             <div
-              className={`grid transition-[grid-template-rows] duration-200 ease-in-out ${
-                dangerZoneOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+              className={`pp-dz-body ${
+                dangerZoneOpen ? "open" : ""
               }`}
             >
-              <div className="overflow-hidden">
-                <div className="px-6 sm:px-7 pb-6 sm:pb-7 pt-2 border-t border-[#E0533D]/10">
-                  <div className="flex items-center justify-between gap-4 mt-4">
+              <div className="pp-dz-clip">
+                <div className="pp-dz-inner">
+                  <div className="pp-dz-row">
                     <div>
-                      <p className="text-sm font-semibold text-gray-800">Delete account</p>
-                      <p className="text-xs text-gray-400 mt-0.5">
+                      <p className="pp-dz-rt">Delete account</p>
+                      <p className="pp-dz-rs">
                         Permanently removes your profile and all data.
                       </p>
                     </div>
@@ -2231,9 +2761,9 @@ export default function ProfilePage() {
                           onConfirm: handleDeleteAccount,
                         })
                       }
-                      className="flex items-center gap-1.5 text-xs font-bold text-[#D8452F] bg-[#E0533D]/10 hover:bg-[#E0533D]/20 px-3.5 py-2 rounded-full transition-colors flex-shrink-0"
+                      className="pp-danger-soft"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 size={15} strokeWidth={2.2} />
                       Delete
                     </button>
                   </div>

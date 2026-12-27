@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ResumeParsingLoaderProps {
   onComplete: () => void;
@@ -22,16 +22,22 @@ export default function ResumeParsingLoader({
   const [progress, setProgress] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
 
+  // Always call the latest onComplete, without restarting the timers when the
+  // parent passes a new function on each render.
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  // Makes sure onComplete runs only once.
+  const completedRef = useRef(false);
+
   useEffect(() => {
     const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          onComplete();
-          return 100;
-        }
-        return prev + 100 / (estimatedSeconds * 10);
-      });
+      // Only works out the new number here; finishing is handled below.
+      setProgress((prev) =>
+        prev >= 100 ? 100 : Math.min(100, prev + 100 / (estimatedSeconds * 10))
+      );
     }, 100);
 
     const stepInterval = setInterval(() => {
@@ -44,101 +50,159 @@ export default function ResumeParsingLoader({
       clearInterval(interval);
       clearInterval(stepInterval);
     };
-  }, [estimatedSeconds, onComplete]);
+  }, [estimatedSeconds]);
+
+  // When the bar reaches 100%, tell the parent once.
+  useEffect(() => {
+    if (progress >= 100 && !completedRef.current) {
+      completedRef.current = true;
+      onCompleteRef.current();
+    }
+  }, [progress]);
 
   return (
     <>
+      {/* Looks for the resume loader. Colours and font come from the Antyl UI kit,
+          with fallbacks. Class names start with "rsl-" so they never clash. */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+        .rsl-wrap, .rsl-wrap * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+        /* Clears browser default spacing without overriding the spacing set below */
+        :where(.rsl-wrap) :where(p, h2) { margin: 0; }
 
-        .parsing-wrap {
+        .rsl-wrap {
           position: fixed;
           inset: 0;
-          background: #F8F5F0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-family: 'DM Sans', sans-serif;
           z-index: 999;
-        }
-
-        .parsing-card {
-          background: #fff;
-          border-radius: 24px;
-          padding: 48px 40px;
-          width: 100%;
-          max-width: 420px;
-          box-shadow: 0 2px 24px rgba(0,0,0,0.06);
-          text-align: center;
-        }
-
-        .parsing-icon {
-          width: 64px;
-          height: 64px;
-          background: #FFF0ED;
-          border-radius: 18px;
           display: flex;
           align-items: center;
           justify-content: center;
-          margin: 0 auto 24px;
+          padding: 24px 16px;
+          overflow-y: auto;
+          background:
+            radial-gradient(60% 50% at 50% 0%, rgba(255,179,71,.18), transparent 70%),
+            var(--page, #FFF8ED);
+          color: var(--ink, #1A1A1A);
+          animation: rslFade .3s ease;
         }
 
-        .parsing-icon svg {
-          animation: pulse-icon 1.5s ease-in-out infinite;
+        .rsl-card {
+          width: 100%;
+          max-width: 440px;
+          padding: 44px 36px 32px;
+          border-radius: 28px;
+          background: #fff;
+          box-shadow: var(--sh-2, 0 2px 6px rgba(17,17,26,.08), 0 28px 56px -22px rgba(17,17,26,.38));
+          text-align: center;
+          animation: rslUp .45s var(--ease, cubic-bezier(.22, 1, .36, 1)) backwards;
         }
 
-        @keyframes pulse-icon {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: 0.6; transform: scale(0.92); }
+        /* Document icon with a soft "scanning" line sweeping over it */
+        .rsl-icon {
+          position: relative;
+          display: grid;
+          place-items: center;
+          width: 72px;
+          height: 72px;
+          margin: 0 auto 22px;
+          overflow: hidden;
+          border-radius: 22px;
+          background: #FFF1EC;
+          box-shadow: inset 0 0 0 1px #FBDCCF;
+        }
+        .rsl-icon svg { position: relative; z-index: 1; width: 30px; height: 30px; }
+        .rsl-scan {
+          position: absolute;
+          left: 12px;
+          right: 12px;
+          top: 0;
+          height: 2px;
+          border-radius: 2px;
+          background: var(--coral, #FF6B4D);
+          box-shadow: 0 0 12px 3px rgba(255,107,77,.45);
+          animation: rslScan 1.8s ease-in-out infinite;
         }
 
-        .parsing-title {
-          font-size: 20px;
+        .rsl-title {
+          font-size: 24px;
           font-weight: 700;
-          color: #1A1A1A;
-          letter-spacing: -0.02em;
+          line-height: 1.2;
+          letter-spacing: -.025em;
+          color: var(--ink, #1A1A1A);
           margin-bottom: 8px;
         }
 
-        .parsing-step {
-          font-size: 14px;
-          color: #B0A89E;
-          min-height: 20px;
-          margin-bottom: 28px;
-          transition: opacity 0.3s;
+        .rsl-step {
+          min-height: 24px;
+          margin-bottom: 26px;
+          font-size: 16px;
+          line-height: 1.5;
+          color: var(--gray4, #6B6560);
         }
+        .rsl-step span { display: inline-block; animation: rslStep .4s var(--ease, cubic-bezier(.22, 1, .36, 1)); }
 
-        .progress-track {
-          background: #F0EBE3;
-          border-radius: 50px;
-          height: 8px;
-          overflow: hidden;
+        .rsl-track {
+          position: relative;
+          height: 10px;
           margin-bottom: 12px;
+          overflow: hidden;
+          border-radius: 999px;
+          background: #F1ECE6;
         }
 
-        .progress-fill {
+        .rsl-fill {
+          position: relative;
           height: 100%;
-          border-radius: 50px;
-          background: linear-gradient(90deg, #FF6B4D, #FFB347);
-          transition: width 0.1s linear;
+          overflow: hidden;
+          border-radius: 999px;
+          background: linear-gradient(90deg, #FF6B4D, #FF8A4D);
+          transition: width .1s linear;
+        }
+        /* A light sheen moving across the bar so it always feels alive */
+        .rsl-fill::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+          transform: translateX(-100%);
+          animation: rslSheen 1.6s ease-in-out infinite;
         }
 
-        .progress-pct {
-          font-size: 13px;
-          color: #B0A89E;
-          font-weight: 600;
+        .rsl-pct {
+          font-size: 15px;
+          font-weight: 700;
+          color: var(--ink, #1A1A1A);
+          font-variant-numeric: tabular-nums;
         }
 
-        .parsing-note {
-          font-size: 12px;
-          color: #D0C8C0;
-          margin-top: 24px;
+        .rsl-note {
+          margin-top: 22px;
+          padding-top: 18px;
+          border-top: 1px solid #F1ECE6;
+          font-size: 14px;
+          color: var(--gray4, #6B6560);
+        }
+
+        @keyframes rslFade { from { opacity: 0; } }
+        @keyframes rslUp { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+        @keyframes rslStep { from { opacity: 0; transform: translateY(6px); } }
+        @keyframes rslScan { 0% { transform: translateY(14px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(56px); opacity: 0; } }
+        @keyframes rslSheen { to { transform: translateX(100%); } }
+
+        @media (max-width: 400px) {
+          .rsl-card { padding: 36px 22px 26px; border-radius: 24px; }
+          .rsl-title { font-size: 22px; }
+          .rsl-icon { width: 64px; height: 64px; border-radius: 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .rsl-wrap, .rsl-wrap *, .rsl-wrap *::after { animation: none !important; transition: none !important; }
+          .rsl-scan { display: none; }
         }
       `}</style>
 
-      <div className="parsing-wrap">
-        <div className="parsing-card">
-          <div className="parsing-icon">
+      <div className="rsl-wrap">
+        <div className="rsl-card">
+          <div className="rsl-icon">
+            <span className="rsl-scan" aria-hidden="true" />
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
               stroke="#FF6B4D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -149,18 +213,25 @@ export default function ResumeParsingLoader({
             </svg>
           </div>
 
-          <h2 className="parsing-title">Analysing your resume</h2>
-          <p className="parsing-step">{STEPS[stepIndex]}</p>
+          <h2 className="rsl-title">Analysing your resume</h2>
+          <p className="rsl-step" role="status" aria-live="polite"><span key={stepIndex}>{STEPS[stepIndex]}</span></p>
 
-          <div className="progress-track">
+          <div
+            className="rsl-track"
+            role="progressbar"
+            aria-label="Resume analysis progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.min(Math.round(progress), 100)}
+          >
             <div
-              className="progress-fill"
+              className="rsl-fill"
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
-          <p className="progress-pct">{Math.min(Math.round(progress), 100)}%</p>
+          <p className="rsl-pct">{Math.min(Math.round(progress), 100)}%</p>
 
-          <p className="parsing-note">
+          <p className="rsl-note">
             Usually takes about {estimatedSeconds} seconds
           </p>
         </div>

@@ -31,6 +31,91 @@ function splitIsoIntoDateAndTime(iso?: string): { date: string; time: string } {
   return { date, time };
 }
 
+// Looks for the popup: centred on laptop, slides up from the bottom on phones.
+// Fields match the Antyl UI kit form inputs. Colours and font come from the kit, with fallbacks.
+const INTERVIEW_MODAL_CSS = `
+  .ism, .ism * { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+  .ism button, .ism input { font-family: inherit; }
+
+  .ism { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(17,17,26,.4);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ismFade .25s ease; }
+  .ism-card { width: 100%; max-width: 440px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 26px 26px 24px; border-radius: 28px; background: #fff; color: var(--ink, #1A1A1A); box-shadow: 0 30px 70px -24px rgba(17,17,26,.5);
+    animation: ismPop .45s cubic-bezier(.34, 1.4, .64, 1); }
+
+  .ism-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ism-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ism-ico { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: #FFF1EA; color: var(--coral, #FF6B4D);
+    animation: ismIco .6s cubic-bezier(.34, 1.56, .64, 1) .08s backwards; }
+  .ism-ico svg { width: 21px; height: 21px; }
+  .ism-title h2 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+  .ism-x { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--gray1, #F8F5F0); color: var(--gray4, #6B6560);
+    cursor: pointer; transition: background .2s, color .2s, transform .2s; }
+  .ism-x:hover { background: var(--gray2, #E8E4DF); color: var(--ink, #1A1A1A); transform: rotate(90deg); }
+  .ism-x svg { width: 17px; height: 17px; }
+  .ism-sub { margin: 14px 0 22px; font-size: 16px; line-height: 1.5; color: var(--gray4, #6B6560); overflow-wrap: anywhere; }
+  .ism-sub strong { color: var(--ink, #1A1A1A); font-weight: 700; }
+
+  .ism-fields { display: grid; gap: 16px; }
+  .ism-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ism-f { animation: ismUp .4s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .ism-f:nth-child(2) { animation-delay: .06s; }
+  .ism-row2 + .ism-f { animation-delay: .12s; }
+  .ism-label { display: block; margin-bottom: 7px; font-size: 14.5px; font-weight: 600; }
+  .ism-opt { font-weight: 400; color: var(--gray4, #6B6560); }
+  .ism-input { display: block; width: 100%; height: 52px; padding: 0 14px; border: 0; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2, #E8E4DF);
+    color: var(--ink, #1A1A1A); font-size: 16px; font-weight: 600; outline: none; -webkit-appearance: none; appearance: none; transition: box-shadow .2s; }
+  .ism-input::placeholder { color: var(--gray4, #6B6560); opacity: .7; font-weight: 400; }
+  .ism-input:hover { box-shadow: inset 0 0 0 1.5px var(--gray3, #B0A89E); }
+  .ism-input:focus { box-shadow: inset 0 0 0 2px var(--ink, #1A1A1A), 0 0 0 4px rgba(26,26,26,.07); }
+  /* Date and time pickers: keep the value vertically centred (Safari draws it at the top otherwise) */
+  .ism-input[type="date"], .ism-input[type="time"] { display: flex; align-items: center; line-height: 52px; }
+  .ism-input::-webkit-date-and-time-value { margin: 0; text-align: left; }
+  .ism-input::-webkit-datetime-edit { padding: 0; line-height: 1.2; }
+  .ism-input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .55; }
+  .ism-link { position: relative; }
+  .ism-link svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; color: var(--gray3, #B0A89E); transform: translateY(-50%); pointer-events: none; transition: color .2s; }
+  .ism-link:focus-within svg { color: var(--coral, #FF6B4D); }
+  .ism-link .ism-input { padding-left: 42px; }
+
+  .ism-err { margin-top: 14px; padding: 11px 14px; border-radius: 14px; background: #FCEDEA; color: #C2412D; font-size: 14.5px; font-weight: 600; line-height: 1.4;
+    animation: ismShake .4s ease; }
+
+  .ism-acts { display: flex; gap: 10px; margin-top: 24px; }
+  .ism-btn { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 18px; border: 0; border-radius: 99px;
+    font-size: 16px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s, transform .2s; }
+  .ism-btn:active:not(:disabled) { transform: scale(.98); }
+  .ism-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink, #1A1A1A); }
+  .ism-cancel { background: var(--gray1, #F8F5F0); color: var(--ink, #1A1A1A); }
+  .ism-cancel:hover:not(:disabled) { background: var(--gray2, #E8E4DF); }
+  .ism-go { background: var(--coral, #FF6B4D); color: #fff; box-shadow: 0 12px 24px -12px rgba(255,107,77,.85); }
+  .ism-go:hover:not(:disabled) { background: var(--ink, #1A1A1A); box-shadow: none; }
+  .ism-btn:disabled { cursor: not-allowed; }
+  .ism-cancel:disabled { color: var(--gray3, #B0A89E); }
+  .ism-go:disabled { opacity: .85; cursor: progress; }
+  .ism-spin { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: ismSpin .7s linear infinite; }
+
+  @keyframes ismFade { from { opacity: 0; } }
+  @keyframes ismPop { from { opacity: 0; transform: translateY(16px) scale(.94); } }
+  @keyframes ismSheet { from { transform: translateY(100%); } }
+  @keyframes ismUp { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes ismIco { from { opacity: 0; transform: scale(.5) rotate(-12deg); } }
+  @keyframes ismShake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+  @keyframes ismSpin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .ism, .ism * { animation: none !important; transition: none !important; } }
+
+  @media (max-width: 640px) {
+    .ism { align-items: flex-end; padding: 0; }
+    .ism-card { max-width: none; max-height: 90vh; max-height: 90dvh; padding: 22px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0;
+      animation: ismSheet .4s cubic-bezier(.22, 1, .36, 1); }
+    .ism-title h2 { font-size: 19px; }
+    .ism-sub { font-size: 15.5px; margin-bottom: 18px; }
+  }
+  @media (max-width: 360px) {
+    .ism-row2 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  }
+`;
+
 export default function InterviewScheduleModal({
   candidateName,
   initialScheduledAt,
@@ -86,35 +171,38 @@ export default function InterviewScheduleModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-[24px] shadow-lg p-6 sm:p-8 w-full max-w-sm">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <CalendarDays className="w-5 h-5 text-[#F2754A]" />
-            <h2 className="font-bold text-gray-900 text-lg">
+    <div className="ism" role="dialog" aria-modal="true" aria-labelledby="ism-title">
+      <style>{INTERVIEW_MODAL_CSS}</style>
+      <div className="ism-card">
+        <div className="ism-head">
+          <div className="ism-title">
+            <span className="ism-ico" aria-hidden="true">
+              <CalendarDays />
+            </span>
+            <h2 id="ism-title">
               {isEditing ? "Edit Interview" : "Schedule Interview"}
             </h2>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="text-gray-300 hover:text-gray-500"
+            className="ism-x"
             aria-label="Cancel"
           >
-            <X className="w-5 h-5" />
+            <X />
           </button>
         </div>
 
-        <p className="text-sm text-gray-500 mb-5">
+        <p className="ism-sub">
           {isEditing ? (
             <>
               Update the interview time with{" "}
-              <strong className="text-gray-700">{candidateName}</strong>
+              <strong>{candidateName}</strong>
             </>
           ) : (
             <>
               When is the interview with{" "}
-              <strong className="text-gray-700">{candidateName}</strong>?
+              <strong>{candidateName}</strong>?
             </>
           )}
         </p>
@@ -129,70 +217,72 @@ export default function InterviewScheduleModal({
           Labels above each field were also missing, so it wasn't obvious
           at a glance which control was which.
         */}
-        <div className="space-y-3.5">
-          <div>
-            <label
-              htmlFor="interview-date"
-              className="block text-xs font-semibold text-gray-500 mb-1.5"
-            >
-              Date
-            </label>
-            <input
-              id="interview-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              style={{ colorScheme: "light" }}
-              className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm text-gray-900 font-semibold outline-none focus:border-[#F2754A] focus:ring-2 focus:ring-orange-100 transition-colors"
-            />
+        <div className="ism-fields">
+          <div className="ism-row2">
+            <div className="ism-f">
+              <label
+                htmlFor="interview-date"
+                className="ism-label"
+              >
+                Date
+              </label>
+              <input
+                id="interview-date"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                style={{ colorScheme: "light" }}
+                className="ism-input"
+              />
+            </div>
+            <div className="ism-f">
+              <label
+                htmlFor="interview-time"
+                className="ism-label"
+              >
+                Time
+              </label>
+              <input
+                id="interview-time"
+                type="time"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                style={{ colorScheme: "light" }}
+                className="ism-input"
+              />
+            </div>
           </div>
-          <div>
-            <label
-              htmlFor="interview-time"
-              className="block text-xs font-semibold text-gray-500 mb-1.5"
-            >
-              Time
-            </label>
-            <input
-              id="interview-time"
-              type="time"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-              style={{ colorScheme: "light" }}
-              className="w-full px-4 py-2.5 rounded-2xl border border-gray-200 text-sm text-gray-900 font-semibold outline-none focus:border-[#F2754A] focus:ring-2 focus:ring-orange-100 transition-colors"
-            />
-          </div>
-          <div>
+          <div className="ism-f">
             <label
               htmlFor="interview-link"
-              className="block text-xs font-semibold text-gray-500 mb-1.5"
+              className="ism-label"
             >
-              Meeting link <span className="text-gray-300 font-normal">(optional)</span>
+              Meeting link <span className="ism-opt">(optional)</span>
             </label>
-            <div className="relative">
-              <Link2 className="w-4 h-4 text-gray-300 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <div className="ism-link">
+              <Link2 />
               <input
                 id="interview-link"
                 type="url"
                 placeholder="https://meet.google.com/..."
                 value={meetingLink}
                 onChange={(e) => setMeetingLink(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-gray-200 text-sm text-gray-900 font-semibold outline-none focus:border-[#F2754A] focus:ring-2 focus:ring-orange-100 transition-colors"
+                className="ism-input"
               />
             </div>
           </div>
         </div>
 
         {error && (
-          <p className="text-xs text-red-500 mt-3">{error}</p>
+          <p className="ism-err" role="alert" key={error}>{error}</p>
         )}
 
-        <div className="flex gap-3 mt-6">
+        <div className="ism-acts">
           <button
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            className="flex-1 px-4 py-2.5 rounded-full font-semibold text-sm text-gray-500 bg-gray-50 hover:bg-gray-100 transition-colors disabled:opacity-50"
+            className="ism-btn ism-cancel"
           >
             Cancel
           </button>
@@ -200,11 +290,9 @@ export default function InterviewScheduleModal({
             type="button"
             onClick={handleConfirm}
             disabled={submitting}
-            className="flex-1 px-4 py-2.5 rounded-full font-semibold text-sm text-white disabled:opacity-50"
-            style={{
-              background: "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)",
-            }}
+            className="ism-btn ism-go"
           >
+            {submitting && <span className="ism-spin" aria-hidden="true" />}
             {submitting
               ? isEditing
                 ? "Updating…"

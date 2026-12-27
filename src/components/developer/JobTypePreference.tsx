@@ -91,91 +91,138 @@ export default function JobTypePreference({
 
   return (
     <>
+      {/* Looks for the job type options. Colours and font come from the Antyl UI
+          kit, with fallbacks. Class names start with "jtp-" so they can never
+          clash with styles on other pages. */}
       <style>{`
-        .jt-grid {
+        .jtp-grid, .jtp-grid *, .jtp-footer { font-family: var(--font, 'Bricolage Grotesque', system-ui, -apple-system, sans-serif); box-sizing: border-box; }
+        .jtp-grid {
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 0.625rem;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
           width: 100%;
         }
 
-        .jt-option {
-          display: flex; flex-direction: column;
-          padding: 14px 14px 12px;
-          border: 1.5px solid #E8E4DF;
-          border-radius: 14px;
-          background: #fff;
-          cursor: pointer;
-          transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
-          user-select: none;
-          -webkit-tap-highlight-color: transparent;
+        .jtp-option {
           position: relative;
-          gap: 0.625rem;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          min-width: 0;
+          padding: 14px 14px 16px;
+          border-radius: 18px;
+          background: #fff;
+          box-shadow: inset 0 0 0 1.5px var(--gray2, #E8E4DF);
+          cursor: pointer;
+          user-select: none;
+          -webkit-user-select: none;
+          -webkit-tap-highlight-color: transparent;
+          transition: box-shadow .2s ease, background .2s ease, transform .18s var(--ease, cubic-bezier(.22, 1, .36, 1));
+          animation: jtpUp .4s var(--ease, cubic-bezier(.22, 1, .36, 1)) backwards;
         }
-        .jt-option:hover {
-          border-color: #FFB347;
-          background: #FFFBF8;
-        }
-        .jt-option.selected {
-          border-color: #FF6B4D;
-          background: #FFF5F2;
-          box-shadow: 0 0 0 3px rgba(255,107,77,0.10);
+        .jtp-option:nth-child(2) { animation-delay: .04s; }
+        .jtp-option:nth-child(3) { animation-delay: .08s; }
+        .jtp-option:nth-child(4) { animation-delay: .12s; }
+        .jtp-option:active { transform: scale(.98); }
+        .jtp-option:focus { outline: none; }
+        .jtp-option:focus-visible { outline: 2px solid var(--coral, #FF6B4D); outline-offset: 3px; }
+        /* Chosen options are outlined in ink, like every selected state in Antyl */
+        .jtp-option.selected {
+          box-shadow: inset 0 0 0 2px var(--ink, #1A1A1A), 0 10px 24px -16px rgba(17,17,26,.45);
         }
 
         /* ── Top row: icon + checkbox ── */
-        .jt-top { display: flex; align-items: flex-start; justify-content: space-between; }
+        .jtp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 
-        .jt-icon-wrap {
-          width: 36px; height: 36px; border-radius: 10px;
-          display: flex; align-items: center; justify-content: center;
-          background: #F5F3F0; color: #B0A89E;
-          transition: background 0.15s, color 0.15s;
+        .jtp-icon-wrap {
+          display: grid;
+          place-items: center;
+          flex: none;
+          width: 40px;
+          height: 40px;
+          border-radius: 12px;
+          background: var(--gray1, #F8F5F0);
+          color: var(--gray4, #6B6560);
+          transition: background .2s ease, color .2s ease;
         }
-        .jt-option.selected .jt-icon-wrap {
-          background: #FFE8E3; color: #FF6B4D;
+        .jtp-icon-wrap svg { width: 19px; height: 19px; }
+        .jtp-option.selected .jtp-icon-wrap {
+          background: #FFF1EC;
+          color: var(--coral, #FF6B4D);
         }
 
-        /* ── Custom checkbox ── */
-        .jt-check {
-          width: 18px; height: 18px; border-radius: 5px;
-          border: 1.5px solid #E8E4DF;
-          display: flex; align-items: center; justify-content: center;
-          flex-shrink: 0;
-          transition: background 0.15s, border-color 0.15s;
+        /* ── Checkbox ── */
+        .jtp-check {
+          display: grid;
+          place-items: center;
+          flex: none;
+          width: 24px;
+          height: 24px;
+          border-radius: 8px;
+          background: #fff;
+          box-shadow: inset 0 0 0 2px var(--gray2, #E8E4DF);
+          transition: background .2s ease, box-shadow .2s ease;
         }
-        .jt-option.selected .jt-check {
-          background: linear-gradient(135deg, #FF6B4D, #FFB347);
-          border-color: transparent;
+        .jtp-option.selected .jtp-check {
+          background: var(--ink, #1A1A1A);
+          box-shadow: none;
         }
-        .jt-check svg { opacity: 0; transition: opacity 0.15s; }
-        .jt-option.selected .jt-check svg { opacity: 1; }
+        .jtp-check svg { width: 12px; height: 12px; opacity: 0; transform: scale(.4); transition: opacity .15s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+        .jtp-option.selected .jtp-check svg { opacity: 1; transform: scale(1); }
 
         /* ── Labels ── */
-        .jt-label {
-          font-size: 13.5px; font-weight: 700; color: #1A1A1A;
-          letter-spacing: -0.01em; font-family: 'DM Sans', sans-serif;
+        .jtp-label {
+          font-size: 16px;
+          font-weight: 700;
+          line-height: 1.3;
+          letter-spacing: -.01em;
+          color: var(--ink, #1A1A1A);
         }
-        .jt-sublabel {
-          font-size: 11.5px; color: #B0A89E; font-weight: 400;
-          font-family: 'DM Sans', sans-serif; margin-top: 1px;
+        .jtp-sublabel {
+          margin-top: 2px;
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 1.35;
+          color: var(--gray4, #6B6560);
         }
-        .jt-option.selected .jt-sublabel { color: #C97B60; }
 
         /* ── Footer ── */
-        .jt-footer {
-          font-size: 12px; color: #B0A89E;
-          font-family: 'DM Sans', sans-serif; margin-top: 0.375rem;
+        .jtp-footer {
+          margin: 12px 0 0;
+          font-size: 14px;
+          font-weight: 500;
+          color: var(--gray4, #6B6560);
+          animation: jtpFade .3s ease;
         }
-        .jt-footer span { color: #FF6B4D; font-weight: 600; }
+        .jtp-footer span { color: var(--ink, #1A1A1A); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+        @keyframes jtpUp { from { opacity: 0; transform: translateY(6px); } }
+        @keyframes jtpFade { from { opacity: 0; } }
+
+        @media (hover: hover) {
+          .jtp-option:not(.selected):hover { background: var(--cream, #FFF6EE); box-shadow: inset 0 0 0 1.5px #E2D9CF; }
+        }
+        /* Small phones: one option per row, laid out side to side */
+        @media (max-width: 380px) {
+          .jtp-grid { grid-template-columns: minmax(0, 1fr); }
+          .jtp-option { display: grid; grid-template-columns: 40px minmax(0, 1fr) 24px; align-items: center; column-gap: 12px; padding: 12px 14px 12px 12px; }
+          .jtp-top { display: contents; }
+          .jtp-icon-wrap { grid-column: 1; grid-row: 1; }
+          .jtp-check { grid-column: 3; grid-row: 1; }
+          .jtp-option > div:last-child { grid-column: 2; grid-row: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .jtp-grid, .jtp-grid *, .jtp-footer { animation: none !important; transition: none !important; }
+        }
       `}</style>
 
-      <div className="jt-grid" role="group" aria-label="Job type preferences">
+      <div className="jtp-grid" role="group" aria-label="Job type preferences">
         {OPTIONS.map((opt) => {
           const isSelected = value.includes(opt.value);
           return (
             <div
               key={opt.value}
-              className={`jt-option${isSelected ? " selected" : ""}`}
+              className={`jtp-option${isSelected ? " selected" : ""}`}
               role="checkbox"
               aria-checked={isSelected}
               tabIndex={0}
@@ -187,17 +234,17 @@ export default function JobTypePreference({
                 }
               }}
             >
-              <div className="jt-top">
-                <div className="jt-icon-wrap">{opt.icon}</div>
-                <div className="jt-check">
+              <div className="jtp-top">
+                <div className="jtp-icon-wrap">{opt.icon}</div>
+                <div className="jtp-check">
                   <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
                     <polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </div>
               </div>
               <div>
-                <div className="jt-label">{opt.label}</div>
-                <div className="jt-sublabel">{opt.sublabel}</div>
+                <div className="jtp-label">{opt.label}</div>
+                <div className="jtp-sublabel">{opt.sublabel}</div>
               </div>
             </div>
           );
@@ -205,7 +252,7 @@ export default function JobTypePreference({
       </div>
 
       {value.length > 0 && (
-        <p className="jt-footer">
+        <p className="jtp-footer">
           <span>{value.length}</span> type{value.length > 1 ? "s" : ""} selected
         </p>
       )}

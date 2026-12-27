@@ -251,502 +251,282 @@ export default function OnboardingProfilePage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap');
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        .page-wrap {
-          min-height: 100vh;
-          width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 1.5rem;
-          background: #F8F5F0;
-          font-family: 'DM Sans', sans-serif;
-          -webkit-font-smoothing: antialiased;
+        /* ================= ANTYL UI KIT v2 (OpenRewards app style) — the same block in every page ================= */
+        :root {
+          --coral: #FF6B4D;
+          --coral-d: #E5542F;
+          --amber: #FFB347;
+          --lemon: #FFD84D;
+          --pink: #FF7A8A;
+          --cream: #FFF6EE;
+          --beige: #FDE9D2;
+          --page: #FFF8ED;
+          --ink: #1A1A1A;
+          --white: #FFFFFF;
+          --gray1: #F8F5F0;
+          --gray2: #E8E4DF;
+          --gray3: #B0A89E;
+          --gray4: #6B6560;
+          --grad: linear-gradient(135deg, #FF6B4D, #FFB347, #FFD84D);
+          --grad-90: linear-gradient(90deg, #FF6B4D, #FFB347);
+          --font: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+          --disp: var(--font);
+          --sh-0: 0 1px 2px rgba(17, 17, 26, .06), 0 0 0 1px rgba(17, 17, 26, .05);
+          --sh-1: 0 1px 3px rgba(17, 17, 26, .06), 0 12px 26px -14px rgba(17, 17, 26, .3);
+          --sh-2: 0 2px 6px rgba(17, 17, 26, .08), 0 28px 56px -22px rgba(17, 17, 26, .38);
+          --ease: cubic-bezier(.22, 1, .36, 1);
+          --r-card: 24px;
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
+        body { font-family: var(--font); font-size: 17px; line-height: 1.55; background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        img, svg { max-width: 100%; }
+        button { font: inherit; color: inherit; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 12px; }
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+          *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+        }
+
+        .an-wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+        /* App body: a white sheet with rounded top corners, sliding over the hero */
+        .an-body { position: relative; z-index: 2; background: #fff; border-radius: 36px 36px 0 0; margin-top: -36px; padding-top: 12px; }
+        .an-sec { padding: 40px 0; }
+
+        /* Section header (OpenRewards: title + grey subtitle) */
+        .an-sh { margin-bottom: 20px; max-width: 720px; }
+        .an-sh-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--coral-d); margin-bottom: 6px; }
+        .an-sh h2 { font-family: var(--font); font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+        .an-sh h2 em { font-style: normal; color: var(--coral); }
+        .an-sh p { font-size: 16.5px; color: var(--gray4); margin-top: 6px; line-height: 1.5; }
+
+        .an-card { background: #fff; border-radius: var(--r-card); box-shadow: var(--sh-1); }
+
+        .an-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer;
+          font-family: var(--font); font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1; text-decoration: none; white-space: nowrap;
+          transition: transform .18s var(--ease), box-shadow .2s, background .2s; }
+        .an-btn:active { transform: scale(.97); }
+        .an-btn-primary { background: var(--coral); color: #fff; box-shadow: 0 10px 22px -10px rgba(229,84,47,.8); }
+        .an-btn-primary:hover { background: var(--coral-d); }
+        .an-btn-outline { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--gray2); }
+        .an-btn-outline:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+        .an-btn-white { background: #fff; color: var(--ink); box-shadow: 0 8px 20px -10px rgba(0,0,0,.35); }
+        .an-btn-sm { height: 42px; padding: 0 18px; font-size: 14.5px; }
+
+        .an-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2); font-size: 15px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+        .an-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .an-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+        .an-tier { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; background: var(--grad-90); color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+        /* Horizontal rail (swipe on phones) */
+        .an-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -28px; padding: 4px 28px 18px; }
+        .an-rail::-webkit-scrollbar { display: none; }
+        .an-rail > * { scroll-snap-align: start; flex-shrink: 0; }
+
+        .an-reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s var(--ease), transform .55s var(--ease); }
+        .an-reveal.is-in { opacity: 1; transform: none; }
+
+        /* App bar */
+        .an-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 68px; display: flex; align-items: center; transition: background .25s, box-shadow .25s; }
+        .an-bar.is-scrolled { background: rgba(255, 255, 255, .9); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); box-shadow: 0 1px 0 rgba(17,17,26,.07); }
+        .an-bar-in { display: flex; align-items: center; gap: 12px; }
+        .an-logo { display: flex; align-items: center; flex-shrink: 0; }
+        .an-bar-links { display: flex; align-items: center; gap: 4px; margin-left: 20px; }
+        .an-bar-link { height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; opacity: .78; transition: background .2s, opacity .2s; }
+        .an-bar-link:hover { opacity: 1; background: rgba(17,17,26,.06); }
+        .an-bar-act { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .an-bar-login { height: 42px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--ink); text-decoration: none; }
+        .an-bar-login:hover { background: rgba(17,17,26,.06); }
+        .an-burger { display: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--sh-0); align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .an-burger span, .an-burger span::before, .an-burger span::after { display: block; width: 17px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .25s var(--ease), background .2s; }
+        .an-burger span { position: relative; }
+        .an-burger span::before, .an-burger span::after { content: ''; position: absolute; left: 0; }
+        .an-burger span::before { top: -6px; }
+        .an-burger span::after { top: 6px; }
+        .an-burger.open span { background: transparent; }
+        .an-burger.open span::before { transform: translateY(6px) rotate(45deg); }
+        .an-burger.open span::after { transform: translateY(-6px) rotate(-45deg); }
+        .an-menu { position: fixed; top: 76px; left: 12px; right: 12px; z-index: 99; background: #fff; border-radius: 24px; box-shadow: var(--sh-2); padding: 8px;
+          transform: translateY(-8px) scale(.98); transform-origin: top center; opacity: 0; pointer-events: none; transition: transform .25s var(--ease), opacity .2s; }
+        .an-menu.open { transform: none; opacity: 1; pointer-events: auto; }
+        .an-menu-link { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 14px; border-radius: 14px; font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; }
+        .an-menu-link + .an-menu-link { box-shadow: 0 -1px 0 var(--gray1); }
+        .an-menu-link svg { color: var(--gray3); }
+        .an-menu-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 2px 2px; }
+        .an-menu-act .an-btn { width: 100%; }
+
+        /* Footer */
+        .an-foot { padding: 24px 0 40px; }
+        .an-foot-grid { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: 32px; padding-top: 36px; border-top: 1px solid var(--gray2); }
+        .an-foot-desc { font-size: 15.5px; color: var(--gray4); line-height: 1.6; max-width: 320px; margin-top: 14px; }
+        .an-foot-title { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gray4); margin-bottom: 14px; }
+        .an-foot-links { display: flex; flex-direction: column; gap: 10px; }
+        .an-foot-link { font-size: 15.5px; font-weight: 500; color: var(--ink); text-decoration: none; width: fit-content; }
+        a.an-foot-link:hover { color: var(--coral-d); }
+        .an-foot-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--gray2); font-size: 14px; color: var(--gray4); }
+        .an-foot-bottom nav { display: flex; gap: 20px; }
+        .an-foot-bottom a { color: var(--gray4); text-decoration: none; }
+        .an-foot-bottom a:hover { color: var(--ink); }
+
+        @media (max-width: 900px) {
+          .an-bar-links { display: none; }
+          .an-burger { display: inline-flex; }
+          .an-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .an-foot-grid > :first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 640px) {
+          body { font-size: 16px; }
+          .an-wrap { padding: 0 18px; }
+          .an-rail { margin: 0 -18px; padding: 4px 18px 16px; gap: 12px; }
+          .an-body { border-radius: 28px 28px 0 0; margin-top: -28px; padding-top: 6px; }
+          .an-sec { padding: 28px 0; }
+          .an-sh { margin-bottom: 16px; }
+          .an-sh-tag { font-size: 12px; }
+          .an-sh h2 { font-size: 22px; }
+          .an-sh p { font-size: 15.5px; }
+          .an-bar { height: 62px; }
+          .an-menu { top: 68px; }
+          .an-bar-login { display: none; }
+          .an-btn { height: 50px; }
+          .an-foot { padding: 16px 0 32px; }
+          .an-foot-bottom { flex-direction: column; align-items: flex-start; }
+        }
+        /* ================= END ANTYL UI KIT ================= */
+
+        /* ================= THIS PAGE: onboarding profile ================= */
+        .ob { min-height: 100vh; min-height: 100dvh; width: 100%; display: flex; align-items: center; justify-content: center; padding: 32px 18px; background: var(--gray1); }
 
         /* wraps the card so the mascot sits centered above it,
            in normal flow — no absolute positioning, no clipping */
-        .card-stage {
-          position: relative;
-          width: 100%;
-          max-width: 440px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
+        .ob-stage { position: relative; width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; }
+
+        .ob-card { width: 100%; padding: 34px 32px 30px; border-radius: 28px; transition: filter .5s ease, transform .5s ease; animation: obIn .45s var(--ease) backwards; }
+        .ob-card.is-blurred { filter: blur(6px) saturate(85%); transform: scale(.985); pointer-events: none; user-select: none; }
+        @keyframes obIn { from { opacity: 0; transform: translateY(12px); } }
+
+        .ob-logo { display: inline-block; margin-bottom: 24px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; text-decoration: none;
+          background: var(--grad-90); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .ob-title { font-size: 28px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+        .ob-sub { margin: 6px 0 24px; font-size: 16px; color: var(--gray4); line-height: 1.5; }
+
+        /* Avatar upload */
+        .ob-av-row { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+        .ob-av { position: relative; width: 76px; height: 76px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; overflow: hidden; cursor: pointer;
+          background: var(--gray1); box-shadow: inset 0 0 0 1.5px var(--gray2); transition: box-shadow .2s, transform .18s var(--ease); }
+        .ob-av:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+        .ob-av:active { transform: scale(.96); }
+        .ob-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .ob-av-ph { color: var(--gray4); }
+        .ob-av-busy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,.75); }
+        .ob-av-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .ob-av-label { font-size: 16px; font-weight: 700; color: var(--ink); }
+        .ob-av-hint { font-size: 14px; color: var(--gray4); line-height: 1.4; }
+        .ob-av-hint.is-error { font-weight: 600; color: #C2412D; }
+
+        /* Fields */
+        .ob-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+        .ob-label { font-size: 15px; font-weight: 700; color: var(--ink); }
+        .ob-input, .ob-select, .ob-textarea { width: 100%; border: 0; border-radius: 16px; padding: 0 16px; background: var(--gray1); box-shadow: inset 0 0 0 1.5px var(--gray2);
+          font-family: var(--font); font-size: 16px; font-weight: 500; color: var(--ink); outline: none; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; transition: box-shadow .2s, background .2s; }
+        .ob-input, .ob-select { height: 54px; }
+        .ob-textarea { height: 110px; padding: 14px 16px; resize: none; line-height: 1.55; }
+        .ob-input::placeholder, .ob-textarea::placeholder { color: var(--gray4); opacity: .7; font-weight: 400; }
+        .ob-input:focus, .ob-select:focus, .ob-textarea:focus { background: #fff; box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 4px rgba(26,26,26,.07); }
+        .ob-input.is-error, .ob-select.is-error, .ob-textarea.is-error { background: #FFFBFA; box-shadow: inset 0 0 0 2px #E0533D, 0 0 0 4px rgba(224,83,61,.12); }
+        .ob-select-wrap { position: relative; }
+        .ob-select { padding-right: 44px; cursor: pointer; }
+        .ob-select-arrow { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: grid; color: var(--gray4); pointer-events: none; }
+        .ob-error { margin-top: -2px; font-size: 13.5px; font-weight: 600; color: #C2412D; }
+        .ob-bio-foot { display: flex; justify-content: flex-end; margin-top: -2px; }
+        .ob-bio-count { font-size: 13px; font-weight: 600; color: var(--gray4); font-variant-numeric: tabular-nums; }
+        .ob-bio-count.warn { color: #B45309; }
+        .ob-bio-count.over { color: #C2412D; }
+
+        .ob-next { width: 100%; height: 54px; margin-top: 8px; font-size: 16.5px; }
+        .ob-next:disabled { background: var(--gray2); color: var(--gray4); box-shadow: none; cursor: not-allowed; }
+        .ob-next svg { flex-shrink: 0; transition: transform .2s var(--ease); }
+        .ob-next:hover:not(:disabled) svg { transform: translateX(3px); }
+        .ob-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: obSpin .7s linear infinite; }
+        @keyframes obSpin { to { transform: rotate(360deg); } }
+
+        /* Mascot intro — normal document flow, centered.
+           Speech bubble on top (tail pointing down), mascot
+           centered beneath the tail, controls below the mascot. */
+        .ob-mascot { display: flex; flex-direction: column; align-items: center; width: 100%; margin: 12px 0 24px; animation: obMascotIn .45s var(--ease) both; }
+        .ob-mascot.is-closing { animation: obMascotOut .38s ease forwards; }
+        @keyframes obMascotIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+        @keyframes obMascotOut { to { opacity: 0; transform: translateY(-10px); } }
+
+        .ob-m-bubble-wrap { position: relative; max-width: 340px; margin-bottom: 10px; animation: obTextIn .4s var(--ease) both; }
+        .ob-m-bubble { position: relative; padding: 18px 22px; border-radius: 22px; background: #fff; box-shadow: var(--sh-1); text-align: center; }
+        /* tail pointing straight down at the mascot's head */
+        .ob-m-bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); width: 20px; height: 11px; background: #fff;
+          clip-path: polygon(50% 100%, 0 0, 100% 0); }
+        .ob-m-title { margin-bottom: 4px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+        .ob-m-msg { font-size: 15px; font-weight: 500; color: var(--gray4); line-height: 1.5; }
+        @keyframes obTextIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        /* fixed box so phases don't jump around; no background behind the art */
+        .ob-m-stage { position: relative; width: 220px; height: 220px; margin-top: 4px; background: transparent; }
+        .ob-m-stage img, .ob-m-stage .ob-m-fallback { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; }
+        .ob-m-stage img { object-fit: contain; display: block; animation: obCross .5s cubic-bezier(.34, 1.15, .4, 1) both; }
+        .ob-m-fallback { display: flex; align-items: center; justify-content: center; font-size: 84px; animation: obCross .5s cubic-bezier(.34, 1.15, .4, 1) both; }
+        @keyframes obCross { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+
+        .ob-m-controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px; }
+        .ob-m-dots { display: flex; gap: 6px; }
+        .ob-m-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--gray2); transition: width .35s var(--ease), background .35s; }
+        .ob-m-dot.active { width: 22px; background: var(--ink); }
+        .ob-m-actions { display: flex; align-items: center; gap: 6px; }
+        .ob-m-skip { height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; font-family: var(--font); font-size: 15px; font-weight: 600; color: var(--gray4);
+          cursor: pointer; transition: background .2s, color .2s; }
+        .ob-m-skip:hover { background: #fff; color: var(--ink); }
+        .ob-m-next { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--coral); color: #fff;
+          font-family: var(--font); font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px -8px rgba(229,84,47,.8);
+          transition: transform .18s var(--ease), background .2s; }
+        .ob-m-next:hover { background: var(--coral-d); }
+        .ob-m-next:active { transform: scale(.96); }
+        .ob-m-next svg { flex-shrink: 0; }
+
+        @media (max-width: 640px) {
+          .ob { align-items: flex-start; padding: calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+          .ob-card { padding: 26px 20px 22px; border-radius: 22px; }
+          .ob-title { font-size: 26px; }
+          .ob-sub { font-size: 15.5px; }
+          .ob-mascot { margin: 4px 0 18px; }
+          .ob-m-stage { width: 170px; height: 170px; }
+          .ob-m-bubble-wrap { max-width: 290px; }
+          .ob-m-bubble { padding: 16px 18px; }
+          .ob-m-title { font-size: 16px; }
+          .ob-m-msg { font-size: 14.5px; }
+          .ob-m-fallback { font-size: 72px; }
         }
-
-        .card {
-          background: #FFFFFF;
-          border-radius: 24px;
-          padding: 2.25rem 2rem 2rem;
-          width: 100%;
-          box-shadow: 0 2px 24px rgba(0,0,0,0.06);
-          transition: filter 0.5s ease, transform 0.5s ease;
-        }
-
-        .card.card-blurred {
-          filter: blur(6px) saturate(85%);
-          transform: scale(0.985);
-          pointer-events: none;
-          user-select: none;
-        }
-
-        /* ── Logo ── */
-        .logo {
-          font-family: 'Fraunces', serif;
-          font-size: 22px;
-          font-weight: 600;
-          background: linear-gradient(90deg, #FF6B4D, #FFB347);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          text-decoration: none;
-          display: inline-block;
-          margin-bottom: 1.5rem;
-          letter-spacing: -0.02em;
-        }
-
-        /* ── Heading ── */
-        .card-title {
-          font-size: 22px;
-          font-weight: 700;
-          color: #1A1A1A;
-          letter-spacing: -0.03em;
-          line-height: 1.2;
-          margin-bottom: 0.3rem;
-        }
-
-        .card-sub {
-          font-size: 13.5px;
-          color: #B0A89E;
-          font-weight: 400;
-          margin-bottom: 1.75rem;
-        }
-
-        /* ── Avatar upload ── */
-        .avatar-row {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          margin-bottom: 1.5rem;
-        }
-
-        .avatar-circle {
-          width: 72px;
-          height: 72px;
-          border-radius: 50%;
-          background: #F8F5F0;
-          border: 1.5px dashed #E8E4DF;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          overflow: hidden;
-          flex-shrink: 0;
-          position: relative;
-          transition: border-color 0.15s;
-        }
-
-        .avatar-circle:hover { border-color: #FF6B4D; }
-
-        .avatar-circle img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
-        .avatar-circle .avatar-placeholder {
-          color: #B0A89E;
-        }
-
-        .avatar-circle .avatar-spinner {
-          position: absolute;
-          inset: 0;
-          background: rgba(255,255,255,0.75);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .avatar-meta { display: flex; flex-direction: column; gap: 0.3rem; }
-
-        .avatar-label {
-          font-size: 13px;
-          font-weight: 600;
-          color: #1A1A1A;
-        }
-
-        .avatar-hint {
-          font-size: 12px;
-          color: #B0A89E;
-        }
-
-        .avatar-hint.error { color: #FF3B30; }
-
-        /* ── Field ── */
-        .field {
-          display: flex;
-          flex-direction: column;
-          gap: 0.45rem;
-          margin-bottom: 1.125rem;
-        }
-
-        .field-label {
-          font-size: 13px;
-          font-weight: 600;
-          color: #1A1A1A;
-          letter-spacing: -0.01em;
-        }
-
-        .field-input,
-        .field-select,
-        .field-textarea {
-          width: 100%;
-          border: 1.5px solid #E8E4DF;
-          border-radius: 12px;
-          padding: 0 16px;
-          font-size: 14px;
-          font-weight: 500;
-          color: #1A1A1A;
-          font-family: 'DM Sans', sans-serif;
-          outline: none;
-          background: #FFFFFF;
-          transition: border-color 0.15s, box-shadow 0.15s;
-          letter-spacing: 0.01em;
-          -webkit-appearance: none;
-          appearance: none;
-        }
-
-        .field-input,
-        .field-select { height: 52px; }
-
-        .field-textarea {
-          height: 100px;
-          padding: 14px 16px;
-          resize: none;
-          line-height: 1.55;
-        }
-
-        .field-input::placeholder,
-        .field-textarea::placeholder { color: #B0A89E; font-weight: 400; }
-
-        .field-input:focus,
-        .field-select:focus,
-        .field-textarea:focus {
-          border-color: #FF6B4D;
-          box-shadow: 0 0 0 3px rgba(255,107,77,0.10);
-        }
-
-        .field-input.error,
-        .field-select.error,
-        .field-textarea.error {
-          border-color: #FF3B30;
-          box-shadow: 0 0 0 3px rgba(255,59,48,0.08);
-        }
-
-        /* ── Select arrow ── */
-        .select-wrap { position: relative; }
-        .select-arrow {
-          position: absolute;
-          right: 14px;
-          top: 50%;
-          transform: translateY(-50%);
-          pointer-events: none;
-          color: #B0A89E;
-        }
-
-        .field-select { padding-right: 40px; cursor: pointer; }
-        .field-select option[value=""] { color: #B0A89E; }
-
-        /* ── Error message ── */
-        .field-error {
-          font-size: 12px;
-          color: #FF3B30;
-          font-weight: 500;
-          margin-top: -0.2rem;
-        }
-
-        /* ── Bio counter ── */
-        .bio-footer {
-          display: flex;
-          justify-content: flex-end;
-          margin-top: 0.3rem;
-        }
-
-        .bio-counter {
-          font-size: 11.5px;
-          font-weight: 600;
-          color: #B0A89E;
-        }
-
-        .bio-counter.warn { color: #FF6B4D; }
-        .bio-counter.over { color: #FF3B30; }
-
-        /* ── Submit button ── */
-        .btn-next {
-          width: 100%;
-          background: linear-gradient(90deg, #FF6B4D, #FFB347);
-          color: white;
-          border: none;
-          padding: 15px 28px;
-          border-radius: 50px;
-          font-size: 15px;
-          font-weight: 700;
-          cursor: pointer;
-          font-family: 'DM Sans', sans-serif;
-          letter-spacing: -0.01em;
-          transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
-          box-shadow: 0 4px 20px rgba(255,107,77,0.28);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          margin-top: 0.5rem;
-        }
-
-        .btn-next:hover:not(:disabled) {
-          transform: translateY(-1px);
-          box-shadow: 0 6px 24px rgba(255,107,77,0.36);
-        }
-
-        .btn-next:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-
-        .spinner {
-          width: 16px;
-          height: 16px;
-          border: 2px solid rgba(255,255,255,0.4);
-          border-top-color: white;
-          border-radius: 50%;
-          animation: spin 0.7s linear infinite;
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* ─────────────────────────────────────
-           Mascot intro — normal document flow, centered.
-           Layout: speech bubble on top (with a tail
-           pointing down), mascot centered directly beneath
-           the tail, controls below the mascot.
-        ───────────────────────────────────── */
-
-        .mascot-block {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          width: 100%;
-          margin-top: 2rem;
-          margin-bottom: 1.75rem;
-          animation: mascotBlockIn 0.45s ease both;
-        }
-
-        .mascot-block.mascot-closing {
-          animation: mascotBlockOut 0.38s ease forwards;
-        }
-
-        @keyframes mascotBlockIn {
-          from { opacity: 0; transform: translateY(-10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes mascotBlockOut {
-          to { opacity: 0; transform: translateY(-10px); }
-        }
-
-        /* ── Speech bubble ── */
-        .mascot-bubble-wrap {
-          position: relative;
-          max-width: 320px;
-          margin-bottom: 0.5rem;
-          animation: mascotTextIn 0.4s ease both;
-        }
-
-        .mascot-bubble {
-          position: relative;
-          background: #FFFFFF;
-          border-radius: 20px;
-          padding: 1.1rem 1.4rem;
-          box-shadow: 0 2px 20px rgba(0,0,0,0.07);
-          text-align: center;
-        }
-
-        /* tail: a rotated square clipped to a triangle,
-           sitting on the bubble's bottom edge and pointing
-           straight down at the mascot's head */
-        .mascot-bubble::after {
-          content: "";
-          position: absolute;
-          left: 50%;
-          bottom: -9px;
-          transform: translateX(-50%);
-          width: 18px;
-          height: 10px;
-          background: #FFFFFF;
-          clip-path: polygon(50% 100%, 0 0, 100% 0);
-          filter: drop-shadow(0 3px 2px rgba(0,0,0,0.04));
-        }
-
-        .mascot-title {
-          font-size: 15.5px;
-          font-weight: 700;
-          color: #1A1A1A;
-          letter-spacing: -0.01em;
-          margin-bottom: 4px;
-        }
-
-        .mascot-message {
-          font-size: 13px;
-          font-weight: 500;
-          color: #5B564F;
-          line-height: 1.5;
-        }
-
-        @keyframes mascotTextIn {
-          from { opacity: 0; transform: translateY(4px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* image stage: fixed box so phases don't jump around,
-           centered under the bubble's tail. No box/background
-           of any kind behind the art — every phase PNG should
-           be exported transparent like the first one. */
-        .mascot-image-stage {
-          position: relative;
-          width: 220px;
-          height: 220px;
-          background: transparent;
-          margin-top: 0.25rem;
-        }
-
-        .mascot-image-stage img,
-        .mascot-image-stage .mascot-fallback {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          background: transparent;
-        }
-
-        .mascot-image-stage img {
-          /* contain (not cover) so the PNG is never cropped */
-          object-fit: contain;
-          display: block;
-          animation: mascotCrossfade 0.5s cubic-bezier(0.34, 1.15, 0.4, 1) both;
-        }
-
-        .mascot-fallback {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 84px;
-          animation: mascotCrossfade 0.5s cubic-bezier(0.34, 1.15, 0.4, 1) both;
-        }
-
-        @keyframes mascotCrossfade {
-          from { opacity: 0; transform: scale(0.92); }
-          to { opacity: 1; transform: scale(1); }
-        }
-
-        /* control bar: progress + skip + next */
-        .mascot-controls {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 16px;
-          margin-top: 0.5rem;
-        }
-
-        .mascot-dots {
-          display: flex;
-          gap: 6px;
-        }
-
-        .mascot-dot {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: #E8E4DF;
-          transition: width 0.35s ease, background 0.35s ease;
-        }
-
-        .mascot-dot.active {
-          width: 18px;
-          background: linear-gradient(90deg, #FF6B4D, #FFB347);
-        }
-
-        .mascot-actions {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-          margin-left: 8px;
-        }
-
-        .mascot-skip {
-          background: none;
-          border: none;
-          font-family: 'DM Sans', sans-serif;
-          font-size: 12.5px;
-          font-weight: 600;
-          color: #B0A89E;
-          cursor: pointer;
-          padding: 6px 4px;
-          transition: color 0.15s;
-        }
-
-        .mascot-skip:hover { color: #5B564F; }
-
-        .mascot-next {
-          background: linear-gradient(90deg, #FF6B4D, #FFB347);
-          color: white;
-          border: none;
-          font-family: 'DM Sans', sans-serif;
-          font-size: 12.5px;
-          font-weight: 700;
-          padding: 9px 18px;
-          border-radius: 50px;
-          cursor: pointer;
-          box-shadow: 0 4px 14px rgba(255,107,77,0.30);
-          transition: transform 0.15s, box-shadow 0.15s;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-        }
-
-        .mascot-next:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 6px 18px rgba(255,107,77,0.38);
-        }
-
-        @media (max-width: 480px) {
-          .mascot-block { margin-top: 1rem; }
-          .mascot-image-stage { width: 170px; height: 170px; }
-          .mascot-bubble-wrap { max-width: 260px; }
-          .mascot-message { font-size: 12.5px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .mascot-block { animation: none; }
-          .mascot-image-stage img,
-          .mascot-fallback,
-          .mascot-bubble-wrap { animation: none; }
+        @media (max-width: 380px) {
+          .ob-title { font-size: 24px; }
+          .ob-av-row { gap: 14px; }
+          .ob-av { width: 68px; height: 68px; }
+          .ob-m-stage { width: 150px; height: 150px; }
+          .ob-m-controls { gap: 12px; }
         }
       `}</style>
 
-      <div className="page-wrap">
-        <div className="card-stage">
+      <div className="ob">
+        <div className="ob-stage">
 
           {mascotOpen && (
-            <div className={`mascot-block${mascotClosing ? " mascot-closing" : ""}`}>
-              <div className="mascot-bubble-wrap" key={`bubble-${mascotStep}`}>
-                <div className="mascot-bubble">
-                  <div className="mascot-title">{phase.title}</div>
-                  <div className="mascot-message">{phase.message}</div>
+            <div className={`ob-mascot${mascotClosing ? " is-closing" : ""}`}>
+              <div className="ob-m-bubble-wrap" key={`bubble-${mascotStep}`}>
+                <div className="ob-m-bubble">
+                  <div className="ob-m-title">{phase.title}</div>
+                  <div className="ob-m-msg">{phase.message}</div>
                 </div>
               </div>
 
-              <div className="mascot-image-stage">
+              <div className="ob-m-stage">
                 {!mascotImgFailed[mascotStep] ? (
                   <img
                     key={mascotStep}
@@ -757,28 +537,28 @@ export default function OnboardingProfilePage() {
                     }
                   />
                 ) : (
-                  <span key={mascotStep} className="mascot-fallback">
+                  <span key={mascotStep} className="ob-m-fallback">
                     {phase.fallback}
                   </span>
                 )}
               </div>
 
-              <div className="mascot-controls">
-                <div className="mascot-dots">
+              <div className="ob-m-controls">
+                <div className="ob-m-dots">
                   {MASCOT_PHASES.map((_, i) => (
                     <span
                       key={i}
-                      className={`mascot-dot${i === mascotStep ? " active" : ""}`}
+                      className={`ob-m-dot${i === mascotStep ? " active" : ""}`}
                     />
                   ))}
                 </div>
-                <div className="mascot-actions">
-                  <button type="button" className="mascot-skip" onClick={handleMascotSkip}>
+                <div className="ob-m-actions">
+                  <button type="button" className="ob-m-skip" onClick={handleMascotSkip}>
                     Skip
                   </button>
-                  <button type="button" className="mascot-next" onClick={handleMascotNext}>
+                  <button type="button" className="ob-m-next" onClick={handleMascotNext}>
                     {isLastMascotPhase ? "Let's go" : "Next"}
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
                   </button>
@@ -787,35 +567,35 @@ export default function OnboardingProfilePage() {
             </div>
           )}
 
-          <div className={`card${mascotOpen ? " card-blurred" : ""}`}>
-            <Link href="/" className="logo">Antyl</Link>
+          <div className={`an-card ob-card${mascotOpen ? " is-blurred" : ""}`}>
+            <Link href="/" className="ob-logo">Antyl</Link>
 
             {/* ── Stepper ── */}
             <OnboardingStepper currentStep={1} steps={ONBOARDING_STEPS} />
 
-            <h1 className="card-title">Set up your profile</h1>
-            <p className="card-sub">Tell companies a little about yourself</p>
+            <h1 className="ob-title">Set up your profile</h1>
+            <p className="ob-sub">Tell companies a little about yourself</p>
 
             {/* Avatar upload */}
-            <div className="avatar-row">
-              <div className="avatar-circle" onClick={handlePhotoClick}>
+            <div className="ob-av-row">
+              <div className="ob-av" onClick={handlePhotoClick}>
                 {avatarPreview ? (
                   <img src={avatarPreview} alt="Profile photo" />
                 ) : (
-                  <svg className="avatar-placeholder" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="ob-av-ph" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
                   </svg>
                 )}
                 {avatarUploading && (
-                  <div className="avatar-spinner">
-                    <span className="spinner" style={{ borderTopColor: "#FF6B4D", borderColor: "rgba(255,107,77,0.25)" }} />
+                  <div className="ob-av-busy">
+                    <span className="ob-spin" style={{ color: "#1A1A1A" }} />
                   </div>
                 )}
               </div>
-              <div className="avatar-meta">
-                <span className="avatar-label">Profile photo</span>
-                <span className={`avatar-hint${avatarError ? " error" : ""}`}>
+              <div className="ob-av-meta">
+                <span className="ob-av-label">Profile photo</span>
+                <span className={`ob-av-hint${avatarError ? " is-error" : ""}`}>
                   {avatarError || "JPEG, PNG, or WEBP · up to 200kb"}
                 </span>
               </div>
@@ -831,12 +611,12 @@ export default function OnboardingProfilePage() {
             <form onSubmit={handleSubmit} noValidate>
 
               {/* Name */}
-              <div className="field">
-                <label className="field-label" htmlFor="name">Full name</label>
+              <div className="ob-field">
+                <label className="ob-label" htmlFor="name">Full name</label>
                 <input
                   id="name"
                   name="name"
-                  className={`field-input${errors.name ? " error" : ""}`}
+                  className={`ob-input${errors.name ? " is-error" : ""}`}
                   type="text"
                   placeholder="Vanshika Singh"
                   value={form.name}
@@ -844,17 +624,17 @@ export default function OnboardingProfilePage() {
                   onBlur={() => handleBlur("name")}
                   autoComplete="name"
                 />
-                {errors.name && <span className="field-error">{errors.name}</span>}
+                {errors.name && <span className="ob-error">{errors.name}</span>}
               </div>
 
               {/* City */}
-              <div className="field">
-                <label className="field-label" htmlFor="city">City</label>
-                <div className="select-wrap">
+              <div className="ob-field">
+                <label className="ob-label" htmlFor="city">City</label>
+                <div className="ob-select-wrap">
                   <select
                     id="city"
                     name="city"
-                    className={`field-select${errors.city ? " error" : ""}`}
+                    className={`ob-select${errors.city ? " is-error" : ""}`}
                     value={form.city}
                     onChange={handleChange}
                     onBlur={() => handleBlur("city")}
@@ -864,22 +644,22 @@ export default function OnboardingProfilePage() {
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
-                  <span className="select-arrow">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <span className="ob-select-arrow">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </span>
                 </div>
-                {errors.city && <span className="field-error">{errors.city}</span>}
+                {errors.city && <span className="ob-error">{errors.city}</span>}
               </div>
 
               {/* Current Role */}
-              <div className="field">
-                <label className="field-label" htmlFor="currentRole">Current role</label>
+              <div className="ob-field">
+                <label className="ob-label" htmlFor="currentRole">Current role</label>
                 <input
                   id="currentRole"
                   name="currentRole"
-                  className={`field-input${errors.currentRole ? " error" : ""}`}
+                  className={`ob-input${errors.currentRole ? " is-error" : ""}`}
                   type="text"
                   placeholder="e.g. Frontend Engineer, Fullstack Dev"
                   value={form.currentRole}
@@ -887,27 +667,27 @@ export default function OnboardingProfilePage() {
                   onBlur={() => handleBlur("currentRole")}
                 />
                 {errors.currentRole && (
-                  <span className="field-error">{errors.currentRole}</span>
+                  <span className="ob-error">{errors.currentRole}</span>
                 )}
               </div>
 
               {/* Bio */}
-              <div className="field">
-                <label className="field-label" htmlFor="bio">
-                  Bio <span style={{ color: "#B0A89E", fontWeight: 400 }}></span>
+              <div className="ob-field">
+                <label className="ob-label" htmlFor="bio">
+                  Bio <span style={{ color: "#6B6560", fontWeight: 400 }}></span>
                 </label>
                 <textarea
                   id="bio"
                   name="bio"
-                  className={`field-textarea${errors.bio ? " error" : ""}`}
+                  className={`ob-textarea${errors.bio ? " is-error" : ""}`}
                   placeholder="A short intro — what you build, what you care about…"
                   value={form.bio}
                   onChange={handleChange}
                   onBlur={() => handleBlur("bio")}
                 />
-                <div className="bio-footer">
+                <div className="ob-bio-foot">
                   <span
-                    className={`bio-counter${
+                    className={`ob-bio-count${
                       bioRemaining < 0
                         ? " over"
                         : bioRemaining <= 20
@@ -920,20 +700,20 @@ export default function OnboardingProfilePage() {
                       : `${bioRemaining} left`}
                   </span>
                 </div>
-                {errors.bio && <span className="field-error">{errors.bio}</span>}
+                {errors.bio && <span className="ob-error">{errors.bio}</span>}
               </div>
 
               <button
                 type="submit"
-                className="btn-next"
+                className="an-btn an-btn-primary ob-next"
                 disabled={loading}
               >
                 {loading ? (
-                  <span className="spinner" />
+                  <span className="ob-spin" />
                 ) : (
                   <>
                     Next step
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
                   </>

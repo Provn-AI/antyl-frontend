@@ -50,8 +50,6 @@ interface JobForm {
 
 const DRAFT_KEY = "antyl_new_job_draft";
 
-const GRADIENT = "linear-gradient(90deg, #F2754A 0%, #F8B36B 100%)";
-
 const RUPEES_PER_LPA = 100000;
 
 function lpaToRupees(lpa: number): number {
@@ -83,18 +81,18 @@ const EMPTY_FORM: JobForm = {
 };
 
 const inputClass =
-  "w-full border border-gray-200 bg-white rounded-full px-5 py-3 text-gray-800 placeholder:text-gray-300 focus:outline-none focus:border-[#F2754A] focus:ring-4 focus:ring-orange-100 transition";
+  "nj-input";
 
 // The description field is a bordered box that also holds the checklist row,
 // so the border/focus styles live on the wrapper and the textarea itself is bare.
 const descriptionBoxClass =
-  "w-full border border-gray-200 bg-white rounded-2xl transition focus-within:border-[#F2754A] focus-within:ring-4 focus-within:ring-orange-100";
+  "nj-desc";
 
 const descriptionTextareaClass =
-  "block w-full bg-transparent px-5 pt-3 pb-2 min-h-[140px] text-gray-800 placeholder:text-gray-300 focus:outline-none resize-none rounded-2xl";
+  "nj-desc-ta";
 
 const summaryTextareaClass =
-  "w-full border border-gray-200 bg-white rounded-2xl px-5 py-3 min-h-[110px] text-gray-800 placeholder:text-gray-300 focus:outline-none focus:border-[#F2754A] focus:ring-4 focus:ring-orange-100 transition resize-none";
+  "nj-input nj-ta";
 
 function mapExperienceLevel(years: number): string {
   if (years <= 1) return "entry";
@@ -202,27 +200,27 @@ function DetectionChecklist({ detected }: { detected: DetectedFields }) {
   return (
     <ul
       aria-label="Details covered in this job"
-      className="flex flex-wrap gap-x-4 gap-y-2 px-5 pb-4 pt-1"
+      className="nj-chks"
     >
       {CHECKLIST.map(({ key, label }) => {
         const done = detected[key];
         return (
           <li
             key={key}
-            className={`flex items-center gap-1.5 text-xs sm:text-sm font-semibold transition-colors ${
-              done ? "text-gray-800" : "text-gray-300"
+            className={`nj-chk${
+              done ? " is-done" : ""
             }`}
           >
             {done ? (
-              <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" aria-hidden />
+              <CheckCircle2 size={16} strokeWidth={2.4} aria-hidden />
             ) : (
               <span
                 aria-hidden
-                className="w-4 h-4 rounded-full border-[1.5px] border-dashed border-gray-300 flex-shrink-0"
+                className="nj-chk-dot"
               />
             )}
             {label}
-            <span className="sr-only">{done ? " covered" : " not covered yet"}</span>
+            <span className="nj-sr">{done ? " covered" : " not covered yet"}</span>
           </li>
         );
       })}
@@ -244,14 +242,14 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-6 sm:p-7">
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center flex-shrink-0">
-          <Icon className="w-4 h-4 text-[#F2754A]" />
+    <div className="an-card nj-sec">
+      <div className="nj-sec-head">
+        <div className="nj-sec-ico">
+          <Icon size={19} strokeWidth={2.2} />
         </div>
-        <div className="min-w-0">
-          <h2 className="font-bold text-gray-900 text-sm">{title}</h2>
-          {subtitle && <p className="text-xs text-gray-400 truncate">{subtitle}</p>}
+        <div className="nj-sec-txt">
+          <h2 className="nj-sec-title">{title}</h2>
+          {subtitle && <p className="nj-sec-sub">{subtitle}</p>}
         </div>
       </div>
       {children}
@@ -260,15 +258,15 @@ function SectionCard({
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <label className="block text-sm font-bold text-gray-900 mb-2">{children}</label>;
+  return <label className="nj-label">{children}</label>;
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-gray-400 mt-2 px-1">{children}</p>;
+  return <p className="nj-hint">{children}</p>;
 }
 
 function FieldError({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-red-500 font-semibold mt-1.5 px-1">{children}</p>;
+  return <p className="nj-err">{children}</p>;
 }
 
 function PreviewModal({
@@ -292,42 +290,38 @@ function PreviewModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,0.35)", backdropFilter: "blur(2px)" }}
+      className="nj-modal"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-[28px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+        className="nj-sheet nj-pv"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 p-6 pb-0">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-orange-50 flex items-center justify-center flex-shrink-0">
-              <Briefcase className="w-5 h-5 text-[#F2754A]" />
+        <div className="nj-pv-head">
+          <div className="nj-pv-head-l">
+            <div className="nj-pv-ico">
+              <Briefcase size={22} strokeWidth={2.2} />
             </div>
-            <div className="min-w-0">
-              <h2
-                className="text-xl sm:text-2xl font-bold text-gray-900"
-                style={{ fontFamily: "var(--font-fraunces, serif)" }}
-              >
+            <div className="nj-pv-head-txt">
+              <h2 className="nj-pv-title">
                 {form.title || "Untitled role"}
               </h2>
-              <div className="flex flex-wrap items-center gap-2 mt-2">
+              <div className="nj-pv-tags">
                 {(form.location || form.is_remote) && (
-                  <span className="flex items-center gap-1 text-sm text-gray-500">
-                    <MapPin className="w-3.5 h-3.5" />
+                  <span className="nj-pv-loc">
+                    <MapPin size={16} strokeWidth={2.2} />
                     {form.is_remote ? "Remote" : form.location}
                   </span>
                 )}
                 {form.is_remote && (
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600">
+                  <span className="nj-tag is-blue">
                     Remote
                   </span>
                 )}
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-orange-50 text-[#F2754A] capitalize">
+                <span className="nj-tag nj-cap">
                   {form.job_type.replace(/_/g, " ")}
                 </span>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 capitalize">
+                <span className="nj-tag nj-cap">
                   {form.experience_level}
                 </span>
               </div>
@@ -338,30 +332,30 @@ function PreviewModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors flex-shrink-0"
+            className="nj-x"
           >
-            <X className="w-5 h-5" />
+            <X size={18} strokeWidth={2.4} />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-gray-700">
-            <div className="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center">
-              <IndianRupee className="w-4 h-4 text-[#F2754A]" />
+        <div className="nj-pv-body">
+          <div className="nj-pv-salary">
+            <div className="nj-pv-rs">
+              <IndianRupee size={18} strokeWidth={2.4} />
             </div>
-            <span className="tabular-nums">
+            <span className="nj-num">
               {rupeesToLpaString(form.salary_min) || "0"} –{" "}
               {rupeesToLpaString(form.salary_max) || "0"} LPA
             </span>
-            <span className="font-normal text-gray-400">/ year</span>
+            <span className="nj-pv-per">/ year</span>
           </div>
 
           {form.description && (
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+              <p className="nj-pv-lbl">
                 Description
               </p>
-              <p className="text-sm text-gray-600 whitespace-pre-line leading-relaxed">
+              <p className="nj-pv-desc">
                 {form.description}
               </p>
             </div>
@@ -369,14 +363,13 @@ function PreviewModal({
 
           {techTags.length > 0 && (
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+              <p className="nj-pv-lbl">
                 Tech Stack
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="nj-pv-tech">
                 {techTags.map((tech) => (
                   <span
                     key={tech}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#FAF6F0] text-gray-700 border border-gray-100"
                   >
                     {tech}
                   </span>
@@ -386,28 +379,25 @@ function PreviewModal({
           )}
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+            <p className="nj-pv-lbl">
               Antyl Score Range
             </p>
-            <span
-              className="inline-block text-sm font-bold px-3 py-1.5 rounded-full text-white tabular-nums"
-              style={{ background: GRADIENT }}
-            >
+            <span className="nj-pv-score">
               {form.min_score} – {form.max_score}
             </span>
           </div>
 
           {(form.min_experience_years > 0 || form.max_experience_years > 0) && (
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Briefcase className="w-4 h-4" />
+            <div className="nj-pv-row">
+              <Briefcase size={17} strokeWidth={2.2} />
               {form.min_experience_years}–{form.max_experience_years} years ·{" "}
-              <span className="capitalize">{form.experience_level} level</span>
+              <span className="nj-cap">{form.experience_level} level</span>
             </div>
           )}
 
           {form.max_notice_period_days > 0 && (
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <Clock3 className="w-4 h-4" />
+            <div className="nj-pv-row">
+              <Clock3 size={17} strokeWidth={2.2} />
               Needs to join within {form.max_notice_period_days} day
               {form.max_notice_period_days !== 1 ? "s" : ""}
             </div>
@@ -416,7 +406,7 @@ function PreviewModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-sm font-semibold px-5 py-2.5 rounded-full text-gray-500 border border-gray-200 hover:border-gray-300 transition-colors"
+            className="nj-pv-close"
           >
             Close
           </button>
@@ -776,35 +766,449 @@ export default function NewJobPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF6F0] px-4 sm:px-6 py-8 sm:py-10">
-      <div className="w-full max-w-3xl mx-auto">
+    <div className="nj">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap');
+
+        /* ================= ANTYL UI KIT v2 (OpenRewards app style) — the same block in every page ================= */
+        :root {
+          --coral: #FF6B4D;
+          --coral-d: #E5542F;
+          --amber: #FFB347;
+          --lemon: #FFD84D;
+          --pink: #FF7A8A;
+          --cream: #FFF6EE;
+          --beige: #FDE9D2;
+          --page: #FFF8ED;
+          --ink: #1A1A1A;
+          --white: #FFFFFF;
+          --gray1: #F8F5F0;
+          --gray2: #E8E4DF;
+          --gray3: #B0A89E;
+          --gray4: #6B6560;
+          --grad: linear-gradient(135deg, #FF6B4D, #FFB347, #FFD84D);
+          --grad-90: linear-gradient(90deg, #FF6B4D, #FFB347);
+          --font: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+          --disp: var(--font);
+          --sh-0: 0 1px 2px rgba(17, 17, 26, .06), 0 0 0 1px rgba(17, 17, 26, .05);
+          --sh-1: 0 1px 3px rgba(17, 17, 26, .06), 0 12px 26px -14px rgba(17, 17, 26, .3);
+          --sh-2: 0 2px 6px rgba(17, 17, 26, .08), 0 28px 56px -22px rgba(17, 17, 26, .38);
+          --ease: cubic-bezier(.22, 1, .36, 1);
+          --r-card: 24px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
+        body { font-family: var(--font); font-size: 17px; line-height: 1.55; background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        img, svg { max-width: 100%; }
+        button { font: inherit; color: inherit; }
+        a:focus-visible, button:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 12px; }
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+          *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+        }
+
+        .an-wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+        /* App body: a white sheet with rounded top corners, sliding over the hero */
+        .an-body { position: relative; z-index: 2; background: #fff; border-radius: 36px 36px 0 0; margin-top: -36px; padding-top: 12px; }
+        .an-sec { padding: 40px 0; }
+
+        /* Section header (OpenRewards: title + grey subtitle) */
+        .an-sh { margin-bottom: 20px; max-width: 720px; }
+        .an-sh-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--coral-d); margin-bottom: 6px; }
+        .an-sh h2 { font-family: var(--font); font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+        .an-sh h2 em { font-style: normal; color: var(--coral); }
+        .an-sh p { font-size: 16.5px; color: var(--gray4); margin-top: 6px; line-height: 1.5; }
+
+        .an-card { background: #fff; border-radius: var(--r-card); box-shadow: var(--sh-1); }
+
+        .an-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer;
+          font-family: var(--font); font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1; text-decoration: none; white-space: nowrap;
+          transition: transform .18s var(--ease), box-shadow .2s, background .2s; }
+        .an-btn:active { transform: scale(.97); }
+        .an-btn-primary { background: var(--coral); color: #fff; box-shadow: 0 10px 22px -10px rgba(229,84,47,.8); }
+        .an-btn-primary:hover { background: var(--coral-d); }
+        .an-btn-outline { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--gray2); }
+        .an-btn-outline:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+        .an-btn-white { background: #fff; color: var(--ink); box-shadow: 0 8px 20px -10px rgba(0,0,0,.35); }
+        .an-btn-sm { height: 42px; padding: 0 18px; font-size: 14.5px; }
+
+        .an-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2); font-size: 15px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+        .an-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .an-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+        .an-tier { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; background: var(--grad-90); color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+        /* Horizontal rail (swipe on phones) */
+        .an-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -28px; padding: 4px 28px 18px; }
+        .an-rail::-webkit-scrollbar { display: none; }
+        .an-rail > * { scroll-snap-align: start; flex-shrink: 0; }
+
+        .an-reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s var(--ease), transform .55s var(--ease); }
+        .an-reveal.is-in { opacity: 1; transform: none; }
+
+        /* App bar */
+        .an-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 68px; display: flex; align-items: center; transition: background .25s, box-shadow .25s; }
+        .an-bar.is-scrolled { background: rgba(255, 255, 255, .9); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); box-shadow: 0 1px 0 rgba(17,17,26,.07); }
+        .an-bar-in { display: flex; align-items: center; gap: 12px; }
+        .an-logo { display: flex; align-items: center; flex-shrink: 0; }
+        .an-bar-links { display: flex; align-items: center; gap: 4px; margin-left: 20px; }
+        .an-bar-link { height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; opacity: .78; transition: background .2s, opacity .2s; }
+        .an-bar-link:hover { opacity: 1; background: rgba(17,17,26,.06); }
+        .an-bar-act { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .an-bar-login { height: 42px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--ink); text-decoration: none; }
+        .an-bar-login:hover { background: rgba(17,17,26,.06); }
+        .an-burger { display: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--sh-0); align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .an-burger span, .an-burger span::before, .an-burger span::after { display: block; width: 17px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .25s var(--ease), background .2s; }
+        .an-burger span { position: relative; }
+        .an-burger span::before, .an-burger span::after { content: ''; position: absolute; left: 0; }
+        .an-burger span::before { top: -6px; }
+        .an-burger span::after { top: 6px; }
+        .an-burger.open span { background: transparent; }
+        .an-burger.open span::before { transform: translateY(6px) rotate(45deg); }
+        .an-burger.open span::after { transform: translateY(-6px) rotate(-45deg); }
+        .an-menu { position: fixed; top: 76px; left: 12px; right: 12px; z-index: 99; background: #fff; border-radius: 24px; box-shadow: var(--sh-2); padding: 8px;
+          transform: translateY(-8px) scale(.98); transform-origin: top center; opacity: 0; pointer-events: none; transition: transform .25s var(--ease), opacity .2s; }
+        .an-menu.open { transform: none; opacity: 1; pointer-events: auto; }
+        .an-menu-link { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 14px; border-radius: 14px; font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; }
+        .an-menu-link + .an-menu-link { box-shadow: 0 -1px 0 var(--gray1); }
+        .an-menu-link svg { color: var(--gray3); }
+        .an-menu-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 2px 2px; }
+        .an-menu-act .an-btn { width: 100%; }
+
+        /* Footer */
+        .an-foot { padding: 24px 0 40px; }
+        .an-foot-grid { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: 32px; padding-top: 36px; border-top: 1px solid var(--gray2); }
+        .an-foot-desc { font-size: 15.5px; color: var(--gray4); line-height: 1.6; max-width: 320px; margin-top: 14px; }
+        .an-foot-title { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gray4); margin-bottom: 14px; }
+        .an-foot-links { display: flex; flex-direction: column; gap: 10px; }
+        .an-foot-link { font-size: 15.5px; font-weight: 500; color: var(--ink); text-decoration: none; width: fit-content; }
+        a.an-foot-link:hover { color: var(--coral-d); }
+        .an-foot-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--gray2); font-size: 14px; color: var(--gray4); }
+        .an-foot-bottom nav { display: flex; gap: 20px; }
+        .an-foot-bottom a { color: var(--gray4); text-decoration: none; }
+        .an-foot-bottom a:hover { color: var(--ink); }
+
+        @media (max-width: 900px) {
+          .an-bar-links { display: none; }
+          .an-burger { display: inline-flex; }
+          .an-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .an-foot-grid > :first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 640px) {
+          body { font-size: 16px; }
+          .an-wrap { padding: 0 18px; }
+          .an-rail { margin: 0 -18px; padding: 4px 18px 16px; gap: 12px; }
+          .an-body { border-radius: 28px 28px 0 0; margin-top: -28px; padding-top: 6px; }
+          .an-sec { padding: 28px 0; }
+          .an-sh { margin-bottom: 16px; }
+          .an-sh-tag { font-size: 12px; }
+          .an-sh h2 { font-size: 22px; }
+          .an-sh p { font-size: 15.5px; }
+          .an-bar { height: 62px; }
+          .an-menu { top: 68px; }
+          .an-bar-login { display: none; }
+          .an-btn { height: 50px; }
+          .an-foot { padding: 16px 0 32px; }
+          .an-foot-bottom { flex-direction: column; align-items: flex-start; }
+        }
+        /* ================= END ANTYL UI KIT ================= */
+
+        /* ================= THIS PAGE: create job ================= */
+        /* One font for every bit of this page, even if a global stylesheet sets another */
+        .nj, .nj * { font-family: var(--font); }
+
+        .nj { min-height: 100vh; min-height: 100dvh; width: 100%; padding: 40px 24px 72px; background: var(--gray1); }
+        .nj-col { width: 100%; max-width: 768px; margin: 0 auto; }
+        .nj-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+        /* Header */
+        .nj-head { display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; margin-bottom: 20px; animation: njIn .45s var(--ease) backwards; }
+        .nj-head-txt { min-width: 0; }
+        .nj-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .nj-title { font-size: 32px; font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+        .nj-draft { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: #E7F8F0; color: #047857; font-size: 12.5px; font-weight: 800;
+          animation: njPop .4s cubic-bezier(.34, 1.56, .64, 1); }
+        .nj-sub { max-width: 520px; margin-top: 6px; font-size: 16px; color: var(--gray4); line-height: 1.5; }
+        .nj-head-acts { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .nj-discard { height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--sh-0); font-size: 14.5px; font-weight: 700; color: var(--ink);
+          white-space: nowrap; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s, transform .15s var(--ease); animation: njFade .3s ease; }
+        .nj-discard:hover { background: #FCEDEA; color: #C2412D; box-shadow: none; }
+        .nj-discard:active { transform: scale(.97); }
+
+        /* Credits */
+        .nj-credits { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 14px 14px 14px 16px; border-radius: 22px; background: #fff;
+          box-shadow: var(--sh-1); transition: background .3s, box-shadow .3s; animation: njIn .45s var(--ease) .05s backwards; }
+        .nj-credits.is-out { background: #FCEDEA; box-shadow: inset 0 0 0 1px #F6D5CE; }
+        .nj-credits-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .nj-credits-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; background: #FFF0E4; color: var(--coral-d); transition: background .3s, color .3s; }
+        .nj-credits.is-out .nj-credits-ico { background: #F9DAD3; color: #C2412D; }
+        .nj-credits-txt { font-size: 15.5px; font-weight: 600; color: #4A4540; line-height: 1.4; }
+        .nj-credits-num { display: inline-block; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; animation: njPop .45s cubic-bezier(.34, 1.56, .64, 1); }
+        .nj-credits-out { font-weight: 700; color: #C2412D; }
+        .nj-buy { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+          cursor: pointer; transition: background .2s, transform .15s var(--ease); animation: njFade .3s ease; }
+        .nj-buy:hover { background: #333; }
+        .nj-buy:active { transform: scale(.97); }
+
+        /* Banners */
+        .nj-banner { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; padding: 13px 16px; border-radius: 18px; font-size: 15px; font-weight: 600; line-height: 1.45;
+          animation: njDrop .35s var(--ease); }
+        .nj-banner svg { flex-shrink: 0; margin-top: 1px; }
+        .nj-banner.is-ok { background: #E7F8F0; color: #047857; }
+        .nj-banner.is-err { background: #FCEDEA; color: #C2412D; animation: njDrop .35s var(--ease), njShake .42s ease .3s; }
+
+        /* Section cards */
+        .nj-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        .nj-stack > * { animation: njIn .5s var(--ease) backwards; }
+        .nj-stack > :nth-child(1) { animation-delay: .08s; }
+        .nj-stack > :nth-child(2) { animation-delay: .12s; }
+        .nj-stack > :nth-child(3) { animation-delay: .16s; }
+        .nj-stack > :nth-child(4) { animation-delay: .2s; }
+        .nj-stack > :nth-child(5) { animation-delay: .24s; }
+        .nj-sec { min-width: 0; padding: 26px 28px 28px; }
+        .nj-sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+        .nj-sec-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; background: var(--gray1); color: var(--ink); }
+        .nj-sec-txt { min-width: 0; }
+        .nj-sec-title { font-size: 19px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+        .nj-sec-sub { margin-top: 2px; font-size: 14.5px; color: var(--gray4); line-height: 1.4; }
+        .nj-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+        .nj-label { display: block; margin-bottom: 9px; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+        .nj-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; margin-bottom: 9px; }
+        .nj-label-row .nj-label { margin-bottom: 0; }
+        .nj-req { margin-left: 3px; color: var(--coral-d); }
+        .nj-hint { margin-top: 8px; padding: 0 2px; font-size: 14px; color: var(--gray4); line-height: 1.45; }
+        .nj-err { margin-top: 7px; padding: 0 2px; font-size: 14px; font-weight: 600; color: #C2412D; animation: njFade .25s ease; }
+
+        /* Inputs */
+        .nj-input { display: block; width: 100%; height: 52px; padding: 0 16px; border: 0; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2);
+          font-size: 16px; font-weight: 500; color: var(--ink); outline: none; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; transition: box-shadow .2s, background .2s; }
+        .nj-input::placeholder { color: var(--gray4); opacity: .7; font-weight: 400; }
+        .nj-input:hover { box-shadow: inset 0 0 0 1.5px var(--gray3); }
+        .nj-input:focus { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 4px rgba(26,26,26,.07); }
+        .nj-input[type=number] { -moz-appearance: textfield; }
+        .nj-input[type=number]::-webkit-inner-spin-button, .nj-input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        select.nj-input { padding-right: 42px; cursor: pointer;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B6560' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+          background-repeat: no-repeat; background-position: right 16px center; }
+        textarea.nj-ta { height: auto; min-height: 124px; padding: 14px 16px; line-height: 1.55; resize: none; }
+        .nj-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .nj-grid-comp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+        .nj-span2 { grid-column: 1 / -1; }
+
+        /* Auto-fill button */
+        .nj-ai { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink);
+          font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; flex-shrink: 0; cursor: pointer;
+          transition: background .2s, color .2s, box-shadow .2s, transform .15s var(--ease); }
+        .nj-ai svg { flex-shrink: 0; color: var(--coral-d); transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), color .2s; }
+        .nj-ai:hover:not(:disabled) { background: var(--ink); color: #fff; }
+        .nj-ai:hover:not(:disabled) svg { color: var(--amber); transform: rotate(15deg) scale(1.15); }
+        .nj-ai:active:not(:disabled) { transform: scale(.96); }
+        .nj-ai:disabled { box-shadow: inset 0 0 0 1.5px var(--gray2); color: var(--gray4); cursor: not-allowed; }
+        .nj-ai:disabled svg { color: var(--gray3); }
+        .nj-ai-spin { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--gray2); border-top-color: var(--ink); animation: njSpin .8s linear infinite; }
+
+        /* Description box + checklist */
+        .nj-desc { position: relative; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2); transition: box-shadow .2s; }
+        .nj-desc:hover { box-shadow: inset 0 0 0 1.5px var(--gray3); }
+        .nj-desc:focus-within { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 4px rgba(26,26,26,.07); }
+        .nj-desc.is-filling::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+          background: linear-gradient(100deg, transparent 20%, rgba(255,179,71,.16) 45%, rgba(255,107,77,.12) 55%, transparent 80%); background-size: 220% 100%; animation: njShim 1.4s linear infinite; }
+        .nj-desc-ta { display: block; width: 100%; min-height: 150px; padding: 14px 16px 8px; border: 0; background: transparent; font-size: 16px; color: var(--ink); line-height: 1.55;
+          outline: none; resize: none; }
+        .nj-desc-ta::placeholder { color: var(--gray4); opacity: .7; }
+        .nj-chks { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px 12px; list-style: none; }
+        .nj-chk { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 8px; border-radius: 999px; background: var(--gray1); font-size: 13.5px; font-weight: 600;
+          color: var(--gray4); white-space: nowrap; transition: background .25s, color .25s; }
+        .nj-chk svg { flex-shrink: 0; animation: njBounce .45s cubic-bezier(.34, 1.56, .64, 1); }
+        .nj-chk.is-done { background: #E7F8F0; color: #047857; }
+        .nj-chk-dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px dashed var(--gray3); flex-shrink: 0; }
+
+        /* Tech stack autocomplete */
+        .nj-combo { position: relative; }
+        .nj-drop { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20; max-height: 264px; overflow-y: auto; padding: 6px; border-radius: 18px; background: #fff;
+          box-shadow: var(--sh-2), 0 0 0 1px rgba(17,17,26,.05); list-style: none; animation: njDrop .2s var(--ease); }
+        .nj-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 12px; font-size: 15px; cursor: pointer;
+          transition: background .15s; }
+        .nj-opt.on { background: var(--gray1); }
+        .nj-opt-label { min-width: 0; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .nj-opt.on .nj-opt-label { font-weight: 700; }
+        .nj-opt-custom { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--gray4); }
+        .nj-opt-custom svg { flex-shrink: 0; color: var(--coral-d); }
+        .nj-trunc { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .nj-opt-strong { font-weight: 700; color: var(--ink); }
+        .nj-kbd { display: inline-flex; align-items: center; flex-shrink: 0; height: 22px; padding: 0 7px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px var(--gray2), 0 1px 0 var(--gray2);
+          font-size: 11.5px; font-weight: 700; color: var(--gray4); }
+        .nj-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .nj-tag-chip { display: inline-flex; align-items: center; height: 32px; padding: 0 13px; border-radius: 999px; background: var(--gray1); font-size: 14px; font-weight: 600; color: var(--ink);
+          animation: njPop .3s cubic-bezier(.34, 1.56, .64, 1); }
+
+        .nj-maps { display: inline-flex; align-items: center; height: 28px; margin-top: 10px; padding: 0 11px; border-radius: 999px; background: var(--gray1); font-size: 13.5px; font-weight: 700;
+          color: var(--ink); text-transform: capitalize; animation: njPop .3s cubic-bezier(.34, 1.56, .64, 1); }
+
+        /* Remote switch */
+        .nj-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px; padding: 0 16px 0 18px; border: 0; border-radius: 18px;
+          background: var(--gray1); text-align: left; cursor: pointer; transition: background .2s; }
+        .nj-switch:hover { background: #F1EDE6; }
+        .nj-switch-label { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+        .nj-track { width: 50px; height: 30px; padding: 3px; border-radius: 999px; flex-shrink: 0; background: #D6CFC7; transition: background .25s var(--ease); }
+        .nj-track.on { background: var(--ink); }
+        .nj-knob { width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(17,17,26,.25); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+        .nj-track.on .nj-knob { transform: translateX(20px); }
+
+        /* Actions */
+        .nj-actions { padding: 16px; }
+        .nj-actions-row { display: flex; gap: 10px; }
+        .nj-preview-btn { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border: 0; border-radius: 999px; background: var(--gray1);
+          font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; transition: background .2s, transform .15s var(--ease); }
+        .nj-preview-btn svg { flex-shrink: 0; }
+        .nj-preview-btn:hover { background: var(--gray2); }
+        .nj-preview-btn:active { transform: scale(.97); }
+        .nj-submit { flex: 1; min-width: 0; }
+        .nj-submit:disabled, .nj-gen:disabled { background: var(--gray2); color: var(--gray4); box-shadow: none; cursor: not-allowed; transform: none; }
+
+        /* Pop-ups: centred on laptop, bottom sheet on phones */
+        .nj-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(17,17,26,.42);
+          -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: njFade .2s ease; }
+        .nj-sheet { position: relative; width: 100%; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+          border-radius: 30px; background: #fff; box-shadow: var(--sh-2); animation: njPopIn .34s var(--ease); }
+        .nj-x { width: 36px; height: 36px; border: 0; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--gray1); color: var(--ink); cursor: pointer;
+          transition: background .2s, transform .15s var(--ease); }
+        .nj-x:hover { background: var(--gray2); }
+        .nj-x:active { transform: scale(.9); }
+
+        /* Auto-fill pop-up */
+        .nj-af { max-width: 512px; }
+        .nj-af-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 24px 20px 0 24px; }
+        .nj-af-head-l { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+        .nj-af-ico { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; background: var(--grad); color: #fff;
+          box-shadow: 0 8px 18px -8px rgba(229,84,47,.6); animation: njPop .5s cubic-bezier(.34, 1.56, .64, 1) .08s backwards; }
+        .nj-af-ico svg { animation: njTwinkle 2.6s ease-in-out .6s infinite; }
+        .nj-af-title { font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+        .nj-af-sub { margin-top: 4px; font-size: 15px; color: var(--gray4); line-height: 1.5; }
+        .nj-af-role { font-weight: 700; color: var(--ink); }
+        .nj-af-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 24px 22px; }
+        .nj-af-body .nj-err { margin-top: -4px; }
+        .nj-af-acts { display: flex; gap: 10px; padding-top: 4px; }
+        .nj-cancel { flex: 1; min-width: 0; height: 52px; border: 0; border-radius: 999px; background: var(--gray1); font-size: 15.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+          transition: background .2s, transform .15s var(--ease); }
+        .nj-cancel:hover { background: var(--gray2); }
+        .nj-cancel:active { transform: scale(.97); }
+        .nj-gen { flex: 1; min-width: 0; }
+
+        /* Preview pop-up */
+        .nj-pv { max-width: 672px; max-height: 90vh; }
+        .nj-pv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 26px 20px 0 26px; }
+        .nj-pv-head-l { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+        .nj-pv-ico { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; flex-shrink: 0; background: var(--gray1); color: var(--ink);
+          animation: njPop .5s cubic-bezier(.34, 1.56, .64, 1) .06s backwards; }
+        .nj-pv-head-txt { min-width: 0; }
+        .nj-pv-title { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; overflow-wrap: anywhere; }
+        .nj-pv-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+        .nj-pv-loc { display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; font-size: 15px; font-weight: 600; color: var(--gray4); }
+        .nj-pv-loc svg { flex-shrink: 0; }
+        .nj-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--gray1); font-size: 13.5px; font-weight: 700; color: #4A4540; white-space: nowrap; }
+        .nj-tag.is-blue { background: #EAF2FF; color: #2563EB; }
+        .nj-cap { text-transform: capitalize; }
+        .nj-pv-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 22px 26px 26px; }
+        .nj-pv-body > * { animation: njIn .4s var(--ease) backwards; }
+        .nj-pv-body > :nth-child(2) { animation-delay: .04s; }
+        .nj-pv-body > :nth-child(3) { animation-delay: .08s; }
+        .nj-pv-body > :nth-child(4) { animation-delay: .12s; }
+        .nj-pv-body > :nth-child(n+5) { animation-delay: .16s; }
+        .nj-pv-salary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+        .nj-pv-rs { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; background: #E7F8F0; color: #047857; }
+        .nj-num { font-variant-numeric: tabular-nums; }
+        .nj-pv-per { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--gray4); }
+        .nj-pv-lbl { margin-bottom: 10px; font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gray4); }
+        .nj-pv-desc { font-size: 15.5px; color: #4A4540; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+        .nj-pv-tech { display: flex; flex-wrap: wrap; gap: 8px; }
+        .nj-pv-tech span { display: inline-flex; align-items: center; height: 34px; padding: 0 13px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray2);
+          font-size: 14px; font-weight: 600; }
+        .nj-pv-score { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; background: #FFF6EE; box-shadow: inset 0 0 0 1px #FDE3CC;
+          font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .nj-pv-row { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 500; color: #4A4540; }
+        .nj-pv-row svg { flex-shrink: 0; color: var(--gray4); }
+        .nj-pv-close { justify-self: start; height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--gray1); font-size: 15px; font-weight: 700; color: var(--ink); cursor: pointer;
+          transition: background .2s, transform .15s var(--ease); }
+        .nj-pv-close:hover { background: var(--gray2); }
+        .nj-pv-close:active { transform: scale(.97); }
+
+        @keyframes njIn { from { opacity: 0; transform: translateY(12px); } }
+        @keyframes njFade { from { opacity: 0; } }
+        @keyframes njDrop { from { opacity: 0; transform: translateY(-8px); } }
+        @keyframes njPop { from { opacity: 0; transform: scale(.6); } }
+        @keyframes njBounce { 0% { transform: scale(.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        @keyframes njPopIn { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+        @keyframes njSheet { from { transform: translateY(100%); } }
+        @keyframes njSpin { to { transform: rotate(360deg); } }
+        @keyframes njShake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+        @keyframes njShim { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+        @keyframes njTwinkle { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-14deg) scale(1.18); } 90% { transform: rotate(8deg) scale(1.05); } }
+
+        @media (max-width: 640px) {
+          .nj { padding: calc(24px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+          .nj-head { flex-direction: column; align-items: stretch; margin-bottom: 16px; }
+          .nj-head-acts:empty { display: none; }
+          .nj-title { font-size: 28px; }
+          .nj-sub { font-size: 15.5px; }
+          .nj-credits { padding: 12px 12px 12px 14px; border-radius: 20px; }
+          .nj-credits-txt { font-size: 15px; }
+          .nj-sec { padding: 20px 16px 22px; border-radius: 22px; }
+          .nj-sec-head { margin-bottom: 18px; }
+          .nj-sec-ico { width: 40px; height: 40px; border-radius: 13px; }
+          .nj-sec-title { font-size: 18px; }
+          .nj-sec-sub { font-size: 14px; }
+          .nj-fields { gap: 20px; }
+          .nj-actions { padding: 14px; border-radius: 22px; }
+          .nj-actions-row { flex-direction: column-reverse; }
+          .nj-actions-row > * { flex: none; width: 100%; }
+          .nj-modal { align-items: flex-end; padding: 0; }
+          .nj-sheet { max-height: calc(100dvh - 16px - env(safe-area-inset-top)); border-radius: 28px 28px 0 0; animation: njSheet .38s var(--ease); }
+          .nj-af-head, .nj-pv-head { padding: 22px 16px 0 20px; }
+          .nj-af-body { padding: 18px 20px calc(18px + env(safe-area-inset-bottom)); }
+          .nj-pv-body { gap: 20px; padding: 18px 20px calc(20px + env(safe-area-inset-bottom)); }
+          .nj-pv-title { font-size: 22px; }
+          .nj-pv-salary { font-size: 18px; }
+          .nj-pv-close { justify-self: stretch; }
+        }
+        @media (max-width: 380px) {
+          .nj-title { font-size: 25px; }
+          .nj-label-row { flex-wrap: wrap; }
+          .nj-grid-comp { grid-template-columns: minmax(0, 1fr); }
+          .nj-credits { flex-wrap: wrap; }
+          .nj-credits-l { flex: 1 1 200px; }
+          .nj-buy { width: 100%; }
+          .nj-chks { padding: 6px 10px 10px; }
+          .nj-chk { padding: 0 10px 0 7px; font-size: 13px; }
+          .nj-pv-ico { display: none; }
+        }
+      `}</style>
+      <div className="nj-col">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1
-                className="text-2xl sm:text-3xl font-bold text-gray-900"
-                style={{ fontFamily: "var(--font-fraunces, serif)" }}
-              >
+        <div className="nj-head">
+          <div className="nj-head-txt">
+            <div className="nj-title-row">
+              <h1 className="nj-title">
                 Create Job
               </h1>
               {hasDraft && (
-                <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-orange-50 text-[#F2754A]">
+                <span className="nj-draft">
                   Draft saved
                 </span>
               )}
             </div>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="nj-sub">
               Describe the role and set who you want to reach. Each posting uses one credit.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="nj-head-acts">
             {hasDraft && (
               <button
                 type="button"
                 onClick={discardDraft}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 shadow-sm transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+                className="nj-discard"
               >
                 Discard draft
               </button>
@@ -822,28 +1226,24 @@ export default function NewJobPage() {
 
         {/* Credits */}
         <div
-          className={`flex items-center justify-between gap-3 rounded-[20px] px-5 py-4 mb-6 border ${
+          className={`nj-credits${
             outOfCredits
-              ? "bg-red-50 border-red-100"
-              : "bg-white border-gray-100 shadow-sm"
+              ? " is-out"
+              : ""
           }`}
         >
-          <div className="flex items-center gap-3">
-            <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                outOfCredits ? "bg-red-100" : "bg-orange-50"
-              }`}
-            >
-              <Zap className={`w-[18px] h-[18px] ${outOfCredits ? "text-red-500" : "text-[#F2754A]"}`} />
+          <div className="nj-credits-l">
+            <div className="nj-credits-ico">
+              <Zap size={19} strokeWidth={2.3} />
             </div>
-            <p className="text-sm font-semibold text-gray-700">
+            <p className="nj-credits-txt">
               {balanceLoading ? (
                 "Checking your credits…"
               ) : outOfCredits ? (
-                <span className="text-red-600">You are out of job posting credits.</span>
+                <span className="nj-credits-out">You are out of job posting credits.</span>
               ) : (
                 <>
-                  <span className="font-black tabular-nums">{balance}</span> job posting credit
+                  <span className="nj-credits-num">{balance}</span> job posting credit
                   {balance !== 1 ? "s" : ""} remaining
                 </>
               )}
@@ -853,8 +1253,7 @@ export default function NewJobPage() {
             <button
               type="button"
               onClick={() => router.push("/billing")}
-              className="text-xs font-bold px-4 py-2 rounded-full text-white shadow-md shadow-orange-100 transition hover:-translate-y-0.5 flex-shrink-0"
-              style={{ background: GRADIENT }}
+              className="nj-buy"
             >
               Buy credits
             </button>
@@ -863,47 +1262,47 @@ export default function NewJobPage() {
 
         {/* Banners */}
         {success && (
-          <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 rounded-2xl px-5 py-3 mb-6">
-            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+          <div className="nj-banner is-ok">
+            <CheckCircle2 size={18} strokeWidth={2.4} />
             <span>Job created successfully. Redirecting...</span>
           </div>
         )}
 
         {error && (
-          <div className="flex items-center gap-2 text-sm text-red-500 bg-red-50 rounded-2xl px-5 py-3 mb-6">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="nj-banner is-err">
+            <AlertCircle size={18} strokeWidth={2.4} />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="space-y-6">
+        <div className="nj-stack">
           {/* ── Role basics ── */}
           <SectionCard
             title="Role basics"
             subtitle="Start with a title, then let AI help with the rest"
             icon={FileText}
           >
-            <div className="space-y-5">
+            <div className="nj-fields">
               <div data-tour="job-title">
-                <div className="flex items-center justify-between gap-3 mb-2">
-                  <label className="text-sm font-bold text-gray-900">
-                    Job Title<span className="ml-1 text-[#F2754A]">*</span>
+                <div className="nj-label-row">
+                  <label className="nj-label">
+                    Job Title<span className="nj-req">*</span>
                   </label>
                   <button
                     type="button"
                     data-tour="job-autofill"
                     onClick={openAutofillModal}
                     disabled={autofilling || !form.title.trim()}
-                    className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full border border-[#F2754A] text-[#F2754A] hover:bg-orange-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="nj-ai"
                   >
                     {autofilling ? (
                       <>
-                        <span className="animate-spin inline-block w-3 h-3 border-2 border-[#F2754A] border-t-transparent rounded-full" />
+                        <span className="nj-ai-spin" />
                         Filling…
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Sparkles size={15} strokeWidth={2.3} />
                         Auto-fill with AI
                       </>
                     )}
@@ -924,7 +1323,7 @@ export default function NewJobPage() {
                 <Label>Description</Label>
 
                 {/* Bordered box: textarea on top, live checklist underneath */}
-                <div className={descriptionBoxClass}>
+                <div className={`${descriptionBoxClass}${autofilling ? " is-filling" : ""}`}>
                   <textarea
                     className={descriptionTextareaClass}
                     placeholder="Describe the role, responsibilities, and what you're looking for..."
@@ -943,7 +1342,7 @@ export default function NewJobPage() {
                 <Label>Required Tech Stack</Label>
 
                 {/* Input + autocomplete dropdown */}
-                <div ref={techBoxRef} className="relative">
+                <div ref={techBoxRef} className="nj-combo">
                   <input
                     className={inputClass}
                     placeholder="React, Node, Python"
@@ -965,7 +1364,7 @@ export default function NewJobPage() {
                     <ul
                       id="tech-stack-suggestions"
                       role="listbox"
-                      className="absolute left-0 right-0 top-full mt-2 z-20 max-h-64 overflow-y-auto bg-white rounded-2xl border border-gray-100 shadow-lg py-1.5"
+                      className="nj-drop"
                     >
                       {techOptions.map((opt, i) => {
                         const active = i === techActiveIndex;
@@ -980,16 +1379,16 @@ export default function NewJobPage() {
                               pickTechSkill(opt.value);
                             }}
                             onMouseEnter={() => setTechActiveIndex(i)}
-                            className={`flex items-center justify-between gap-3 px-3.5 py-2 mx-1.5 rounded-xl cursor-pointer text-sm transition-colors ${
-                              active ? "bg-orange-50" : "bg-transparent"
+                            className={`nj-opt${
+                              active ? " on" : ""
                             }`}
                           >
                             {opt.custom ? (
-                              <span className="flex items-center gap-2 min-w-0 text-gray-500">
-                                <Plus className="w-3.5 h-3.5 text-[#F2754A] flex-shrink-0" />
-                                <span className="truncate">
+                              <span className="nj-opt-custom">
+                                <Plus size={15} strokeWidth={2.5} />
+                                <span className="nj-trunc">
                                   Use{" "}
-                                  <span className="font-bold text-gray-800">
+                                  <span className="nj-opt-strong">
                                     &ldquo;{opt.label}&rdquo;
                                   </span>{" "}
                                   as typed
@@ -997,15 +1396,13 @@ export default function NewJobPage() {
                               </span>
                             ) : (
                               <span
-                                className={`font-semibold truncate ${
-                                  active ? "text-[#D9582F]" : "text-gray-800"
-                                }`}
+                                className="nj-opt-label"
                               >
                                 {opt.label}
                               </span>
                             )}
                             {active && !opt.custom && (
-                              <span className="text-[10px] font-bold text-[#F2754A]/70 flex-shrink-0">
+                              <span className="nj-kbd">
                                 Enter
                               </span>
                             )}
@@ -1021,11 +1418,11 @@ export default function NewJobPage() {
                   skill with a comma.
                 </Hint>
                 {techTags.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-3">
+                  <div className="nj-tags">
                     {techTags.map((tech) => (
                       <span
                         key={tech}
-                        className="px-3 py-1 bg-orange-50 text-[#F2754A] text-xs font-bold rounded-full"
+                        className="nj-tag-chip"
                       >
                         {tech}
                       </span>
@@ -1042,13 +1439,13 @@ export default function NewJobPage() {
             subtitle="Experience and how soon someone needs to join"
             icon={Clock3}
           >
-            <div className="space-y-5">
+            <div className="nj-fields">
               {/* Experience range — stored as min_experience_years and
                   max_experience_years so the backend/preview can show a
                   real "X–Y years" range instead of a single number. */}
               <div data-tour="job-experience">
                 <Label>Experience Range (years)</Label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="nj-grid2">
                   <input
                     type="number"
                     min={0}
@@ -1115,7 +1512,7 @@ export default function NewJobPage() {
                   />
                 </div>
                 {(minExpInput !== "" || maxExpInput !== "") && (
-                  <p className="text-xs text-[#F2754A] font-bold mt-2 px-1 capitalize">
+                  <p className="nj-maps">
                     Maps to: {form.experience_level} level
                   </p>
                 )}
@@ -1173,9 +1570,9 @@ export default function NewJobPage() {
             subtitle="Job type, salary range and where the role is based"
             icon={IndianRupee}
           >
-            <div className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div className="sm:col-span-2">
+            <div className="nj-fields">
+              <div className="nj-grid-comp">
+                <div className="nj-span2">
                   <Label>Job Type</Label>
                   <select
                     className={inputClass}
@@ -1251,18 +1648,16 @@ export default function NewJobPage() {
                 role="switch"
                 aria-checked={form.is_remote}
                 onClick={() => setForm({ ...form, is_remote: !form.is_remote })}
-                className="flex items-center justify-between w-full rounded-2xl border border-gray-100 bg-[#FAF6F0] px-5 py-4 transition hover:border-gray-200"
+                className="nj-switch"
               >
-                <span className="text-sm font-bold text-gray-900">Remote Position</span>
+                <span className="nj-switch-label">Remote Position</span>
                 <div
-                  className={`w-11 h-6 rounded-full p-0.5 transition-colors ${
-                    form.is_remote ? "bg-[#F2754A]" : "bg-gray-300"
+                  className={`nj-track${
+                    form.is_remote ? " on" : ""
                   }`}
                 >
                   <div
-                    className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
-                      form.is_remote ? "translate-x-5" : "translate-x-0"
-                    }`}
+                    className="nj-knob"
                   />
                 </div>
               </button>
@@ -1286,14 +1681,14 @@ export default function NewJobPage() {
           </SectionCard>
 
           {/* ── Actions ── */}
-          <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm p-5 sm:p-6">
-            <div className="flex flex-col-reverse sm:flex-row gap-3">
+          <div className="an-card nj-actions">
+            <div className="nj-actions-row">
               <button
                 type="button"
                 onClick={() => setShowPreview(true)}
-                className="flex-1 flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-gray-600 border border-gray-200 hover:border-gray-300 transition-colors"
+                className="nj-preview-btn"
               >
-                <Eye className="w-4 h-4" />
+                <Eye size={18} strokeWidth={2.3} />
                 Preview
               </button>
 
@@ -1303,8 +1698,7 @@ export default function NewJobPage() {
                 onClick={handleSubmit}
                 disabled={saving || outOfCredits}
                 title={outOfCredits ? "Buy more credits to post a job" : undefined}
-                className="flex-1 px-6 py-3.5 rounded-full text-sm font-bold text-white shadow-md shadow-orange-100 transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-md"
-                style={{ background: GRADIENT }}
+                className="an-btn an-btn-primary nj-submit"
               >
                 {saving ? "Creating..." : outOfCredits ? "Out of credits" : "Create Job"}
               </button>
@@ -1318,24 +1712,23 @@ export default function NewJobPage() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: "rgba(0,0,0,0.35)", backdropFilter: "blur(2px)" }}
+          className="nj-modal"
           onClick={closeAutofillModal}
         >
           <div
-            className="bg-white rounded-[28px] shadow-2xl w-full max-w-lg"
+            className="nj-sheet nj-af"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 p-6 pb-0">
-              <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-orange-50 flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="w-5 h-5 text-[#F2754A]" />
+            <div className="nj-af-head">
+              <div className="nj-af-head-l">
+                <div className="nj-af-ico">
+                  <Sparkles size={22} strokeWidth={2.2} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900">Tell us a bit more</h2>
-                  <p className="text-sm text-gray-400 mt-0.5">
+                  <h2 className="nj-af-title">Tell us a bit more</h2>
+                  <p className="nj-af-sub">
                     Give a quick 3-4 line summary of the role for{" "}
-                    <span className="font-semibold text-gray-700">
+                    <span className="nj-af-role">
                       {form.title || "this role"}
                     </span>
                     , and AI will fill in the rest.
@@ -1346,13 +1739,13 @@ export default function NewJobPage() {
                 type="button"
                 onClick={closeAutofillModal}
                 aria-label="Close"
-                className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors flex-shrink-0"
+                className="nj-x"
               >
-                <X className="w-5 h-5" />
+                <X size={18} strokeWidth={2.4} />
               </button>
             </div>
 
-            <div className="p-6 space-y-3">
+            <div className="nj-af-body">
               <textarea
                 autoFocus
                 className={summaryTextareaClass}
@@ -1367,11 +1760,11 @@ export default function NewJobPage() {
               />
               {autofillSummaryError && <FieldError>{autofillSummaryError}</FieldError>}
 
-              <div className="flex gap-3 pt-2">
+              <div className="nj-af-acts">
                 <button
                   type="button"
                   onClick={closeAutofillModal}
-                  className="flex-1 px-6 py-3 rounded-full text-sm font-semibold text-gray-500 border border-gray-200 hover:border-gray-300 transition-colors"
+                  className="nj-cancel"
                 >
                   Cancel
                 </button>
@@ -1379,8 +1772,7 @@ export default function NewJobPage() {
                   type="button"
                   onClick={handleAutofill}
                   disabled={autofilling}
-                  className="flex-1 px-6 py-3 rounded-full text-sm font-bold text-white shadow-md shadow-orange-100 transition hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0"
-                  style={{ background: GRADIENT }}
+                  className="an-btn an-btn-primary nj-gen"
                 >
                   {autofilling ? "Filling…" : "Generate"}
                 </button>
