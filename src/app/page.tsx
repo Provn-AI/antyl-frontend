@@ -1414,17 +1414,14 @@ export default function DeveloperLandingPage() {
         .dv-mark { display: block; width: min(100%, 400px); aspect-ratio: 1; margin-left: auto; filter: drop-shadow(0 24px 40px rgba(140,60,20,.3)); }
 
         /* ── Footer ── */
-        .dv-foot2 { padding: 48px 0 28px; background: #fff; }
-        .dv-fn { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
-        .dv-fn-brand { display: flex; align-items: center; gap: 14px; }
-        .dv-fn-brand p { font-size: 16.5px; font-weight: 600; letter-spacing: -.015em; }
-        .dv-fn-links { display: flex; flex-wrap: wrap; gap: 8px; }
-        .dv-fn-links a { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 99px; background: #FFF8ED; box-shadow: inset 0 0 0 1px #F1EBE3;
-          color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; transition: background .2s, color .2s; }
-        .dv-fn-links a:hover { background: var(--ink); color: #fff; }
-        .dv-fn-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 20px; font-size: 14.5px; color: var(--mute); }
-        .dv-fn-bottom a { color: var(--mute); text-decoration: none; }
-        .dv-fn-bottom a:hover { color: var(--coral); }
+        .dv-foot2 { padding: 72px 0 40px; background: #fff; }
+        .dv-fg { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 48px); }
+        .dv-fg p { max-width: 22em; margin-top: 0; color: var(--mute); font-size: 16px; line-height: 1.55; }
+        .dv-fg strong { display: block; margin-bottom: 14px; font-size: 17px; font-weight: 600; }
+        .dv-fg a, .dv-fg span.dv-fa { display: block; width: fit-content; padding: 4px 0; color: var(--ink); font-size: 16.5px; text-decoration: none; }
+        .dv-fg span.dv-fa { color: var(--mute); }
+        .dv-fg a:hover { color: var(--coral); }
+        .dv-fb { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--mute); }
 
         /* ── Reveal ── */
         .dv-rv .dv-r { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .9s var(--ease); }
@@ -1520,6 +1517,8 @@ export default function DeveloperLandingPage() {
           .dv-chk-head { grid-template-columns: minmax(0, 1fr); }
           .dv-end-in { grid-template-columns: minmax(0, 1fr); }
           .dv-mark { width: min(62%, 300px); margin: 18px auto 0; }
+          .dv-fg { grid-template-columns: 1fr 1fr; gap: 34px 20px; }
+          .dv-fg > :first-child { grid-column: 1 / -1; }
         }
         @media (max-width: 640px) {
           .dv h2 { font-size: clamp(34px, 9.6vw, 48px); }
@@ -1574,8 +1573,7 @@ export default function DeveloperLandingPage() {
           .dv-end { padding: 72px 0 56px; }
           .dv-end h2 { font-size: 42px; }
           .dv-end-btns .dv-b { width: 100%; }
-          .dv-foot2 { padding-top: 40px; }
-          .dv-fn { flex-direction: column; align-items: flex-start; }
+          .dv-foot2 { padding-top: 56px; }
         }
         @media (max-height: 780px) and (min-width: 901px) {
           .dv-hc { padding-top: 26px; }
@@ -2026,20 +2024,40 @@ export default function DeveloperLandingPage() {
 
         {/* ─── FOOTER ─── */}
         <footer className="dv-foot2">
-          <div className="dv-in dv-fn">
-            <div className="dv-fn-brand">
-              <p>Verified developers. Jobs that apply themselves.</p>
+          <div className="dv-in">
+            <div className="dv-fg">
+              <div>
+                <p>AI-powered developer verification and smart job matching. Built for engineers who want to prove their skills, not just list them.</p>
+              </div>
+              <div>
+                <strong>Product</strong>
+                <a href="#how-it-works">How it works</a>
+                <a href="#demo-video" onClick={watchDemo}>Watch demo</a>
+                <a href="#antyl-score">Antyl Score</a>
+                <a href="#features">Features</a>
+              </div>
+              <div>
+                <strong>Developers</strong>
+                <a href="/signup?role=developer">Get verified</a>
+                <a href="/signup?role=developer">Job feed</a>
+                <a href="/signup?role=developer">Improve score</a>
+              </div>
+              <div>
+                <strong>Recruiters</strong>
+                <Link href="/recruiters">Post a job</Link>
+                <Link href="/recruiters">Browse talent</Link>
+                <Link href="/recruiters">Plans</Link>
+              </div>
+              <div id="contact">
+                <strong>Contact</strong>
+                <a href="mailto:info@antyl.org">info@antyl.org</a>
+                <a href="tel:+919035476679">+91-9035476679</a>
+                <span className="dv-fa">Koramangala, Bangalore, India</span>
+              </div>
             </div>
-            <nav className="dv-fn-links" aria-label="Footer">
-              <a href="#how-it-works">How it works</a>
-              <a href="#demo-video" onClick={watchDemo}>Watch demo</a>
-              <a href="#antyl-score">Antyl Score</a>
-              <Link href="/recruiters">For recruiters</Link>
-            </nav>
-          </div>
-          <div className="dv-in dv-fn-bottom">
-            <span>&copy; 2026 Antyl</span>
-            <a href="mailto:info@antyl.org">info@antyl.org</a>
+            <div className="dv-fb">
+              <span>&copy; 2026 Antyl. All rights reserved.</span>
+            </div>
           </div>
         </footer>
       </div>
