@@ -989,7 +989,7 @@ export default function RecruiterDashboard() {
                     <button
                       key={m.match_id}
                       type="button"
-                      onClick={() => router.push("/dashboard/pipeline")}
+                      onClick={() => router.push("/pipeline")}
                       className="rd-hired-row"
                     >
                       <div className="rd-hired-id">
