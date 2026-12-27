@@ -332,11 +332,19 @@ export default function DeveloperLandingPage() {
   const [wide, setWide] = useState(true);
   const featItems = useRef<(HTMLLIElement | null)[]>([]);
 
-  // Which developer story card is flipped over (tap to flip on phones).
-  const [flipped, setFlipped] = useState<number | null>(null);
 
   // YouTube demo video: https://youtu.be/vkfsK6x30i4
   const VIDEO_ID = "vkfsK6x30i4";
+
+  // Every "Watch demo" link: close the menu, scroll to the video and start it.
+  const watchDemo = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    setMobileMenuOpen(false);
+    setVideoPlaying(true);
+    setTimeout(() => {
+      document.getElementById("demo-video")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  };
 
   // maxresdefault only exists for videos uploaded at 720p+. When it's missing,
   // YouTube returns a 120x90 grey placeholder with a 200 status, so we step down
@@ -376,10 +384,22 @@ export default function DeveloperLandingPage() {
     }
   }, []);
 
-  // Freeze the page behind the opening.
+  // Hold the page still behind the opening (blocks scrolling input instead of
+  // hiding overflow, which stops sticky panels working afterwards in Safari).
   useEffect(() => {
-    document.documentElement.classList.toggle("dv-opening", introOn);
-    return () => document.documentElement.classList.remove("dv-opening");
+    if (!introOn) return;
+    const stop = (e: Event) => e.preventDefault();
+    const keys = (e: KeyboardEvent) => {
+      if ([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) e.preventDefault();
+    };
+    window.addEventListener("wheel", stop, { passive: false });
+    window.addEventListener("touchmove", stop, { passive: false });
+    window.addEventListener("keydown", keys);
+    return () => {
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchmove", stop);
+      window.removeEventListener("keydown", keys);
+    };
   }, [introOn]);
 
   const endIntro = () => {
@@ -488,38 +508,6 @@ export default function DeveloperLandingPage() {
       animateCount("match", 0, 92, 1000);
     }
   }, [lazyStats.visible, counted]);
-
-  // Drag the floating tags in the hero.
-  const dragRef = useRef<{ el: HTMLElement; sx: number; sy: number; ox: number; oy: number } | null>(null);
-  const onTagDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = e.currentTarget;
-    el.setPointerCapture(e.pointerId);
-    const ox = parseFloat(el.dataset.dx || "0");
-    const oy = parseFloat(el.dataset.dy || "0");
-    dragRef.current = { el, sx: e.clientX, sy: e.clientY, ox, oy };
-    el.classList.add("is-held");
-  };
-  const onTagMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d || d.el !== e.currentTarget) return;
-    const dx = d.ox + e.clientX - d.sx;
-    const dy = d.oy + e.clientY - d.sy;
-    d.el.dataset.dx = String(dx);
-    d.el.dataset.dy = String(dy);
-    d.el.style.setProperty("--dx", `${dx}px`);
-    d.el.style.setProperty("--dy", `${dy}px`);
-  };
-  const onTagUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d) return;
-    d.el.classList.remove("is-held");
-    try {
-      d.el.releasePointerCapture(e.pointerId);
-    } catch {
-      /* already released */
-    }
-    dragRef.current = null;
-  };
 
   // Developer-only 4-step flow
   const steps = [
@@ -850,16 +838,17 @@ export default function DeveloperLandingPage() {
     },
   ];
 
-  // Cards that drop into the hero and pile up (drag them around).
+  // Cards that drop into the hero and pile up.
   // x = left %, b = distance from the floor (in card text sizes), d = drop delay.
-  // xs / bs are the phone positions; phone: false hides the card on small screens.
+  // xs / bs are the phone positions; phone: false hides the card on small screens
+  // (only two show on phones so they never cover the headline).
   const tags = [
-    { tone: "wh", label: "Antyl Score", value: "78", x: 5, b: 2.4, xs: 3, bs: 2.6, r: -6, size: 1.2, d: 0, phone: true },
+    { tone: "wh", label: "Antyl Score", value: "78", x: 5, b: 2.4, xs: 5, bs: 1.6, r: -6, size: 1.2, d: 0, phone: true },
     { tone: "bk", label: "Microsoft · Frontend", value: "Interview", x: 23, b: 2.1, xs: 0, bs: 0, r: 4, size: 1, d: 0.16, phone: false },
     { tone: "wh", label: "Google · SDE II", value: "Offer", x: 41, b: 2.3, xs: 0, bs: 0, r: -3, size: 1.05, d: 0.3, phone: false },
-    { tone: "bk", label: "Auto-apply", value: "Every 6 hours", x: 57, b: 2.1, xs: 47, bs: 2.4, r: 5, size: 1.05, d: 0.1, phone: true },
-    { tone: "pe", label: "Match accuracy", value: "92%", x: 78, b: 2.5, xs: 57, bs: 7.4, r: -5, size: 1.1, d: 0.22, phone: true },
-    { tone: "pe", label: "SDE II @ Meta", value: "Applied", x: 30, b: 7.1, xs: 10, bs: 9.3, r: -8, size: 1.08, d: 0.55, phone: true },
+    { tone: "bk", label: "Auto-apply", value: "Every 6 hours", x: 57, b: 2.1, xs: 50, bs: 1.4, r: 5, size: 1.05, d: 0.1, phone: true },
+    { tone: "pe", label: "Match accuracy", value: "92%", x: 78, b: 2.5, xs: 0, bs: 0, r: -5, size: 1.1, d: 0.22, phone: false },
+    { tone: "pe", label: "SDE II @ Meta", value: "Applied", x: 30, b: 7.1, xs: 0, bs: 0, r: -8, size: 1.08, d: 0.55, phone: false },
     { tone: "wh", label: "Verified developers", value: "2000+", x: 66, b: 6.9, xs: 0, bs: 0, r: 7, size: 1, d: 0.68, phone: false },
   ];
 
@@ -1021,7 +1010,6 @@ export default function DeveloperLandingPage() {
         .dv, .dv *, .dv-top, .dv-top *, .an-menu, .an-menu *, .dv-intro, .dv-intro * { font-family: var(--font); }
 
         html, body { background: #FFF8ED; }
-        html.dv-opening { overflow: hidden; }
 
         .dv { --hot: #FF6B4D; --mute: #6B6560; --line: #E8E4DF; --m: max(20px, 5vw, calc((100vw - 1440px) / 2));
           --orange: radial-gradient(80% 55% at 50% 108%, rgba(255,216,77,.55), rgba(255,216,77,0) 70%), linear-gradient(#FF6B4D, #FF6B4D 34%, #FF8A5B 68%, #FFB347);
@@ -1096,14 +1084,12 @@ export default function DeveloperLandingPage() {
           -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
         .dv-hero.is-in .dv-floor { opacity: .6; }
         .dv-tags { position: absolute; inset: 0; z-index: 2; }
-        .dv-tag { position: absolute; left: calc(var(--x) * 1%); bottom: calc(var(--b) * 1em); font-size: calc(clamp(12.5px, 1.18vw, 19px) * var(--s)); cursor: grab; touch-action: none;
-          user-select: none; -webkit-user-select: none; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--r) * 1deg)); transition: transform .3s var(--ease); }
-        .dv-tag.is-held { cursor: grabbing; transition: none; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(0deg) scale(1.06); z-index: 5; }
+        .dv-tag { position: absolute; left: calc(var(--x) * 1%); bottom: calc(var(--b) * 1em); font-size: calc(clamp(12.5px, 1.18vw, 19px) * var(--s));
+          pointer-events: none; user-select: none; -webkit-user-select: none; transform: rotate(calc(var(--r) * 1deg)); }
         .dv-tag-fall { display: block; transform: translateY(-140svh); }
         .dv-hero.is-in .dv-tag-fall { animation: dvFall 1.35s var(--d) both; }
         .dv-tag-in { display: flex; flex-direction: column; justify-content: space-between; gap: .9em; min-width: 9.5em; padding: 1em 1.15em; border-radius: .9em; line-height: 1.15;
           box-shadow: 0 .8em 1.8em rgba(150,60,20,.3); animation: dvBob 6s ease-in-out infinite; animation-delay: var(--bob); }
-        .dv-tag.is-held .dv-tag-in { animation-play-state: paused; box-shadow: 0 1.4em 2.6em rgba(150,60,20,.38); }
         .dv-tag-in span { font-size: .92em; font-weight: 600; white-space: nowrap; }
         .dv-tag-in strong { font-size: 1.7em; font-weight: 600; letter-spacing: -.05em; line-height: 1; white-space: nowrap; }
         .dv-tag.wh .dv-tag-in { background: #fff; color: var(--ink); }
@@ -1111,9 +1097,6 @@ export default function DeveloperLandingPage() {
         .dv-tag.bk .dv-tag-in { background: var(--ink); color: #fff; }
         .dv-tag.bk strong { color: #FFB347; }
         .dv-tag.pe .dv-tag-in { background: #FFE9DA; color: var(--ink); }
-        .dv-drag { position: absolute; left: 50%; bottom: 12px; z-index: 3; transform: translateX(-50%); font-size: 14px; font-weight: 600; white-space: nowrap;
-          color: rgba(26,26,26,.62); opacity: 0; transition: opacity .6s ease 2.4s; pointer-events: none; }
-        .dv-hero.is-in .dv-drag { opacity: 1; }
 
         /* ── Pinned: Swipe / Auto-apply + phone ── */
         .dv-two-wrap { position: relative; height: 230svh; background: #FFF8ED; }
@@ -1203,7 +1186,7 @@ export default function DeveloperLandingPage() {
         .dv-mqr i svg { width: 24px; height: 24px; }
         .dv-mqr b { font-size: 20px; font-weight: 600; white-space: nowrap; }
         .dv-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 84px 0 0; }
-        .dv-dl div { display: flex; flex-direction: column-reverse; align-items: center; padding-top: 26px; border-top: 1.5px solid var(--ink); text-align: center; }
+        .dv-dl div { display: flex; flex-direction: column-reverse; align-items: center; text-align: center; }
         .dv-dl dt { color: var(--mute); }
         .dv-dl dd { margin: 0 0 10px; font-size: clamp(46px, 5.4vw, 88px); font-weight: 600; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .dv-dl dd i { font-style: normal; color: var(--hot); }
@@ -1232,17 +1215,21 @@ export default function DeveloperLandingPage() {
         .dv-play:hover { transform: scale(1.08); }
         .dv-iframe { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; border: 0; }
         .dv-rec { background: var(--grain), linear-gradient(135deg, #FF6B4D, #FF8A5B 45%, #FFB347 80%, #FFD84D); }
-        .dv-rec figure { position: absolute; margin: 0; overflow: hidden; border-radius: 16px; box-shadow: 0 14px 30px -12px rgba(140,60,20,.5); animation: dvFloat 7s ease-in-out infinite alternate; }
-        .dv-rec figure img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
-        .dv-rec figure:nth-child(1) { left: 6%; top: 9%; width: 25%; height: 40%; }
-        .dv-rec figure:nth-child(2) { right: 7%; top: 7%; width: 23%; height: 34%; animation-delay: -2s; }
-        .dv-rec figure:nth-child(3) { left: 10%; bottom: 8%; width: 22%; height: 34%; animation-delay: -4s; }
-        .dv-rec figure:nth-child(4) { right: 6%; bottom: 10%; width: 26%; height: 38%; animation-delay: -5s; }
-        .dv-rec-card { position: absolute; left: 50%; top: 50%; width: min(250px, 46%); padding: 18px 20px; border-radius: 18px; background: #fff; color: var(--ink); transform: translate(-50%, -50%);
-          box-shadow: 0 24px 50px -16px rgba(140,60,20,.55); animation: dvFloatC 6s ease-in-out infinite alternate; }
-        .dv-rec-card small { font-size: 13.5px; font-weight: 700; color: var(--mute); }
-        .dv-rec-card b { display: block; margin: 6px 0 2px; font-size: clamp(38px, 4vw, 60px); font-weight: 600; letter-spacing: -.06em; line-height: 1; color: var(--coral); }
-        .dv-rec-card span { font-size: 14px; font-weight: 600; }
+        .dv-rec { display: grid; place-items: center; padding: 24px; }
+        .dv-rec-ui { position: relative; width: min(100%, 380px); padding: 16px; border-radius: 22px; background: #fff; color: var(--ink);
+          box-shadow: 0 30px 60px -24px rgba(120,50,15,.6); animation: dvFloatUi 6s ease-in-out infinite alternate; }
+        .dv-rec-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 4px 12px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+        .dv-rec-hd b { font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
+        .dv-rec-hd span { font-size: 13px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+        .dv-rec-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; animation: dvRowIn .55s var(--ease) both; animation-delay: calc(.15s + var(--i) * .1s); }
+        .dv-rec-row:first-of-type { background: #FFF8ED; box-shadow: inset 0 0 0 1px #F1EBE3; }
+        .dv-rec-av { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 14px; font-weight: 800; }
+        .dv-rec-txt { flex: 1; min-width: 0; }
+        .dv-rec-txt b { display: block; font-size: 15.5px; font-weight: 700; }
+        .dv-rec-txt span { display: block; font-size: 13.5px; color: var(--mute); }
+        .dv-rec-score { flex: none; min-width: 46px; height: 32px; padding: 0 10px; border-radius: 10px; display: grid; place-items: center; background: var(--ink); color: #fff;
+          font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .dv-rec-row:first-of-type .dv-rec-score { background: var(--coral); }
 
         /* ── Features: pick one, see it working ── */
         .dv-why { padding: 112px 0; background: #fff; }
@@ -1270,8 +1257,7 @@ export default function DeveloperLandingPage() {
         .dv-fi-d p { max-width: 28em; padding: 16px 0 0 70px; color: var(--mute); font-size: 18px; line-height: 1.5; }
         .ft-strong { color: var(--ink); font-weight: 700; }
 
-        .dv-fx-r { position: relative; }
-        .dv-stage { position: sticky; top: max(96px, calc(50svh - 280px + 38px)); display: grid; place-items: center; min-height: 560px; padding: 48px clamp(24px, 3.5vw, 56px); overflow: hidden; isolation: isolate; border-radius: 30px;
+        .dv-stage { position: -webkit-sticky; position: sticky; top: max(96px, calc(50svh - 280px + 38px)); align-self: start; display: grid; place-items: center; min-height: 560px; padding: 48px clamp(24px, 3.5vw, 56px); overflow: hidden; isolation: isolate; border-radius: 30px;
           background: var(--grain), radial-gradient(60% 60% at 82% 8%, rgba(255,216,77,.55), rgba(255,216,77,0) 70%), linear-gradient(140deg, #FF6B4D, #FF8A5B 52%, #FFB347); }
         .dv-stage::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .5; background-image: radial-gradient(rgba(255,255,255,.5) 1.3px, transparent 1.6px); background-size: 22px 22px;
           -webkit-mask-image: radial-gradient(70% 70% at 20% 90%, #000, transparent 75%); mask-image: radial-gradient(70% 70% at 20% 90%, #000, transparent 75%); animation: dvSky 18s linear infinite; }
@@ -1404,31 +1390,20 @@ export default function DeveloperLandingPage() {
         /* ── Stories: flip cards ── */
         .dv-cards { padding: 112px 0; background: #fff; }
         .dv-cards ul { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 52px 0 0; padding: 0; }
-        .dv-fl { display: block; width: 100%; height: 420px; padding: 0; border: 0; border-radius: 22px; background: none; color: #fff; text-align: left; cursor: pointer; perspective: 1200px; }
-        .dv-fi { position: relative; display: block; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.65, 0, .35, 1); }
-        .dv-fr, .dv-bk { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; border-radius: 22px;
-          backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--sh-1); }
-        .dv-fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
-        .dv-fr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(26,26,26,0) 46%, rgba(26,26,26,.86) 94%); }
-        .dv-fr > *:not(img) { position: relative; z-index: 1; }
-        .dv-fr b, .dv-bk b { font-size: clamp(21px, 1.7vw, 28px); font-weight: 600; letter-spacing: -.04em; line-height: 1.04; }
-        .dv-fr span { margin-top: 4px; font-size: 15px; color: rgba(255,255,255,.85); }
-        .dv-fr em { position: absolute; z-index: 1; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: #fff; color: var(--ink);
-          font-size: 12.5px; font-weight: 800; font-style: normal; }
-        .dv-fr em i { width: 7px; height: 7px; border-radius: 50%; background: var(--grad-90); }
-        .dv-fr { transform: rotateY(0deg); transition: opacity 0s linear .35s; }
-        .dv-bk { justify-content: flex-start; opacity: 0; background: var(--grain), linear-gradient(150deg, #FF6B4D, #FF8A5B 55%, #FFB347); transform: rotateY(180deg); transition: opacity 0s linear .35s; }
-        .dv-bk strong { margin-top: 14px; font-size: clamp(28px, 2.4vw, 40px); font-weight: 600; letter-spacing: -.05em; line-height: 1.05; }
-        .dv-bk p { margin-top: auto; font-size: 17px; line-height: 1.45; }
-        .dv-stars { display: flex; gap: 2px; margin-top: 12px; color: #fff; }
-        @media (hover: hover) {
-          .dv-fl:hover .dv-fi { transform: rotateY(180deg); }
-          .dv-fl:hover .dv-fr { opacity: 0; }
-          .dv-fl:hover .dv-bk { opacity: 1; }
-        }
-        .dv-fl[aria-pressed=true] .dv-fi, .dv-fl:focus-visible .dv-fi { transform: rotateY(180deg); }
-        .dv-fl[aria-pressed=true] .dv-fr, .dv-fl:focus-visible .dv-fr { opacity: 0; }
-        .dv-fl[aria-pressed=true] .dv-bk, .dv-fl:focus-visible .dv-bk { opacity: 1; }
+        .dv-cards li { display: flex; }
+        .dv-qc { position: relative; display: flex; flex-direction: column; width: 100%; margin: 0; padding: 24px; border-radius: 24px; background: #FFF8ED; box-shadow: inset 0 0 0 1px #F1EBE3;
+          transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+        .dv-qc:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px #F1EBE3, 0 20px 40px -24px rgba(120,50,15,.45); }
+        .dv-stars { display: flex; gap: 2px; }
+        .dv-qc .dv-stars { color: var(--coral); }
+        .dv-qc blockquote { margin: 16px 0 24px; font-size: 18px; font-weight: 500; line-height: 1.45; letter-spacing: -.01em; color: var(--ink); }
+        .dv-qc figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); }
+        .dv-qc-av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 14px; font-weight: 800; }
+        .dv-qc-who { flex: 1; min-width: 0; }
+        .dv-qc-who b { display: block; font-size: 16px; font-weight: 700; }
+        .dv-qc-who span { display: block; font-size: 13.5px; color: var(--mute); }
+        /* Tier badge sits top-right, next to the stars, so the name has room */
+        .dv-qc em { position: absolute; top: 20px; right: 20px; padding: 5px 9px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; font-weight: 800; font-style: normal; white-space: nowrap; }
 
         /* ── Closing band ── */
         .dv-end { padding: 96px 0 72px; color: #fff;
@@ -1439,17 +1414,17 @@ export default function DeveloperLandingPage() {
         .dv-mark { display: block; width: min(100%, 400px); aspect-ratio: 1; margin-left: auto; filter: drop-shadow(0 24px 40px rgba(140,60,20,.3)); }
 
         /* ── Footer ── */
-        .dv-foot2 { padding: 72px 0 40px; background: #fff; }
-        .dv-fg { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 48px); }
-        .dv-fg p { max-width: 22em; margin-top: 16px; color: var(--mute); font-size: 16px; line-height: 1.55; }
-        .dv-fg strong { display: block; margin-bottom: 14px; font-size: 17px; font-weight: 600; }
-        .dv-fg a, .dv-fg span.dv-fa { display: block; width: fit-content; padding: 4px 0; color: var(--ink); font-size: 16.5px; text-decoration: none; }
-        .dv-fg span.dv-fa { color: var(--mute); }
-        .dv-fg a:hover { color: var(--coral); }
-        .dv-fb { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--mute); }
-        .dv-fb nav { display: flex; gap: 20px; }
-        .dv-fb a { color: var(--mute); text-decoration: none; }
-        .dv-fb a:hover { color: var(--ink); }
+        .dv-foot2 { padding: 48px 0 28px; background: #fff; }
+        .dv-fn { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+        .dv-fn-brand { display: flex; align-items: center; gap: 14px; }
+        .dv-fn-brand p { font-size: 16.5px; font-weight: 600; letter-spacing: -.015em; }
+        .dv-fn-links { display: flex; flex-wrap: wrap; gap: 8px; }
+        .dv-fn-links a { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 99px; background: #FFF8ED; box-shadow: inset 0 0 0 1px #F1EBE3;
+          color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none; transition: background .2s, color .2s; }
+        .dv-fn-links a:hover { background: var(--ink); color: #fff; }
+        .dv-fn-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 20px; font-size: 14.5px; color: var(--mute); }
+        .dv-fn-bottom a { color: var(--mute); text-decoration: none; }
+        .dv-fn-bottom a:hover { color: var(--coral); }
 
         /* ── Reveal ── */
         .dv-rv .dv-r { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .9s var(--ease); }
@@ -1481,7 +1456,7 @@ export default function DeveloperLandingPage() {
         @keyframes dvKen { from { transform: scale(1); } to { transform: scale(1.08) translate(-1%, -1%); } }
         @keyframes dvPulse { 0% { transform: scale(.85); opacity: .9; } 70%, 100% { transform: scale(1.3); opacity: 0; } }
         @keyframes dvFloat { from { transform: translateY(-7px); } to { transform: translateY(9px); } }
-        @keyframes dvFloatC { from { transform: translate(-50%, -52%); } to { transform: translate(-50%, -47%); } }
+        @keyframes dvFloatUi { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
         @keyframes dvBlink { 50% { opacity: .2; } }
         @keyframes dvZoom { 0%, 24% { transform: scale(1); } 32%, 42% { transform: scale(var(--z, 1.035)); } 50%, 100% { transform: scale(1); } }
         @keyframes dvOc { 0% { opacity: 0; transform: translateY(2em); } 6%, 100% { opacity: 1; transform: none; } }
@@ -1545,8 +1520,6 @@ export default function DeveloperLandingPage() {
           .dv-chk-head { grid-template-columns: minmax(0, 1fr); }
           .dv-end-in { grid-template-columns: minmax(0, 1fr); }
           .dv-mark { width: min(62%, 300px); margin: 18px auto 0; }
-          .dv-fg { grid-template-columns: 1fr 1fr; gap: 34px 20px; }
-          .dv-fg > :first-child { grid-column: 1 / -1; }
         }
         @media (max-width: 640px) {
           .dv h2 { font-size: clamp(34px, 9.6vw, 48px); }
@@ -1560,7 +1533,6 @@ export default function DeveloperLandingPage() {
           .dv-promise { font-size: 13.5px; }
           .dv-tag { left: calc(var(--xs) * 1%); bottom: calc(var(--bs) * 1em); font-size: calc(12px * var(--s)); }
           .dv-tag.hide-sm { display: none; }
-          .dv-drag { bottom: 10px; font-size: 13px; }
           .dv-eye { font-size: 13px; padding: 0 13px 0 10px; min-height: 32px; }
           .dv-sub { font-size: 21px; }
           .dv-net, .dv-go, .dv-why, .dv-chk, .dv-cards { padding: 76px 0; }
@@ -1580,7 +1552,6 @@ export default function DeveloperLandingPage() {
           .dv-play { width: 68px; height: 68px; margin: -34px 0 0 -34px; }
           .dv-card h3 { font-size: 28px; }
           .dv-card p { font-size: 16px; }
-          .dv-rec-card { padding: 14px 16px; }
           .dv-bn { grid-template-columns: minmax(0, 1fr); gap: 12px; }
           .dv-b1, .dv-co { grid-column: auto; }
           .dv-bn > div { padding: 20px; }
@@ -1597,13 +1568,14 @@ export default function DeveloperLandingPage() {
           .dv-cards ul { display: flex; gap: 12px; margin-inline: calc(-1 * var(--m)); padding: 0 var(--m) 6px; overflow-x: auto; scroll-snap-type: x mandatory;
             scroll-padding-inline: var(--m); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
           .dv-cards ul::-webkit-scrollbar { display: none; }
-          .dv-cards li { flex: 0 0 min(80%, 300px); scroll-snap-align: start; }
-          .dv-fl { height: 390px; }
+          .dv-cards li { flex: 0 0 min(84%, 320px); scroll-snap-align: start; }
+          .dv-qc { padding: 20px; }
+          .dv-qc blockquote { font-size: 17px; }
           .dv-end { padding: 72px 0 56px; }
           .dv-end h2 { font-size: 42px; }
           .dv-end-btns .dv-b { width: 100%; }
-          .dv-foot2 { padding-top: 56px; }
-          .dv-fb { flex-direction: column; align-items: flex-start; }
+          .dv-foot2 { padding-top: 40px; }
+          .dv-fn { flex-direction: column; align-items: flex-start; }
         }
         @media (max-height: 780px) and (min-width: 901px) {
           .dv-hc { padding-top: 26px; }
@@ -1629,7 +1601,7 @@ export default function DeveloperLandingPage() {
           </Link>
           <nav className="dv-nav" aria-label="Main">
             <a href="#how-it-works">How it works</a>
-            <a href="#demo-video">Watch demo</a>
+            <a href="#demo-video" onClick={watchDemo}>Watch demo</a>
             <a href="#features">Features</a>
             <a href="#antyl-score">Antyl Score</a>
             <Link href="/recruiters">For recruiters</Link>
@@ -1653,7 +1625,7 @@ export default function DeveloperLandingPage() {
       {/* ─── MOBILE MENU ─── */}
       <div className={`an-menu${mobileMenuOpen ? " open" : ""}`} aria-hidden={!mobileMenuOpen}>
         <a href="#how-it-works" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>How it works<ChevronRight size={18} /></a>
-        <a href="#demo-video" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>Watch demo<ChevronRight size={18} /></a>
+        <a href="#demo-video" className="an-menu-link" onClick={watchDemo}>Watch demo<ChevronRight size={18} /></a>
         <a href="#features" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>Features<ChevronRight size={18} /></a>
         <a href="#antyl-score" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>Antyl Score<ChevronRight size={18} /></a>
         <Link href="/recruiters" className="an-menu-link" onClick={() => setMobileMenuOpen(false)}>For recruiters<ChevronRight size={18} /></Link>
@@ -1699,10 +1671,6 @@ export default function DeveloperLandingPage() {
                 key={t.label}
                 className={`dv-tag ${t.tone}${t.phone ? "" : " hide-sm"}`}
                 style={{ "--x": t.x, "--b": t.b, "--xs": t.xs, "--bs": t.bs, "--r": t.r, "--s": t.size, "--d": `${0.35 + t.d}s`, "--bob": `${-i * 0.9}s` } as React.CSSProperties}
-                onPointerDown={onTagDown}
-                onPointerMove={onTagMove}
-                onPointerUp={onTagUp}
-                onPointerCancel={onTagUp}
               >
                 <div className="dv-tag-fall">
                   <div className="dv-tag-in">
@@ -1713,7 +1681,6 @@ export default function DeveloperLandingPage() {
               </div>
             ))}
           </div>
-          <div className="dv-drag">Drag the cards</div>
         </section>
 
         {/* ─── SWIPE / AUTO-APPLY (pinned) ─── */}
@@ -1725,15 +1692,15 @@ export default function DeveloperLandingPage() {
                 <span className={`dv-rw${activeRow === 0 ? " on" : ""}`}>
                   <span>Swipe</span>
                   <PixelIcon paths={PX_SWIPE} play={lazyTwo.visible} className="dv-ip" />
-                  <span className="dv-ph">when you want.</span>
+                  <span className="dv-ph">to pick jobs yourself.</span>
                 </span>
                 <span className={`dv-rw${activeRow === 1 ? " on" : ""}`}>
                   <span>Auto-apply</span>
                   <PixelIcon paths={PX_SEND} play={lazyTwo.visible} className="dv-ip" />
-                  <span className="dv-ph">when you don’t.</span>
+                  <span className="dv-ph">to let Antyl apply for you.</span>
                 </span>
               </h2>
-              <p className="dv-lead dv-two-lead">Create your profile once. Antyl verifies your skills and applies to relevant jobs for you.</p>
+              <p className="dv-lead dv-two-lead">Two ways to apply, your choice. Swipe through your matches and apply to the ones you like, or switch on Auto-apply and Antyl applies to the best matches for you every 6 hours.</p>
             </div>
             <div className="dv-phw">
               <div className={`dv-phone${lazyTwo.visible ? " on" : ""}`} role="img" aria-label="Antyl app: auto-apply sends applications and they show up in application tracking">
@@ -1839,16 +1806,22 @@ export default function DeveloperLandingPage() {
               </article>
               <article className="dv-card dv-r">
                 <div className="dv-rec">
-                  {carouselTestimonials.map((t) => (
-                    <figure key={t.name}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={t.photo} alt="" loading="lazy" />
-                    </figure>
-                  ))}
-                  <div className="dv-rec-card">
-                    <small>Antyl Score</small>
-                    <b>78</b>
-                    <span>Advanced · Top 18% of developers</span>
+                  {/* A recruiter's view: verified candidates ranked by Antyl Score */}
+                  <div className="dv-rec-ui">
+                    <div className="dv-rec-hd">
+                      <b>Verified candidates</b>
+                      <span>Sorted by Antyl Score</span>
+                    </div>
+                    {[...carouselTestimonials].sort((x, y) => y.score - x.score).slice(0, 3).map((t, i) => (
+                      <div key={t.name} className="dv-rec-row" style={{ "--i": i } as React.CSSProperties}>
+                        <span className="dv-rec-av" style={{ background: t.bg, color: t.color }}>{t.initials}</span>
+                        <div className="dv-rec-txt">
+                          <b>{t.name}</b>
+                          <span>{t.role}</span>
+                        </div>
+                        <span className="dv-rec-score">{t.score}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
                 <div className="dv-card-txt">
@@ -1903,8 +1876,7 @@ export default function DeveloperLandingPage() {
                 ))}
               </ol>
               {wide && (
-                <div className="dv-fx-r">
-                  <div className="dv-stage">
+                <div className="dv-stage">
                     <span className="dv-stage-n" key={`n-${feat}`} aria-hidden="true">{String(feat + 1).padStart(2, "0")}</span>
                     <div className="dv-win" key={`w-${feat}`}>
                       <div className="dv-win-hd">
@@ -1919,7 +1891,6 @@ export default function DeveloperLandingPage() {
                         <i key={f.title} className={i === feat ? "on" : ""} />
                       ))}
                     </div>
-                  </div>
                 </div>
               )}
             </div>
@@ -2017,32 +1988,22 @@ export default function DeveloperLandingPage() {
           <div className="dv-in">
             <h2 className="dv-r">Real people. Real results.</h2>
             <ul>
-              {carouselTestimonials.map((t, i) => (
+              {carouselTestimonials.map((t) => (
                 <li key={t.name} className="dv-r">
-                  <button
-                    type="button"
-                    className="dv-fl"
-                    aria-pressed={flipped === i}
-                    onClick={() => setFlipped((f) => (f === i ? null : i))}
-                  >
-                    <span className="dv-fi">
-                      <span className="dv-fr" style={{ background: t.bg }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={t.photo} alt={`${t.name} photo`} loading="lazy" />
-                        <em><i />{t.tier} · {t.score}</em>
+                  <figure className="dv-qc">
+                    <span className="dv-stars" aria-label="5 stars">
+                      {[...Array(5)].map((_, si) => <Star key={si} size={15} fill="currentColor" strokeWidth={0} />)}
+                    </span>
+                    <blockquote>&ldquo;{t.quote}&rdquo;</blockquote>
+                    <figcaption>
+                      <span className="dv-qc-av" style={{ background: t.bg, color: t.color }}>{t.initials}</span>
+                      <span className="dv-qc-who">
                         <b>{t.name}</b>
                         <span>{t.role} · {t.company}</span>
                       </span>
-                      <span className="dv-bk">
-                        <b>{t.name}</b>
-                        <strong>{t.tier} · {t.score}</strong>
-                        <span className="dv-stars" aria-label="5 stars">
-                          {[...Array(5)].map((_, si) => <Star key={si} size={15} fill="currentColor" strokeWidth={0} />)}
-                        </span>
-                        <p>&ldquo;{t.quote}&rdquo;</p>
-                      </span>
-                    </span>
-                  </button>
+                      <em>{t.tier} · {t.score}</em>
+                    </figcaption>
+                  </figure>
                 </li>
               ))}
             </ul>
@@ -2056,7 +2017,7 @@ export default function DeveloperLandingPage() {
               <h2 className="dv-r">Less applying. More interviews.</h2>
               <div className="dv-end-btns dv-r">
                 <a href="/signup?role=developer" className="dv-b">Start finding jobs</a>
-                <a href="#demo-video" className="dv-b o">Watch the demo</a>
+                <a href="#demo-video" className="dv-b o" onClick={watchDemo}>Watch the demo</a>
               </div>
             </div>
             <PixelMark className="dv-mark" live={lazyEnd.visible} />
@@ -2065,46 +2026,20 @@ export default function DeveloperLandingPage() {
 
         {/* ─── FOOTER ─── */}
         <footer className="dv-foot2">
-          <div className="dv-in">
-            <div className="dv-fg">
-              <div>
-                <Image src="/Antyl.png" alt="Antyl" width={48} height={48} />
-                <p>AI-powered developer verification and smart job matching. Built for engineers who want to prove their skills, not just list them.</p>
-              </div>
-              <div>
-                <strong>Product</strong>
-                <a href="#how-it-works">How it works</a>
-                <a href="#demo-video">Watch demo</a>
-                <a href="#antyl-score">Antyl Score</a>
-                <a href="#features">Features</a>
-              </div>
-              <div>
-                <strong>Developers</strong>
-                <a href="/signup?role=developer">Get verified</a>
-                <a href="/signup?role=developer">Job feed</a>
-                <a href="/signup?role=developer">Improve score</a>
-              </div>
-              <div>
-                <strong>Recruiters</strong>
-                <Link href="/recruiters">Post a job</Link>
-                <Link href="/recruiters">Browse talent</Link>
-                <Link href="/recruiters">Plans</Link>
-              </div>
-              <div id="contact">
-                <strong>Contact</strong>
-                <a href="mailto:info@antyl.org">info@antyl.org</a>
-                <a href="tel:+919035476679">+91-9035476679</a>
-                <span className="dv-fa">Koramangala, Bangalore, India</span>
-              </div>
+          <div className="dv-in dv-fn">
+            <div className="dv-fn-brand">
+              <p>Verified developers. Jobs that apply themselves.</p>
             </div>
-            <div className="dv-fb">
-              <span>&copy; 2026 Antyl. All rights reserved.</span>
-              <nav>
-                <a href="/privacy">Privacy</a>
-                <a href="/terms">Terms</a>
-                <a href="#contact">Contact</a>
-              </nav>
-            </div>
+            <nav className="dv-fn-links" aria-label="Footer">
+              <a href="#how-it-works">How it works</a>
+              <a href="#demo-video" onClick={watchDemo}>Watch demo</a>
+              <a href="#antyl-score">Antyl Score</a>
+              <Link href="/recruiters">For recruiters</Link>
+            </nav>
+          </div>
+          <div className="dv-in dv-fn-bottom">
+            <span>&copy; 2026 Antyl</span>
+            <a href="mailto:info@antyl.org">info@antyl.org</a>
           </div>
         </footer>
       </div>
